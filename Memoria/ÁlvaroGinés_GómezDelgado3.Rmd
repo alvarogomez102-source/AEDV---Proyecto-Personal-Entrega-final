@@ -1279,7 +1279,8 @@ if (nrow(serie_empleo) >= 36) {
 
   # Ajustar modelo ARIMA con fpp3
   modelo_arima <- train_data |>
-    model(ARIMA(VALUE, stepwise = FALSE, approximation = FALSE))
+    # BASE: L05-047 (libro 05_series-temporales.R)
+    model(ARIMA(VALUE, stepwise = FALSE, approx = FALSE))
 
   # Predicción con fpp3
   pred_arima <- modelo_arima |>
@@ -1806,6 +1807,7 @@ ESTRUCTURA DE LA GOOGLE SHEET (columnas esperadas):
 -->
 
 ```{r seguimiento-lectura, cache=FALSE}
+# BASE: O15-007
 gs4_deauth()
 SeguimientoActividadesProyecto <- read_sheet(
   'https://docs.google.com/spreadsheets/d/1mYCAPs0QPuSGRPSmI8__gKXgc8DqSn-R9mfZO5keuZ0/edit?usp=sharing'
