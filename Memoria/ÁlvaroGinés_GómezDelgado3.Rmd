@@ -499,7 +499,7 @@ NOTA: Esta sección describe la metodología de desarrollo CRISP-DM que se usar�
 Utilizaremos la metodología de desarrollo CRISP-DM (Cross Industry Standard Process for Data Mining), un marco ampliamente utilizado para proyectos de Ciencias de Datos. En la siguiente figura se presenta un diagrama con las diferentes fases de esta metodología que a continuación describimos con más detalle:
 
 <center>
-<img src="https://ctim.es/AEDV/1200px-CRISP-DM_Process_Diagram1.5x.png" width="40%" />
+<img src="1200px-CRISP-DM_Process_Diagram1.5x.png" width="40%" />
 <p style="font-size: 14px; color: gray;"><em>Figura 2. Diagrama de la metodología de desarrollo CRISP-DM.</em></p>
 </center>
 
