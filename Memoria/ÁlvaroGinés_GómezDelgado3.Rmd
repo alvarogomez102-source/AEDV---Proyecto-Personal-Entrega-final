@@ -1,5 +1,5 @@
 ---
-title: "Empleo, vivienda y demografía en Canarias"
+title: "Evolución socioeconómica y desequilibrios territoriales en Canarias"
 author: "Álvaro Ginés Gómez Delgado"
 date: "`r Sys.Date()`"
 output:
@@ -162,7 +162,7 @@ ERRORES FRECUENTES A EVITAR:
 
 ### Estado del arte del tema
 
-Canarias presenta una estructura económica singular dentro de España, caracterizada por su lejanía insular, alta dependencia del turismo y la construcción, y un mercado laboral con estacionalidad marcada. La crisis de 2008 afectó severamente al archipiélago, con una destrucción de empleo superior a la media nacional y una recuperación más lenta. Estudios previos (ISTAC, 2023; Banco de España, 2022) señalan que la convergencia en renta per cápita se ha estancado desde 2010. Los datos del ISTAC permiten analizar ocho dimensiones clave —empleo, vivienda, construcción, inversión, demografía, salud, precios y energía— con cobertura municipal/islas/CCAA y series largas (1999–2026), ofreciendo una oportunidad única para un análisis integrado multiescalar.
+Canarias presenta una estructura socioeconómica singular dentro de España, condicionada por su carácter insular, la importancia del turismo y la construcción y las particularidades de su mercado laboral. Estas características hacen relevante estudiar conjuntamente la evolución del empleo, la vivienda, la población y otros indicadores de actividad económica, así como las diferencias entre municipios e islas. La comparación con el conjunto de España permitirá contextualizar la trayectoria del archipiélago y valorar en qué aspectos sigue patrones similares o diferenciados. Los datos del ISTAC y de otras fuentes estadísticas oficiales ofrecen información con distintos niveles territoriales y frecuencias temporales. La disponibilidad efectiva de cada serie determinará el periodo y el ámbito geográfico de cada análisis.
 
 **Datos cuantitativos que avalan la relevancia del tema (ISTAC, 2024–2025):**
 
@@ -185,7 +185,7 @@ Canarias presenta una estructura económica singular dentro de España, caracter
 
 | Entrega | Estado | Qué se ha completado |
 |---------|--------|----------------------|
-| **Entrega 1** (Validación tema y datasets) | ✅ **Completada** | P1–P5 definidas; 8 indicadores ISTAC validados (≥4 AEDV); estrategia IA documentada; Google Sheet operativo. |
+| **Entrega 1** (Validación tema y datasets) | ✅ **Completada** | Preguntas de investigación revisadas; selección de indicadores y fuentes documentada; estrategia IA documentada; Google Sheet operativo. |
 | **Entrega 2** (Entrega intermedia) | ✅ **Completada**  | Comprensión/Preparación/Modelado/Evaluación preliminares; gráficas ggplot2; diagnóstico residuos y AICc. |
 | **Entrega 3** (Entrega final) | 🔄 **En curso**| Validación out-of-sample; gráficas Plotly; dashboard DIS (series facet_wrap, mapas, PCA, ARIMA); Conclusiones P1–P5; Bibliografía; Anexos I–II. |
 
@@ -228,27 +228,27 @@ convincente el resto del proyecto.
 
 ## Objetivos
 
-**Objetivo general:** Analizar la evolución conjunta de empleo, vivienda, demografía y sectores productivos en Canarias (1999–2026) para identificar patrones de convergencia/divergencia interna y respecto a España, y construir modelos predictivos de corto plazo.
+**Objetivo general:**
+
+Analizar la evolución socioeconómica de Canarias mediante el estudio de indicadores de empleo, vivienda, demografía y actividad económica, con el fin de identificar tendencias, relaciones entre variables y diferencias territoriales entre municipios e islas, así como comparar la evolución del archipiélago con la del conjunto de España.
 
 **Objetivos específicos:**
-1. Identificar las principales variables que explican la dinámica empleo-población a nivel municipal en Canarias (2012–2025).
-2. Comparar la evolución de la vivienda iniciada y la inversión bruta en Canarias frente al resto de CCAA, evaluando el ciclo inmobiliario.
-3. Modelar y predecir series temporales clave (afiliaciones, IPC, cemento, gasóleo) mediante ARIMA/STL para horizonte 2025–2026.
-4. Diseñar un cuadro de mandos interactivo (Shiny, servidor DIS) que permita explorar series temporales, mapas coropléticos, PCA y correlaciones con selección dinámica de variables.
+
+1. Analizar la evolución del empleo en Canarias, identificando diferencias entre municipios e islas y comparando su comportamiento con el conjunto de España cuando existan datos homogéneos y comparables.
+2. Examinar la relación entre la evolución del empleo y la dinámica demográfica de los municipios canarios durante el periodo para el que existan datos comparables.
+3. Estudiar la evolución de las viviendas iniciadas y la inversión bruta en Canarias, comparándolas con las del resto de comunidades autónomas.
+4. Analizar la evolución de la actividad constructora y de los costes energéticos en las islas, explorando su asociación con la evolución del empleo.
+5. Desarrollar y evaluar modelos de series temporales para predecir a corto plazo la evolución de determinados indicadores socioeconómicos seleccionados, en función de la disponibilidad y calidad de los datos.
+
+El cuadro de mandos interactivo se considera un producto técnico de comunicación y exploración de resultados, no un objetivo de investigación. Se desarrollará mediante Shiny para facilitar la consulta de series temporales, mapas, correlaciones, análisis multivariante y predicciones que efectivamente se hayan realizado.
 
 **Preguntas de investigación:**
 
-  - **P1:** ¿Cómo ha variado el ritmo de recuperación del empleo asalariado entre municipios e islas de Canarias desde 2012, y qué territorios muestran mayor rezago en la recuperación del nivel de empleo previo a la crisis post-2012? ¿Existen patrones diferenciados de tendencia y estacionalidad entre islas capitalinas y no capitalinas (STL)?
-  
-  - **P2:** ¿Qué relación existe entre la evolución de la vivienda iniciada y la inversión bruta en Canarias vs. España? ¿Hay desajuste oferta-demanda?
-  
-  - **P3:** ¿Cómo ha evolucionado la dinámica empleo-población a nivel municipal en Canarias (2012–2025)? ¿Hay municipios en declive demográfico con empleo creciente o viceversa?
-  
-  - **P4:** ¿Hasta qué punto la actividad constructora (proxy: ventas de cemento) explica la evolución del empleo asalariado en cada isla, y qué islas muestran mayor acoplamiento construcción-empleo medido mediante correlación cruzada y análisis de sincronía cíclica 2009–2026? ¿Qué grupos de islas comparten estructura económica similar según PCA sobre series insulares de cemento, empleo y precio del gasóleo, y cómo se relacionan con la resiliencia tras 2012 y 2020?
-  
-  - **P5:** ¿Qué nivel de afiliaciones/empleo cabe esperar en los próximos dos años según modelos ARIMA? ¿Y el IPC y el precio del gasóleo?
-  
-  - **P6:** ¿Cómo ha evolucionado la mortalidad por cáncer en las islas canarias (1999–2024), qué islas presentan tasas estandarizadas más altas y existe asociación entre la tendencia de mortalidad oncológica y los indicadores socioeconómicos insulares (empleo, construcción, precios energía)? ¿La descomposición STL revela cambios de tendencia coincidentes con crisis económicas (2008, 2012, 2020)?
+- **P1 (empleo y territorio):** ¿Cómo ha evolucionado el empleo asalariado entre los municipios e islas de Canarias durante el periodo disponible? ¿Qué diferencias territoriales se observan y cómo se sitúa la evolución de Canarias respecto a España cuando las series sean comparables?
+- **P2 (empleo y demografía):** ¿Cómo se relacionan la evolución del empleo y los cambios de población en los municipios canarios? ¿Se identifican municipios donde ambas variables siguen trayectorias divergentes?
+- **P3 (vivienda e inversión):** ¿Cómo han evolucionado las viviendas iniciadas y la inversión bruta en Canarias en comparación con el conjunto de comunidades autónomas? ¿Qué diferencias temporales o territoriales se observan entre ambos indicadores?
+- **P4 (construcción, energía y empleo):** ¿Qué asociación existe entre la actividad constructora, aproximada mediante las ventas de cemento, los costes energéticos y la evolución del empleo en las islas? ¿Se observan patrones de sincronía o agrupaciones territoriales en estas series?
+- **P5 (predicción):** ¿Qué evolución a corto plazo muestran los modelos de series temporales para los indicadores seleccionados —por ejemplo, afiliaciones, IPC, ventas de cemento o precio del gasóleo— y con qué precisión pueden anticipar sus valores futuros?
 
 <!--
 PROPÓSITO: Declarar con claridad qué quieres lograr con este proyecto.
@@ -349,17 +349,19 @@ comprensible sin necesidad de haber leído las fases anteriores.
 
 ## Principales aportaciones
 
-Se espera que este proyecto aporte las siguientes contribuciones al conocimiento de la dinámica socioeconómica y demográfica de Canarias:
+Se espera que este proyecto aporte las siguientes contribuciones al análisis de la evolución socioeconómica y los desequilibrios territoriales de Canarias:
 
-1. **Análisis integrado multiescalar (municipal–insular–CCAA)** de ocho indicadores clave (empleo, vivienda, construcción, inversión, población, salud, precios, energía) con series temporales homogéneas 1999–2026, permitiendo comparar la evolución interna de Canarias y su posicionamiento frente al resto de España.
+1. **Análisis territorial y comparado** de indicadores de empleo, vivienda, construcción, inversión, población, precios y energía, combinando los niveles municipal, insular y autonómico según la cobertura disponible de cada fuente.
 
-2. **Identificación de tipologías municipales** según su trayectoria empleo-población 2012–2025 (crecimiento sostenido, estancamiento, declive demográfico con empleo resiliente, etc.), mediante técnicas de agrupamiento y series temporales, aportando una clasificación operativa para políticas territoriales.
+2. **Caracterización de las diferencias municipales** en las trayectorias de empleo y población, identificando patrones de crecimiento, estancamiento o divergencia entre ambas variables, siempre que los datos permitan una comparación temporal consistente.
 
-3. **Evidencia cuantitativa del desajuste vivienda-inversión** en Canarias vs. España: se compara la evolución de VIVIENDAS_INICIADAS e INVERSION_ESPANOLA_BRUTA para detectar períodos de sobreoferta/suboferta residencial y su relación con el ciclo económico.
+3. **Comparación de vivienda e inversión** entre Canarias y las comunidades autónomas, describiendo sus trayectorias y posibles desfases temporales. La interpretación no se presentará como una medición directa de oferta y demanda, ya que esos dos indicadores por sí solos no permiten medir ambas magnitudes.
 
-4. **Modelos predictivos ARIMA/STL validados** para series clave (afiliaciones, IPC, cemento, gasóleo) con horizonte 2025–2026, incluyendo intervalos de confianza y diagnóstico de residuos, útiles para planificación de corto plazo.
+4. **Análisis de las relaciones entre construcción, costes energéticos y empleo**, mediante herramientas descriptivas y estadísticas adecuadas a la frecuencia y cobertura de las series.
 
-5. **Cuadro de mandos interactivo (Shiny, servidor DIS)** que permite explorar dinámicamente: series temporales con `facet_wrap` por municipio/isla/CCAA y selección múltiple de atributos; mapas coropléticos municipales/insulares; matriz de correlación y biplot PCA con variables seleccionables; y panel de predicción ARIMA con parámetros editables. Todas las variables se controlan mediante `selectInput`/`sliderInput` dinámicos, sin valores hardcodeados.
+5. **Modelos de predicción a corto plazo** para los indicadores que dispongan de series suficientes y permitan una validación temporal, incluyendo la evaluación del error de predicción y el diagnóstico de los modelos.
+
+6. **Cuadro de mandos interactivo (Shiny, servidor DIS)** como producto de comunicación, para explorar los indicadores, las diferencias territoriales y los resultados de los análisis y modelos que finalmente se hayan desarrollado.
 
 <!--
 PROPÓSITO: Sintetizar el valor añadido de tu trabajo en el contexto del área de estudio.
@@ -423,7 +425,7 @@ tb <- tribble(
   ~ODS,                                                                          ~No_procede, ~Bajo, ~Medio, ~Alto,
   "ODS 1.  Fin de la pobreza",                                                   "",         "",    "X",     "",
   "ODS 2.  Hambre cero",                                                         "X",         "",    "",     "",
-  "ODS 3.  Salud y bienestar",                                                   "",         "",    "",     "X",
+  "ODS 3.  Salud y bienestar",                                                   "X",         "",    "",     "",
   "ODS 4.  Educación de calidad",                                                "X",         "",    "",     "",
   "ODS 5.  Igualdad de género",                                                  "X",         "",    "",     "",
   "ODS 6.  Agua limpia y saneamiento",                                           "X",         "",    "",     "",
@@ -455,7 +457,7 @@ kable(
 ```
 
 <br>
-El proyecto se relaciona directamente con **ODS 8 (Trabajo decente y crecimiento económico)** como relación **Alta**, al analizar la evolución del empleo asalariado (AFILIACIONES_ASALARIADOS) a nivel municipal en Canarias, su recuperación tras las crisis de 2008 y 2020, y su vínculo con la dinámica poblacional. **ODS 3 (Salud y bienestar)** también tiene relación **Alta** mediante el análisis de defunciones por cáncer (DEFUNCIONES_CANCER) por isla, permitiendo identificar disparidades territoriales en mortalidad oncológica. 
+El proyecto se relaciona directamente con **ODS 8 (Trabajo decente y crecimiento económico)** como relación **Alta**, al analizar la evolución del empleo asalariado (AFILIACIONES_ASALARIADOS) en Canarias y sus diferencias territoriales, así como su relación con la dinámica poblacional. No se atribuye al proyecto una contribución directa al **ODS 3 (Salud y bienestar)**, ya que el análisis de salud queda fuera del alcance definitivo.
 
 Con relación **Media**: **ODS 1 (Fin de la pobreza)** — el empleo es el principal determinante de la renta familiar; **ODS 7 (Energía asequible)** — serie de precios del gasóleo (HIDROCARBUROS_PRECIO_GASOLEO) como indicador de costes energéticos y movilidad; **ODS 9 (Industria, innovación e infraestructura)** — ventas de cemento (CEMENTO_VENTAS) y viviendas iniciadas (VIVIENDAS_INICIADAS) reflejan actividad constructora e infraestructura residencial; **ODS 10 (Reducción de desigualdades)** — el análisis municipal revela brechas intrainsulares en empleo y población; **ODS 11 (Ciudades y comunidades sostenibles)** — dinámica vivienda-población y presión residencial en municipios turísticos. **ODS 13 (Acción por el clima)** tiene relación **Baja** indirecta a través del precio de carburantes como proxy de intensidad de carbono en el transporte.
 
@@ -528,26 +530,27 @@ Es importante observar que esta metodología es **iterativa**: los resultados ob
 
 ## Comprensión del negocio
 
-El proyecto nace de mi experiencia directa con la volatilidad del mercado laboral y la presión sobre la vivienda en Canarias (resido en Las Palmas de Gran Canaria). Las preguntas de investigación (P1–P6) buscan analizar la evolución conjunta de empleo, vivienda, demografía y sectores productivos (1999–2026) para detectar patrones de convergencia/divergencia interna y respecto a España, y construir modelos predictivos de corto plazo.
+El proyecto nace de mi experiencia directa con la volatilidad del mercado laboral y la presión sobre la vivienda en Canarias (resido en Las Palmas de Gran Canaria). Las preguntas de investigación (P1–P5) se centran en la evolución del empleo, la vivienda, la demografía y la actividad económica, con atención a las diferencias entre municipios e islas y a la comparación de Canarias con el conjunto de España. También se contempla la aplicación de modelos predictivos a corto plazo para los indicadores que dispongan de datos adecuados.
 
-Para responderlas, se evaluaron catálogos abiertos (INE, Eurostat, Banco Mundial, ISTAC). Se priorizó **ISTAC** por ofrecer los ocho indicadores necesarios —empleo, vivienda, construcción, inversión, población, salud, precios, energía— con cobertura municipal/islas/CCAA y series homogéneas 1999–2026, permitiendo un análisis multiescalar integrado que otras fuentes no proporcionan.
+Para responderlas, se evaluaron catálogos abiertos (INE, Eurostat, Banco Mundial e ISTAC). Se priorizó **ISTAC** por la disponibilidad de indicadores de empleo, vivienda, construcción, inversión, población, precios y energía con distintos niveles de cobertura territorial y frecuencia. La comparación con España se realizará cuando las definiciones, unidades, periodos y ámbitos geográficos de las series sean suficientemente homogéneos. No se presupone que todos los indicadores cubran el mismo periodo ni que permitan comparaciones directas.
 
 La selección asistida por IA (Hermes Agent, Claude Code CLI) partió del catálogo .xlsx del ISTAC con peticiones como «dame indicadores de vivienda por provincia», «descarta los sin datos de Canarias», «filtra frecuencia mensual 2012–2025». La IA propuso candidatos que se validaron contra los requisitos AEDV (cobertura ≥10 años, ≥4 atributos, datos para Canarias, formato descargable); todos los indicadores ISTAC cumplieron.
 
 Cada dataset se vincula a las preguntas de investigación:
 
-- **P1 y P3** (empleo-población municipal/insular): AFILIACIONES_ASALARIADOS, POBLACION
-- **P2** (vivienda-inversión CCAA): VIVIENDAS_INICIADAS, INVERSION_ESPANOLA_BRUTA
-- **P4** (estructura económica insular: construcción-empleo): CEMENTO_VENTAS, AFILIACIONES_ASALARIADOS (agregado a isla), HIDROCARBUROS_PRECIO_GASOLEO
-- **P5** (predicción ARIMA): AFILIACIONES_ASALARIADOS, IPC, HIDROCARBUROS_PRECIO_GASOLEO
-- **P6** (salud insular - mortalidad cáncer): DEFUNCIONES_CANCER, POBLACION (denominador tasas), covariables insulares (cemento, empleo, gasóleo)
+- **P1** (empleo y territorio): AFILIACIONES_ASALARIADOS.
+- **P2** (empleo y demografía): AFILIACIONES_ASALARIADOS, POBLACION.
+- **P3** (vivienda e inversión): VIVIENDAS_INICIADAS, INVERSION_ESPANOLA_BRUTA.
+- **P4** (construcción, energía y empleo): CEMENTO_VENTAS, AFILIACIONES_ASALARIADOS agregadas a isla e HIDROCARBUROS_PRECIO_GASOLEO.
+- **P5** (predicción): series seleccionadas entre AFILIACIONES_ASALARIADOS, IPC, CEMENTO_VENTAS e HIDROCARBUROS_PRECIO_GASOLEO, según su calidad y cobertura.
 
+El indicador DEFUNCIONES_CANCER puede permanecer en el conjunto bruto descargado por trazabilidad, pero queda excluido del análisis y de las conclusiones de este proyecto.
 
-Principales limitaciones identificadas: VIVIENDAS_INICIADAS usa ámbitos provinciales/funcionales (no estrictamente municipales); DEFUNCIONES_CANCER tiene retraso 6–12 meses; frecuencias heterogéneas (mensual, trimestral, anual, semanal) requieren homogeneización posterior.
+Principales limitaciones identificadas: VIVIENDAS_INICIADAS puede utilizar ámbitos provinciales o funcionales que no coinciden con el nivel municipal; las frecuencias heterogéneas (mensual, trimestral, anual y semanal) requieren homogeneización; y las comparaciones entre territorios solo serán válidas cuando exista correspondencia suficiente en definiciones, periodos y cobertura.
 
 ISTAC es organismo oficial (Decreto 78/2018) con documentación metodológica por indicador. No hay discrepancias significativas con INE/Eurostat en indicadores superpuestos tras encadenamiento.
 
-Referencias clave: ISTAC (2023) *Estructura población Canarias*; Banco de España (2022) *Informe economía Canarias*; OMS (2021) *Determinantes sociales salud entornos insulares*; ITC (2020) *Sector inmobiliario post-pandemia*; CNEG (2019) *Series temporales indicadores socioeconómicos*.
+Referencias clave: ISTAC (2023) *Estructura población Canarias*; Banco de España (2022) *Informe economía Canarias*; ITC (2020) *Sector inmobiliario post-pandemia*; CNEG (2019) *Series temporales indicadores socioeconómicos*. Estas referencias deberán completarse y verificarse en la bibliografía final.
 
 
 ## Comprensión de los datos
@@ -625,11 +628,11 @@ La API del ISTAC devuelve todos los indicadores en formato **tidy**: una fila po
 |----------|------|-------------|------------------|
 | `GEOGRAPHICAL` | Categórica | Código oficial del territorio (municipio, isla, CCAA) | 97 municipios (35xxx, 38xxx), 8 islas (ES703–ES709), 21 CCAA (ES11–ES70) |
 | `NAME` | Categórica | Nombre legible del territorio | "Las Palmas de Gran Canaria", "Tenerife", "Canarias", "Andalucía", … |
-| `INDICATOR` | Categórica | Código del indicador ISTAC | 8 códigos (ver tabla inferior) |
+| `INDICATOR` | Categórica | Código del indicador ISTAC | 8 códigos en la descarga original; 7 incluidos en el análisis (ver tabla inferior) |
 | `TIME` | Temporal | Periodo de la observación (ISO 8601) | Mensual `YYYY-MM`, Trimestral `YYYY-QN`, Anual `YYYY`, Semanal `YYYY-WNN` |
 | `VALUE` | Numérica | Valor absoluto de la observación | Unidades según indicador (ver tabla) |
 
-**Detalle por indicador:**
+**Detalle por indicador:** Se documentan los ocho códigos presentes en la descarga original; `DEFUNCIONES_CANCER` se conserva solo para trazabilidad y queda excluido del análisis. Por tanto, el estudio utiliza siete indicadores analíticos.
 
 | INDICATOR | Ámbito | Frec. | Unidad | Qué mide |
 |-----------|--------|-------|--------|----------|
@@ -638,7 +641,7 @@ La API del ISTAC devuelve todos los indicadores en formato **tidy**: una fila po
 | `INVERSION_ESPANOLA_BRUTA` | Economía | Q | millones € | Formación bruta de capital fijo (residentes en España) |
 | `VIVIENDAS_INICIADAS` | Vivienda | M | número | Viviendas cuyo inicio de obra se certifica |
 | `POBLACION` | Demografía | Y | personas | Población residente (padrón municipal) |
-| `DEFUNCIONES_CANCER` | Salud | Y | número | Defunciones por neoplasias (CIE-10 C00–D48) |
+| `DEFUNCIONES_CANCER` | Salud (excluido del análisis) | Y | número | Defunciones por neoplasias (CIE-10 C00–D48); se conserva únicamente en el conjunto bruto de origen, si procede |
 | `IPC` | Precios | M | índice 2016=100 | Índice de Precios de Consumo general |
 | `HIDROCARBUROS_PRECIO_GASOLEO` | Energía | W | €/litro | Precio medio de venta al público del gasóleo A |
 
@@ -657,10 +660,10 @@ La dimensión geográfica está normalizada en `GEOGRAPHICAL` + `NAME`.
 
 | Métrica | Valor |
 |---------|-------|
-| Filas totales (8 indicadores × sus territorios × periodos) | ~185 000 |
+| Filas totales del conjunto bruto (8 indicadores × sus territorios × periodos) | ~185 000 |
 | Columnas | 5 |
-| Periodo global | 1999-01 (DEFUNCIONES_CANCER) → 2026-08 (AFILIACIONES_ASALARIADOS) |
-| Granularidades | Mensual (4), Trimestral (1), Anual (2), Semanal (1) |
+| Periodo global del conjunto bruto | 1999-01 (indicador excluido) → 2026-08 (AFILIACIONES_ASALARIADOS) |
+| Granularidades | Mensual (4), Trimestral (1), Anual (1 analítico; 2 en el conjunto bruto), Semanal (1) |
 | Cobertura geográfica | 97 municipios + 8 islas + 21 CCAA (según indicador) |
 
 **Observaciones por indicador (aprox.):**
@@ -681,7 +684,7 @@ La dimensión geográfica está normalizada en `GEOGRAPHICAL` + `NAME`.
 ### Atributos combinados (territorio × indicador)
 
 - **MUNI (97)**: `AFILIACIONES_ASALARIADOS`, `POBLACION` → combinación completa 97 × periodos.
-- **ISLA (8)**: `CEMENTO_VENTAS`, `DEFUNCIONES_CANCER`, `HIDROCARBUROS_PRECIO_GASOLEO` → 8 × periodos cada uno.
+- **ISLA (8)**: `CEMENTO_VENTAS`, `HIDROCARBUROS_PRECIO_GASOLEO` → 8 territorios insulares por indicador. `DEFUNCIONES_CANCER` permanece fuera del análisis.
 - **CCAA (21/20/63)**: `INVERSION_ESPANOLA_BRUTA` (21), `IPC` (20), `VIVIENDAS_INICIADAS` (63) → cada indicador cubre su ámbito CCAA respectivo.
 - No hay combinaciones cruzadas entre indicadores en la tabla cruda; la unión se hace en fase de análisis mediante `left_join` por `GEOGRAPHICAL` + `TIME`.
 
@@ -692,7 +695,7 @@ La dimensión geográfica está normalizada en `GEOGRAPHICAL` + `NAME`.
 El proyecto se centra en **Canarias**. Los subconjuntos relevantes son:
 
 - **Municipios (97)**: serie mensual de empleo (`AFILIACIONES_ASALARIADOS`) y serie anual de población (`POBLACION`) → permiten análisis local de dinámica empleo-población 2012–2025.
-- **Islas (8)**: series mensuales/semanales de construcción (`CEMENTO_VENTAS`), energía (`HIDROCARBUROS_PRECIO_GASOLEO`) y salud (`DEFUNCIONES_CANCER`) → comparación interinsular.
+- **Islas (8)**: series mensuales/semanales de construcción (`CEMENTO_VENTAS`) y energía (`HIDROCARBUROS_PRECIO_GASOLEO`) → comparación interinsular.
 - **CCAA (Canarias + 19/20/62 restantes)**: `INVERSION_ESPANOLA_BRUTA`, `IPC`, `VIVIENDAS_INICIADAS` → posicionamiento de Canarias frente al resto de España.
 
 ---
@@ -1550,7 +1553,7 @@ ESTRUCTURA RECOMENDADA:
    - ¿Se ha alcanzado? ¿Parcialmente? ¿No se ha podido alcanzar?
    - ¿Cuál es el resultado concreto obtenido para ese objetivo?
    Esta correspondencia explícita objetivo→resultado es el núcleo de las conclusiones.
-   Responde también, una a una, a las preguntas de investigación (P1, P2, P3, P4, P5, P6)
+   Responde también, una a una, a las preguntas de investigación (P1, P2, P3, P4 y P5)
    planteadas en "Objetivos", con la respuesta concreta que dan tus datos.
 
 2. HALLAZGOS MÁS RELEVANTES
