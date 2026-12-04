@@ -17,16 +17,16 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
   Editar `PREFIJO_ALUMNO` en `check.R` (nombre + apellido1) y confirmar el nombre final de los ficheros.
   Hecho cuando: `check.R` ya no emite el aviso B3 de configuración.
 - **T03** [DEBIL] · lista_para_revision (2024-12-04) · deps: T01, T02 · crit: B1, C1
-  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
+|  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
   Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
 
 ### Fallos T03 identificados
 
-- **F1 (1)**: No se encontró Rmd de dashboard → crear `Memoria/dashboard_ÁlvaroGinés_GómezDelgado3.Rmd`
-- **E5 (1)**: Falta boxplot → añadir chunk con `geom_boxplot`
-- **B1 (1)**: Imagen por URL externa → ya corregido (imagen local en Memoria/)
-- **REF (20)**: Chunks sin `# BASE: ID` o citando IDs inexistentes
-- **KNIT (1)**: Error tibble en ARIMA (`Tibble columns must have compatible sizes`)
+|- **F1 (1)**: No se encontró Rmd de dashboard → crear `Memoria/dashboard_ÁlvaroGinés_GómezDelgado3.Rmd`
+|- **E5 (1)**: Falta boxplot → añadir chunk con `geom_boxplot`
+|- **B1 (1)**: Imagen por URL externa → ya corregido (imagen local en Memoria/)
+|- **REF (20)**: Chunks sin `# BASE: ID` o citando IDs inexistentes
+|- **KNIT (1)**: Error tibble en ARIMA (`Tibble columns must have compatible sizes`)
 
 ### Problemas bloqueados (requieren intervención del alumno)
 
@@ -40,13 +40,13 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 ---
 
 ## Fase 1 — Formato técnico y limpieza (rápido y mecánico)
-- **T10** [DEBIL] · pendiente · deps: T03 · crit: B1
-- **T14** [DEBIL] · pendiente · deps: T03 · crit: B1
-- **T11** [DEBIL] · pendiente · deps: T03 · crit: C1
-- **T12** [DEBIL] · pendiente · deps: T03 · crit: B1
-- **T13** [DEBIL] · pendiente · deps: T02, T11 · crit: B3
+|- **T10** [DEBIL] · pendiente · deps: T03 · crit: B1
+|- **T14** [DEBIL] · pendiente · deps: T03 · crit: B1
+|- **T11** [DEBIL] · pendiente · deps: T03 · crit: C1
+|- **T12** [DEBIL] · pendiente · deps: T03 · crit: B1
+|- **T13** [DEBIL] · pendiente · deps: T02, T11 · crit: B3
 
-- **T04** [USUARIO] · pendiente · deps: T01 · crit: B1
+|- **T04** [USUARIO] · pendiente · deps: T03 · crit: B1
   Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md`; commit de `referencias/`. Añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
   Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
 
