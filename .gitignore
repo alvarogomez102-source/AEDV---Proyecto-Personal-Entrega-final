@@ -22,3 +22,6 @@ referencias/
 *~
 \#*\#
 nul
+
+# Estado del agente (planes, no contenido del proyecto)
+.hermes/
