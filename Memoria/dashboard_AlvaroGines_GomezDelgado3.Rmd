@@ -1,0 +1,191 @@
+---
+title: "Predicción de horas trabajadas"  # ✎ USUARIO (PASO 1)
+output:
+  flexdashboard::flex_dashboard:
+    orientation: columns
+runtime: shiny
+---
+
+<!--
+
+  PLANTILLA SIMPLE DE PREDICCIÓN DE HORAS TRABAJADAS
+
+  Este dashboard permite al usuario:
+  - Seleccionar una actividad
+  - Ver el histograma de horas trabajadas
+  - Predecir el número de horas promedio para la actividad seleccionada
+
+  ✎ = LO QUE DEFINE EL USUARIO. Todo lo marcado con ✎ está al principio de la
+  página y es lo ÚNICO que hay que tocar para aplicarla a otros datos:
+    ✎ PASO 1: el título del cuadro de mandos (cabecera YAML, arriba del todo).
+    ✎ PASO 2: el nombre del archivo RDS con los datos.
+
+-->
+
+<!-- ✎ USUARIO (PASO 2): INICIO DE LA PÁGINA -->
+
+Resumen de horas trabajadas
+==================================================
+
+```{r, include=FALSE}
+library(tidyverse)
+library(flexdashboard)
+library(shiny)
+library(plotly)
+
+# Cargar datos
+DATOS <- readRDS("Memoria/ISTAC_Selected.rds")
+
+# Preparar datos - filtrar solo filas con horas trabajadas
+horas_trabajadas <- DATOS |>
+  filter(ACTIVIDAD == "Horas trabajadas")
+
+# Verificar estructura
+# cat("Número de observaciones:", nrow(horas_trabajadas), "\n")
+```
+
+Column {.sidebar data-width=250}
+--------------------------------------------------
+
+```{r}
+selectInput(
+  "actividad_seleccionada",
+  label = "Selecciona una actividad:",
+  choices = unique(DATOS$ACTIVIDAD),
+  selected = "Horas trabajadas"
+)
+
+actionButton("calcular", "Actualizar")
+```
+
+Column
+--------------------------------------------------
+
+### Histograma interactivo
+
+```{r}
+renderPlotly({
+  req(input$actividad_seleccionada)
+  
+  datos_filtrados <- DATOS |>
+    filter(ACTIVIDAD == input$actividad_seleccionada)
+  
+  titulo <- paste("Distribución de", input$actividad_seleccionada)
+  
+  p <- datos_filtrados |>
+    ggplot(aes(x = VALOR)) +
+    geom_histogram(bins = 30, fill = "steelblue", color = "white", alpha = 0.7) +
+    labs(
+      title = titulo,
+      x = " Valor",
+      y = " Frecuencia"
+    ) +
+    theme_minimal() +
+    theme(
+      plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),
+      axis.title = element_text(size = 10)
+    )
+  
+  ggplotly(p)
+})
+```
+
+Column
+--------------------------------------------------
+
+### Estadísticas descriptivas
+
+```{r}
+renderUI({
+  req(input$actividad_seleccionada)
+  
+  datos_filtrados <- DATOS |>
+    filter(ACTIVIDAD == input$actividad_seleccionada)
+  
+  n_obs <- nrow(datos_filtrados)
+  n_validos <- sum(!is.na(datos_filtrados$VALOR))
+  media_valor <- mean(datos_filtrados$VALOR, na.rm = TRUE)
+  mediana_valor <- median(datos_filtrados$VALOR, na.rm = TRUE)
+  sd_valor <- sd(datos_filtrados$VALOR, na.rm = TRUE)
+  
+  tagList(
+    tags$strong("Estadísticas descriptivas:"),
+    tags$br(),
+    tags$p(HTML(paste0("N observaciones: <strong>", n_validos, "</strong>"))),
+    tags$p(HTML(paste0("Media: <strong>", round(media_valor, 2), "</strong>"))),
+    tags$p(HTML(paste0("Mediana: <strong>", round(mediana_valor, 2), "</strong>"))),
+    tags$p(HTML(paste0("Desviación típica: <strong>", round(sd_valor, 2), "</strong>")))
+  )
+})
+```
+
+Predicción de horas
+==================================================
+
+```{r, include=FALSE}
+# Modelo de predicción simple por actividad
+modelos <- list()
+
+for (act in unique(DATOS$ACTIVIDAD)) {
+  datos_act <- DATOS |>
+    filter(ACTIVIDAD == act) |>
+    select(VALOR) |>
+    drop_na()
+  
+  if (nrow(datos_act) > 0) {
+    # Predicción simple: media como predicción
+    modelos[[act]] <- list(
+      media = mean(datos_act$VALOR, na.rm = TRUE),
+      n = nrow(datos_act)
+    )
+  }
+}
+```
+
+Column {.sidebar data-width=250}
+--------------------------------------------------
+
+```{r}
+helpText("Predicción: promedio de horas trabajadas por actividad")
+```
+
+Column
+--------------------------------------------------
+
+### Predicción por actividad
+
+```{r}
+renderTable({
+  # Tabla con predicciones (media por actividad)
+  predicciones <- tibble(
+    actividad = names(modelos),
+    prediccion_horas = sapply(modelos, function(m) round(m$media, 2)),
+    n_observaciones = sapply(modelos, function(m) m$n)
+  )
+  
+  predicciones
+})
+```
+
+### Boxplot de horas trabajadas
+
+```{r}
+renderPlotly({
+  p <- DATOS |>
+    ggplot(aes(y = VALOR, x = ACTIVIDAD)) +
+    geom_boxplot(fill = "steelblue", alpha = 0.7) +
+    labs(
+      title = "Distribución de valores por actividad",
+      y = "Valor",
+      x = "Actividad"
+    ) +
+    theme_minimal() +
+    theme(
+      plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),
+      axis.title = element_text(size = 10),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+  
+  ggplotly(p)
+})
+```
