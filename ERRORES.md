@@ -696,3 +696,42 @@ Caused by error in `UseMethod()`:
 - Causa: (pendiente)
 - Solucion: (pendiente)
 - Como evitarlo: (pendiente)
+
+## 2026-12-04 22:53 - Tarea T51 - [AUTO] (modo estatico)
+- Que fallo:
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 425): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 425): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 776): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 812): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 831): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 850): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 880): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 906): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 920): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1023): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1146): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1178): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1265): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1423): chunk con funciones (tibble, bind_rows, kable, augment, glance) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1879): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1919): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1953): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 49): '# BASE' cita IDs que no existen en INDICE.csv: Dashboard_exploracion_series.Rmd
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 74): '# BASE' cita IDs que no existen en INDICE.csv: Dashboard_exploracion_series.Rmd
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 107): '# BASE' cita IDs que no existen en INDICE.csv: Dashboard_exploracion_series.Rmd
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 135): '# BASE' cita IDs que no existen en INDICE.csv: Dashboard_exploracion_series.Rmd
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 159): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 168): '# BASE' cita IDs que no existen en INDICE.csv: Dashboard_exploracion_series.Rmd
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 184): '# BASE' cita IDs que no existen en INDICE.csv: Dashboard_exploracion_series.Rmd
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 212): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 221): '# BASE' cita IDs que no existen en INDICE.csv: Dashboard_exploracion_series.Rmd
+  * [FALLO] E5: no se detecta diagrama de cajas
+  * [FALLO] F3: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta modelos ARIMA
+  * [FALLO] F4: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta mapa coropletico (leaflet addPolygons)
+  * [FALLO] F5: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta Yeo-Johnson
+  * [FALLO] F6: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta matriz de correlacion y PCA
+- Causa: (pendiente)
+- Solucion: (pendiente)
+- Como evitarlo: (pendiente)
