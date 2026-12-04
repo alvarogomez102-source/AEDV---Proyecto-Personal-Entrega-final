@@ -1,0 +1,393 @@
+---
+title: "VAB por sectores (Eurostat)"
+output:
+  flexdashboard::flex_dashboard:
+    orientation: columns
+runtime: shiny
+---
+
+<!--
+  CUADRO DE MANDOS DEL EXAMEN PARCIAL 2 DE PRUEBA (Temas 6, 7 y 8), esqueleto del alumno.
+  Sus páginas salen de los cuadros de mandos de referencia:
+  1. Predicción (islas): P2Dashboard_otros.Rmd, página 1
+  2. Comparación de atributos (CCAA): P2Dashboard_atributos.Rmd, página 3
+  3. Análisis de atributos (islas): como la página 2 de P2Dashboard_atributos.Rmd,
+     con los 3 sectores de las islas y su incremento porcentual desde 2000 (6 atributos)
+  4. Evolución con índice 100 (ejercicio final sin ayuda): P2Dashboard_sin_ayuda.Rmd, página 4
+  Datos: VAB por sector de actividad de Eurostat, 2000-2024 (2024 provisional;
+  las islas, hasta 2023). Metadatos en eurostat_VAB_metadatos.xlsx.
+  Cada # ???? marca un sitio donde hay que poner código: el de los ejercicios de
+  EnunciadoP2P.Rmd, cambiando input. por input$.
+  La página 4 (ejercicio final) no aparece: hay que añadirla entera.
+-->
+
+```{r setup, include=FALSE}
+# opciones de los chunks (en un chunk aparte: el chunk global no se repite
+# al abrir el cuadro de mandos otro usuario, y estas opciones sí hacen falta)
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, echo = FALSE)
+```
+
+```{r global, include=FALSE}
+# chunk "global": se ejecuta una sola vez en el servidor y lo comparten todos
+# los usuarios (librerías, funciones y datos no se vuelven a cargar con cada uno)
+library(flexdashboard) # Estructura del cuadro de mandos
+library(shiny)         # Controles y reactividad
+library(lmtest)        # Test de Breusch-Pagan (aedv_lm_analisis)
+library(plotly)        # Gráficas dinámicas
+library(urca)          # Contrastes de raíz unitaria, los usa ARIMA() para elegir el nº de derivadas
+library(fpp3)          # Series temporales: tsibble, feasts (STL) y fable (ARIMA)
+library(tidyverse)     # Manipulación de datos y ggplot2 (el último, para que
+                       # dplyr::filter() no quede tapado por plotly)
+
+# theme por defecto para las gráficas
+theme_set(theme_bw(base_size = 12))
+
+# funciones aedv_ del curso
+source("utilidades.R")
+
+# lectura de los datos
+DATOS <- readRDS("eurostat_VAB_sector.rds") |>
+  as_tibble() |>
+  mutate(año = year(time), # el año de la fecha (siempre 1 de enero)
+         geo = str_remove(geo, paste0("^", code, " ")), # quitamos el código que algunos nombres llevan delante
+         geo = case_when(code == "ES" ~ "España", # nombre de España en español
+                         code == "EU27_2020" ~ "UE-27", # nombre corto del agregado europeo
+                         .default = geo)) |> # el resto de nombres no cambia
+  select(nuts, code, geo, año, sector, vab, population, vab_per_capita)
+
+# páginas 1, 3 y 4: la UE-27, España, Canarias (ES70) y las islas (NUTS 3 que empiezan por ES70)
+ISLAS <- DATOS |>
+  filter(code %in% c("EU27_2020", "ES", "ES70") | (nuts == 3 & substr(code, 1, 4) == "ES70"))
+
+# página 2: las comunidades autónomas (NUTS 2 de España), España y la UE-27
+CCAA <- DATOS |>
+  filter((nuts == 2 & substr(code, 1, 2) == "ES") | code %in% c("ES", "EU27_2020"))
+
+# indicadores (sin population, que vale lo mismo en todos los sectores de un territorio)
+INDICADORES <- c("vab_per_capita", "vab")
+
+# atributos que se comparan en la página 2: los sectores sin el Total, que es su suma
+ATRIBUTOS <- setdiff(sort(unique(DATOS$sector)), "Total")
+
+# años, del más reciente al más antiguo (2024 es provisional)
+ANIOS <- sort(unique(DATOS$año), decreasing = TRUE)
+
+# regiones: primero la UE-27, España y Canarias, y después las islas por orden alfabético
+REGIONES <- c("UE-27", "España", "Canarias")
+REGIONES <- c(REGIONES, setdiff(sort(unique(ISLAS$geo)), REGIONES))
+
+# sectores que existen para las islas, con el Total el último
+SECTORES_ISLAS <- DATOS |>
+  filter(nuts == 3, substr(code, 1, 4) == "ES70") |>
+  distinct(sector) |>
+  pull(sector)
+SECTORES_ISLAS <- c(setdiff(sort(SECTORES_ISLAS), "Total"), "Total")
+
+# años de las islas (hasta 2023)
+ANIOS_ISLAS <- 2000:2023
+
+# métodos de predicción
+METODOS <- c("ARIMA", "STL + ARIMA")
+
+# territorios que se resaltan en rojo (dispersión) o con un círculo (biplot y k-means)
+RESALTAR <- c("Canarias", "España", "UE-27")
+
+# página 3: valor de los sectores de las islas (sin el Total) hasta 2023, el último
+# año de las islas, para que el periodo sea el mismo en todos los territorios
+SECTORES_PAGINA_3 <- ISLAS |>
+  filter(sector %in% SECTORES_ISLAS, sector != "Total", año <= 2023) |>
+  select(geo, año, sector, vab, vab_per_capita)
+
+# valor de cada territorio y sector en 2000, el primer año
+VALOR_2000 <- SECTORES_PAGINA_3 |>
+  filter(año == 2000) |>
+  select(geo, sector, vab_2000 = vab, vab_per_capita_2000 = vab_per_capita)
+
+# incremento porcentual de cada sector desde 2000 hasta cada año
+INCREMENTOS_PAGINA_3 <- SECTORES_PAGINA_3 |>
+  left_join(VALOR_2000, by = c("geo", "sector")) |>
+  mutate(vab = 100 * (vab - vab_2000) / vab_2000,
+         vab_per_capita = 100 * (vab_per_capita - vab_per_capita_2000) / vab_per_capita_2000,
+         sector = paste("Incremento", sector)) |> # nombre del atributo
+  select(geo, año, sector, vab, vab_per_capita)
+
+# tabla larga de atributos de la página 3: el valor de cada sector y su incremento
+# desde 2000 (6 atributos), una fila por territorio, año y atributo; sin 2000, en el
+# que los tres incrementos valen 0 en todos los territorios
+ATRIBUTOS_ISLAS <- bind_rows(SECTORES_PAGINA_3, INCREMENTOS_PAGINA_3) |>
+  rename(atributo = sector) |>
+  filter(año > 2000)
+
+# años de la página 3, del más reciente al más antiguo
+ANIOS_ATRIBUTOS_ISLAS <- sort(unique(ATRIBUTOS_ISLAS$año), decreasing = TRUE)
+```
+
+```{css}
+/* Tablas de la barra lateral: letra algo más pequeña y celdas con menos relleno
+   (flexdashboard les pone 12 px por lado), para que los números quepan en su
+   anchura sin desbordar el panel */
+.sidebar table {
+  font-size: 90%;
+}
+.sidebar table th, .sidebar table td {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+
+/* Tablas de tests de las páginas 1 y 2: con la ventana baja el panel se desplaza,
+   en vez de cortar las últimas filas sin que se pueda llegar a ellas */
+.chart-stage .shiny-html-output {
+  height: 100%;
+  overflow-y: auto;
+}
+```
+
+Predicción (islas)
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: la región, el indicador, el sector, el método y los años de predicción
+# Para los inputs usar los mismos nombres que en EnunciadoP2P.Rmd
+# Mirar Dashboard_formato_inputs.Rmd (en la carpeta del examen) para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+```{r}
+# serie de la región, el sector y el indicador elegidos y su predicción con el método elegido
+procesado_page_1 <- reactive({
+  # ????
+})
+```
+
+```{r}
+# título "Métricas de ajuste ARIMA" en negrita, solo con el método ARIMA
+renderUI({
+  # ????
+})
+```
+
+```{r}
+# métricas del ajuste (RMSE, MAE y MASE), solo con el método ARIMA
+renderTable({
+  # ????
+}, digits = 2)
+```
+
+Column
+--------------------------------------------------------------------------------
+
+### Predicción {data-height=400}
+
+```{r}
+# gráfico de la serie, el ajuste y la predicción con su intervalo
+renderPlotly({
+  # ????
+})
+```
+
+### Error del ajuste (ARIMA) o remainder de la descomposición STL (STL + ARIMA) {data-height=250}
+
+```{r}
+# gráfico del error del ajuste (ARIMA) o del remainder de la descomposición STL (STL + ARIMA)
+renderPlotly({
+  # ????
+})
+```
+
+### Tests de ruido blanco {data-height=250}
+
+```{r}
+# tabla de los tests de ruido blanco del error del ajuste o del remainder
+renderUI({
+  # ????
+})
+```
+
+Comparación de atributos (CCAA)
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador, el año, el sector del eje x y el del eje y
+# Para los inputs usar los mismos nombres que en EnunciadoP2P.Rmd
+# Mirar Dashboard_formato_inputs.Rmd (en la carpeta del examen) para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+**Yeo-Johnson**
+
+```{r}
+# casillas de la página: normalizar cada variable por separado y ajuste lineal (transforma y)
+# Para los inputs usar los mismos nombres que en EnunciadoP2P.Rmd
+# Mirar Dashboard_formato_inputs.Rmd (en la carpeta del examen) para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+```{r}
+# datos comunes a las cuatro salidas de la página: lista con la tabla (una fila por comunidad, con los dos
+# sectores elegidos en las columnas x e y, transformados según las casillas) y los lambda usados
+procesado_page_2 <- reactive({
+  # ????
+})
+```
+
+**Resumen resultados**
+
+```{r}
+# tabla con el nº de comunidades, la correlación y los lambda usados
+renderTable({
+  # ????
+})
+```
+
+Column
+--------------------------------------------------------------------------------
+
+### Diagrama de dispersión y recta de regresión {data-height=400}
+
+```{r}
+# diagrama de dispersión de los dos sectores elegidos, un punto por comunidad, con la
+# recta de regresión y Canarias, España y la UE-27 en rojo
+renderPlotly({
+  # ????
+})
+```
+
+### Error de la recta de regresión {data-height=250}
+
+```{r}
+# gráfico del error de la recta frente a la variable x
+renderPlotly({
+  # ????
+})
+```
+
+### Análisis del ajuste por la recta de regresión {data-height=250}
+
+```{r}
+# tabla con la recta, el R2, sigma y los tests de los residuos
+renderUI({
+  # ????
+})
+```
+
+Análisis de atributos (islas)
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador, el año, el nº de grupos del k-means y la
+# casilla de normalizar con Yeo-Johnson antes de tipificar
+# Para los inputs usar los mismos nombres que en EnunciadoP2P.Rmd
+# Mirar Dashboard_formato_inputs.Rmd (en la carpeta del examen) para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+```{r}
+# tabla de atributos: una fila por territorio (nombre de fila) y una columna por atributo (los 6 de ATRIBUTOS_ISLAS)
+procesado_atributos_page_3 <- reactive({
+  # ????
+})
+
+# tabla de atributos normalizada con Yeo-Johnson (si se marca la casilla)
+procesado_normalizada_page_3 <- reactive({
+  # ????
+})
+
+# PCA de la tabla normalizada, con el signo de cada componente fijado
+procesado_pca_page_3 <- reactive({
+  # ????
+})
+```
+
+Column {.tabset}
+--------------------------------------------------------------------------------
+
+### Originales
+
+```{r}
+# tabla de atributos con el territorio como nombre de fila (el panel pone el scroll)
+renderTable({
+  # ????
+}, rownames = TRUE)
+```
+
+### Tipificados
+
+```{r}
+# tabla de atributos normalizada y tipificada, con el territorio como nombre de fila
+renderTable({
+  # ????
+}, rownames = TRUE)
+```
+
+### Correlación
+
+```{r}
+# matriz de correlación de todos los pares de atributos
+renderPlotly({
+  # ????
+})
+```
+
+### PC's
+
+```{r}
+# componentes principales de cada territorio, con el territorio como nombre de fila
+renderTable({
+  # ????
+}, rownames = TRUE)
+```
+
+### Loadings
+
+```{r}
+# contribución de cada atributo a PC1
+output$loadings_pc1_3 <- renderPlotly({
+  # ????
+})
+
+# contribución de cada atributo a PC2
+output$loadings_pc2_3 <- renderPlotly({
+  # ????
+})
+
+# las dos gráficas, una debajo de la otra
+fillCol(plotlyOutput("loadings_pc1_3", height = "100%"),
+        plotlyOutput("loadings_pc2_3", height = "100%"))
+```
+
+### Varianza
+
+```{r}
+# porcentaje de varianza explicada por cada componente
+renderPlotly({
+  # ????
+})
+```
+
+### Biplot
+
+```{r}
+# biplot de las dos primeras componentes, con Canarias, España y la UE-27 resaltadas
+renderPlotly({
+  # ????
+})
+```
+
+### k-means
+
+```{r}
+# k-means con el número de grupos elegido y su gráfico, con Canarias, España y la UE-27 resaltadas
+renderPlotly({
+  # ????
+})
+```
+

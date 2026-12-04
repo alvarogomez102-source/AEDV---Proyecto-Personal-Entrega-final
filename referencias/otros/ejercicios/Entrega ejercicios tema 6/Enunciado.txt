@@ -1,0 +1,3 @@
+Con la ayuda del libro de la asignatura, realizar los ejercicios cuyo enunciado se encuentra en el fichero html adjunto. Para resolver los ejercicios usar como modelo el fichero Rmd que se acompaña. Para facilitar la revisión, si no contestas una pregunta, no la borres. Subir a través de esta tarea los ficheros Rmd y html generado (usando la opción knit en el Rmd) antes de la fecha señalada en la entrega.
+
+EjerciciosTema6.zip EjerciciosTema6.zip24 de octubre de 2026, 11:58

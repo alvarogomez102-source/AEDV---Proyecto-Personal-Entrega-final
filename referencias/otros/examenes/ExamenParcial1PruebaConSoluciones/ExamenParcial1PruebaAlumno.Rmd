@@ -1,0 +1,541 @@
+---
+title: "Examen parcial 1 (prueba)"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+```{r, echo = FALSE}
+# Opciones para los chunks
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo = TRUE
+)
+```
+
+```{r, echo = FALSE,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(Polychrome)) install.packages('Polychrome')
+library(Polychrome) # paletas con muchos colores distinguibles
+if (!require(urca)) install.packages('urca')
+library(urca) # librería de contrastes de raíz unitaria, la usa ARIMA() para elegir el nº de derivadas
+if (!require(lmtest)) install.packages('lmtest')
+library(lmtest) # librería con el test de Breusch-Pagan (la usa aedv_tests_residuos())
+if (!require(gt)) install.packages('gt')
+library(gt) # librería de tablas con formato (la usa aedv_tabla_tests())
+if (!require(fpp3)) install.packages('fpp3')
+library(fpp3) # librería de series temporales: tsibble, feasts (STL, gg_season) y fable (ARIMA)
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse) # colección de librerías para manipular y graficar datos
+
+# funciones auxiliares del curso (aedv_...), en la misma carpeta que este documento
+source("utilidades.R")
+```
+
+```{r,echo=FALSE}
+# asociamos funciones a determinadas librerías para asegurar que se usan las funciones
+# que queremos y evitar posibles errores al poder existir el mismo nombre de función en
+# varias librerías pero con funcionamientos distintos
+filter <- dplyr::filter # Filtra filas según condiciones
+select <- dplyr::select # Selecciona columnas
+mutate <- dplyr::mutate # Crea o modifica columnas
+arrange <- dplyr::arrange # Ordena filas
+group_by <- dplyr::group_by # Agrupa datos
+summarise <- dplyr::summarise # Resume variables (por ejemplo, con medias, conteos)
+summarize <- dplyr::summarize # Lo mismo que summarise
+rename <- dplyr::rename # Cambia nombres de columnas
+distinct <- dplyr::distinct # Elimina filas duplicadas
+slice<- dplyr::slice # Selecciona filas por posición
+relocate<- dplyr::relocate # Reordena columnas
+count <- dplyr::count # Cuenta registros por grupo
+```
+
+# Lectura y preprocesado de los datos
+
+```{r,echo=TRUE}
+EPA <- readRDS("65302.rds") |> # lectura del fichero de ocupados de la EPA
+  as_tibble() |> # lo pasamos a tibble
+  rename(ccaa=Comunidades.y.Ciudades.Autónomas, # nombres de columna más cortos
+         edad=Edad,
+         sexo=Sexo,
+         ocupados=value) |>
+  mutate(trimestre=yearquarter(str_replace(Periodo,"T"," Q")), # "2026T2" -> "2026 Q2": variable trimestral
+         ccaa=str_remove(ccaa,"^[0-9]+ "), # "05 Canarias" -> "Canarias": quitamos el código
+         ccaa=str_remove(ccaa,",.*")) |> # "Madrid, Comunidad de" -> "Madrid": nombres cortos para los gráficos
+  select(trimestre,ccaa,edad,sexo,ocupados) |> # el trimestre sustituye a Periodo
+  arrange(ccaa,edad,sexo,trimestre) # ordenamos por comunidad, edad, sexo y trimestre
+
+EPA # la tabla de ocupados, punto de partida de los ejercicios
+
+# Comunidades
+unique(EPA$ccaa)
+
+# Grupos de edad
+unique(EPA$edad)
+```
+
+# Visualización de datos
+
+## Recuperación del empleo tras la pandemia por comunidad (0,75 puntos)
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- EPA |> # partimos de la tabla de ocupados
+  filter(????=="????", ????=="????", ????>=yearquarter("????")) |> # total de ocupados por edad y sexo desde 2019 Q4
+  arrange(????,????) |> # por comunidad y trimestre
+  group_by(????) |> # un grupo por comunidad
+  mutate(indice=100*????/first(????)) |> # reescalamos ocupados para que 2019 Q4 valga 100
+  ungroup() # deshacemos el agrupamiento
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE,fig.asp=1}
+tb |> # partimos de la tabla reescalada
+  ggplot(aes(x=????,y=????)) + # índice en el tiempo
+  geom_line() + # línea
+  geom_hline(yintercept=????,linetype="dashed",color="red") + # nivel de referencia del índice
+  facet_wrap(~????) + # un panel por comunidad, mismo eje y en todos
+  labs(x="",y="????", # títulos de los ejes
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # a qué trimestre se reescala cada serie a 100
+  theme_bw(base_size = 12) + # tema y tamaño de letra: hay muchos paneles
+  theme(axis.text.x = element_text(angle = 90,hjust=1), # ticks verticales: los paneles son estrechos
+        strip.text = element_text(size = 9)) # títulos de panel más pequeños: hay nombres largos
+```
+
+## Peso de los mayores de 55 años en el empleo: diagrama de cajas (0,75 puntos)
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- EPA |> # partimos de la tabla de ocupados
+  filter(????=="????", ????!="????", ????!="????", # ambos sexos, sin totales de edad ni España
+         ???? %in% c(yearquarter("????"), max(????))) |> # 2008 Q2 y el último trimestre
+  group_by(????,????) |> # un grupo por comunidad y trimestre
+  mutate(porcentaje=100*????/sum(????)) |> # % de cada grupo de edad sobre los ocupados del grupo
+  ungroup() |> # deshacemos el agrupamiento
+  filter(????=="????") |> # nos quedamos con los mayores de 55 años
+  mutate(????=factor(????)) # pasamos a factor trimestre para fijar la ordenación 
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE}
+tb |> # partimos de la tabla de porcentajes
+  ggplot(aes(x=????,y=????)) + # porcentaje de mayores de 55 años en cada trimestre
+  geom_boxplot(outlier.shape = NA) + # cajas, sin marcar los outliers aparte (ya saldrán como puntos)
+  geom_jitter(shape=16,position=position_jitter(0.2)) + # cada comunidad como un punto
+  geom_point(data = tb |> filter(????=="????"), color="red", size=3) + # Canarias, en rojo
+  labs(x="",y="????", # títulos de los ejes
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # qué representa cada punto
+  theme_bw(base_size = 14) # tema y tamaño de letra
+```
+
+## Reparto del empleo creado en España desde 2013: gráfico circular (1 punto)
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- EPA |> # partimos de la tabla de ocupados
+  filter(????=="????", ????=="????", ????!="????", # total de ocupados, Ambos sexos, sin el total nacional
+         ???? %in% yearquarter(c("????","????"))) |> # 2013 Q2 y 2026 Q2
+  arrange(????,????) |> # por comunidad y trimestre: first() y last() necesitan la tabla ordenada
+  group_by(????) |> # un grupo por comunidad
+  summarise(aumento=????(ocupados)-????(ocupados)) |> # ocupados de 2026 Q2 menos los de 2013 Q2
+  ungroup() |> # deshacemos el agrupamiento
+  mutate(grupo=if_else(????>=aedv_pareto_value(????,????),????,"????")) |> # las que no entran en el 74% acumulado, a "Otros"
+  group_by(????) |> # agrupamos por la nueva columna
+  summarise(aumento=sum(????)) |> # aumento del grupo
+  ungroup() |> # deshacemos el agrupamiento
+  mutate(etiqueta=scales::percent(????/sum(????),accuracy=1)) |> # % del empleo creado en España, sin decimales
+  arrange(desc(????)) |> # de mayor a menor aumento
+  mutate(????=factor(????,levels=????)) # grupo a factor para que se respete el orden al dibujar
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE}
+set.seed(42) # reproducibilidad: createPalette es aleatorio
+paleta <- as.character(Polychrome::createPalette(nrow(tb), seedcolors = c("#8DD3C7", "#FB8072", "#80B1D3"))) # un color por grupo, lo más distintos posible
+
+tb |> # partimos de la tabla con los porcentajes
+  ggplot(aes(x="",y=????,fill=????)) + # una sola barra (x=""), aumento en el eje y, un color por grupo
+  geom_col() + # barra apilada
+  geom_text(aes(x=1.6,label = ????),position = position_stack(vjust = 0.5),size=3) + # etiqueta con el %
+  scale_fill_manual(values = ????) + # colores de la paleta de Polychrome
+  coord_polar(theta = "y") + # enrollamos la barra hasta cerrar el círculo
+  theme_void() + # sin ejes, marcas ni etiquetas de fondo: no pintan nada en un circular
+  labs(fill="????", # título leyenda
+       title="????", # qué muestra el gráfico
+       subtitle="????") # qué periodo y qué agrupa "Otros"
+```
+
+# Series temporales: ocupados en Canarias
+
+## La serie de ocupados en Canarias
+
+```{r,echo=TRUE}
+canarias <- EPA |> # partimos de la tabla de ocupados
+  filter(ccaa=="Canarias", edad=="Total", sexo=="Ambos sexos") |> # total de ocupados de Canarias
+  select(trimestre,ocupados) |> # solo el trimestre y el valor
+  as_tsibble(index=trimestre) # tsibble trimestral, una sola serie
+
+canarias # la serie de ocupados de Canarias
+```
+
+## Estacionalidad (0,5 puntos)
+
+```{verbatim,echo=TRUE}
+???? |> # partimos de la serie de Canarias
+  autoplot(????) + # dibujamos los ocupados
+  labs(title="????", # título del gráfico
+       subtitle="????", # subtítulo del gráfico
+       x="",y="????") # etiquetas de los ejes
+```
+
+```{verbatim,echo=TRUE}
+???? |> # partimos de la serie de Canarias
+  gg_season(????, period = "????") + # una curva de ocupados por año
+  labs(title="????", # título del gráfico
+       subtitle="????", # subtítulo del gráfico
+       x="",y="????") # etiquetas de los ejes
+```
+
+```{verbatim,echo=TRUE}
+???? |> # partimos de la serie de Canarias
+  gg_subseries(????, period = "????") + # un panel de ocupados por trimestre
+  labs(title="????", # título del gráfico
+       subtitle="????", # subtítulo del gráfico
+       x="",y="????") # etiquetas de los ejes
+```
+
+## Descomposición STL (0,75 puntos)
+
+```{verbatim,echo=TRUE}
+stl_canarias <- ???? |> # partimos de la serie de Canarias
+  model( # ajustamos el modelo STL para ocupados 
+    STL(???? ~ season(period = ????), robust = TRUE) # estacionalidad de 4 trimestres
+  ) |>
+  components() # tendencia, estacionalidad y remainder
+
+???? |> # partimos de la tabla de componentes
+  autoplot() + # un panel por componente
+  labs(title="????", # título del gráfico
+       subtitle="????") # subtítulo del gráfico
+```
+
+```{verbatim,echo=TRUE}
+???? |> # partimos de la descomposición STL
+  ggplot(aes(x=????,y=????)) + # el remainder frente al trimestre
+  geom_line() + # lo dibujamos como línea
+  geom_hline(yintercept=????,linetype="dashed",color="red") + # referencia en el cero
+  labs(title="????", # título del gráfico
+       subtitle="????", # subtítulo del gráfico
+       x="",y="????") # etiquetas de los ejes
+```
+
+```{verbatim,echo=TRUE}
+aedv_tests_residuos(????$????, ????$????) |> # los 4 tests a partir de los vectores de residuos y trimestres
+  aedv_tabla_tests("????") # tabla coloreada con el título indicado
+```
+
+## Modelo ARIMA con estacionalidad (1 punto)
+
+```{verbatim,echo=TRUE}
+resultado_canarias_arima <- aedv_prediccion_arima(????, h = ????) # ARIMA automático y predicción a 8 trimestres
+
+resultado_canarias_arima |> # partimos del resultado: serie, predicción e intervalos
+  slice(c(????:????, (n()-????):n())) # primeros y últimos 5 trimestres (n() es el nº total de filas)
+```
+
+```{verbatim,echo=TRUE}
+residuos_canarias <- ???? |> # partimos del resultado de la predicción
+  filter(!is.na(????), !is.na(????)) |> # tramo observado: hay valor real y ajuste del modelo
+  mutate(residuo = ???? - ????) # residuo: valor real menos ajuste del modelo
+
+residuos_canarias
+```
+
+```{verbatim,echo=TRUE}
+???? |> # partimos de la tabla de residuos
+  ggplot(aes(x = ????, y = ????)) + # el residuo frente al trimestre
+  geom_line() + # lo dibujamos como línea
+  geom_hline(yintercept = ????, linetype = "dashed", color = "red") + # referencia en el cero
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????") # etiquetas de los ejes
+```
+
+```{verbatim,echo=TRUE}
+aedv_tests_residuos(????$????, ????$????) |> # los 4 tests a partir de los residuos y los trimestres
+  aedv_tabla_tests("????") # tabla coloreada con el título indicado
+```
+
+## Interpretación del modelo ARIMA de los ocupados en Canarias (0,5 puntos)
+
+```{verbatim,echo=TRUE}
+aedv_modelo(????) # modelo ARIMA elegido y sus coeficientes
+```
+
+- $m=????$
+
+- $\phi(B)=????$
+
+- $(1-B)^d=????$
+
+- $\theta(B)=????$
+
+- $\Phi(B^{m})=????$
+
+- $(1-B^{m})^D=????$
+
+- $\Theta(B^{m})=????$
+
+- $c=????$
+
+## Predicción ARIMA con intervalos de confianza (0,25 puntos)
+
+```{verbatim,echo=TRUE}
+aedv_arima_accuracy(????) # métricas de error del ajuste: RMSE, MAE y MASE
+```
+
+```{verbatim,echo=TRUE}
+aedv_dibujar_arima(???? |> filter(???? >= yearquarter("????")), # la predicción, con la serie solo los últimos 10 años
+                   titulo = "????", # título del gráfico
+                   y_lab = "????") # etiqueta del eje y
+```
+
+## Predicción combinando STL y ARIMA (0,5 puntos)
+
+```{verbatim,echo=TRUE}
+resultado_canarias_stl <- aedv_prediccion_stl_arima(????, h = ????) # STL + ARIMA a 8 trimestres
+
+aedv_dibujar_stl_arima(????, # el resultado de la predicción
+                       titulo = "????", # título del gráfico
+                       y_lab = "????") # etiqueta del eje y
+```
+
+## Serie anual de los ocupados en Canarias
+
+```{r,echo=TRUE}
+canarias_anual_trimestres <- canarias |> # partimos de la serie trimestral original 
+  as_tibble() |> # la pasamos a tibble para agrupar por año
+  mutate(año = year(trimestre)) |> # nueva columna con el año de cada trimestre
+  group_by(año) |> # un grupo por año
+  summarise(ocupados = mean(ocupados), # los ocupados del año son la media de sus trimestres
+            trimestres = dplyr::n()) # cuántos trimestres se han agregado en cada año
+
+canarias_anual_trimestres |> # partimos del resumen con la columna de trimestres
+  filter(trimestres != 4) # años a los que les falta algún trimestre
+```
+
+```{r,echo=TRUE}
+canarias_anual <- canarias_anual_trimestres |> # partimos del resumen anual por trimestre
+  filter(trimestres == 4) |> # solo los años completos
+  select(-trimestres) |> # ya no necesitamos la columna de trimestres
+  as_tsibble(index = año) # de nuevo tsibble, ahora con el año como índice
+
+canarias_anual
+```
+
+```{r,echo=TRUE}
+canarias_anual |> # partimos de la serie anual
+  autoplot(ocupados) + # dibujamos la media anual de los ocupados
+  labs(title="Ocupados en Canarias, media anual", # título del gráfico
+       subtitle="Años completos, 2002-2025", # subtítulo del gráfico
+       x="",y="Miles de personas") # etiquetas de los ejes
+```
+
+## Bucle `for` con la fórmula del modelo para la serie anual de Canarias
+
+```{r,echo=TRUE}
+tsa <- canarias_anual |> # partimos de la serie anual
+  as_tibble() |> # la pasamos a tibble para trabajar por posición
+  mutate(arima = NA_real_, error = NA_real_) # columnas vacías para el modelo y el error
+
+for (n in 4:nrow(tsa)) { #  la fórmula usa los 3 anteriores
+  tsa$arima[n] <-
+    1.988 * tsa$ocupados[n - 1] - # coeficiente del año anterior
+    0.976 * tsa$ocupados[n - 2] - # coeficiente de dos años antes
+    0.012 * tsa$ocupados[n - 3] # coeficiente de tres años antes
+
+  tsa$error[n] <- tsa$ocupados[n] - tsa$arima[n] # error: dato real menos modelo
+}
+
+tsa # la tabla con el modelo y el error de cada año
+```
+
+## Serie anual de Canarias: error del modelo y su diagnóstico (0,25 puntos)
+
+```{verbatim,echo=TRUE}
+tsa |> # partimos de la tabla del bucle
+  filter(!is.na(????)) |> # descartamos registros sin error
+  ggplot(aes(x = ????, y = ????)) + # el error frente al año
+  geom_line() + # lo dibujamos como línea
+  geom_hline(yintercept = ????, linetype = "dashed", color = "red") + # referencia línea horizontal en el cero
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????") # etiquetas de los ejes
+```
+
+```{verbatim,echo=TRUE}
+aedv_tests_residuos(????$????, ????$????) |> # los 4 tests usando los vectores de error y años
+  aedv_tabla_tests("????") # tabla coloreada con el título indicado
+```
+
+## Bucle `for` para la predicción de la serie anual de Canarias (0,5 puntos)
+
+```{verbatim,echo=TRUE}
+h <- 5 # horizonte de predicción: 5 años
+
+tsaP <- ???? # copia de tsa: el bucle crece sobre ella, no sobre tsa
+
+LastYear <- last(tsaP$????) # último año de la tabla
+
+NewIndex <- (nrow(tsaP)+????):(nrow(tsaP)+????) # posiciones de las nuevas filas
+
+for (n in ????) { # recorremos las nuevas posiciones
+  arima_n <-
+    1.988 * ifelse(is.na(tsaP$ocupados[n - 1]),tsaP$????[n - 1],tsaP$????[n - 1]) - # si no hay dato, la predicción
+    0.976 * ifelse(is.na(tsaP$ocupados[n - 2]),tsaP$????[n - 2],tsaP$????[n - 2]) -
+    0.012 * ifelse(is.na(tsaP$ocupados[n - 3]),tsaP$????[n - 3],tsaP$????[n - 3])
+
+  LastYear <- ???? + ???? # el año siguiente
+  tsaP <- tsaP |> add_row( # añadimos una fila al final de la copia
+    año = ????, # el año nuevo
+    ocupados = ????, # sin dato real
+    arima = ????, # la predicción del modelo
+    error = ???? # sin dato real no hay error
+  )
+}
+
+tail(tsaP, 7) # los dos últimos años reales y los 5 predichos
+```
+
+## Serie anual de Canarias: gráfica de la predicción (0,25 puntos)
+
+```{verbatim,echo=TRUE}
+tb <- ???? |> # partimos de la copia con la predicción
+  mutate(modelo = if_else(is.na(????), NA_real_, ????), # el modelo, solo en los años con dato real
+         prediccion = if_else(is.na(????), ????, NA_real_)) # la predicción, solo en los años sin dato real
+
+tail(tb,7)
+```
+
+```{verbatim,echo=TRUE}
+tb |> # partimos de la tabla con el modelo y la predicción separados
+  ggplot(aes(x = ????)) + # el año en el eje x
+  geom_line(aes(y = ????, color = "Dato real"), linewidth = 1) + # la serie observada
+  geom_line(aes(y = ????, color = "Modelo"), linetype = "dashed", linewidth = 1) + # el modelo
+  geom_line(aes(y = ????, color = "Predicción"), linetype = "dashed", linewidth = 1) + # la predicción
+  scale_color_manual(values = c("Dato real" = "black", "Modelo" = "red", # colores de cada línea
+                                "Predicción" = "blue")) +
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????", color = "") # etiquetas de los ejes y de la leyenda
+```
+
+# Preguntas (1,5 puntos)
+
+## ¿Qué devuelven `ym("2024M02")+1` y `yearmonth("2024M02")+1`?
+
+**Respuesta**: ????
+
+## ¿Qué hace `glimpse()`?
+
+**Respuesta**: ????
+
+## Si `tb` es un tibble, ¿qué hace `head(tb,5) |> rbind(tail(tb,5))`?
+
+**Respuesta**: ????
+
+## ¿Qué ventajas tiene el formato RDS?
+
+**Respuesta**: ????
+
+## ¿Qué diferencia hay entre `rename(nuevo=viejo)` y `select(nuevo=viejo)`?
+
+**Respuesta**: ????
+
+## `group_by()` modifica los valores de la tabla a la que se aplica
+
+**Respuesta**: ????
+
+## Un `filter(dplyr::n() >= 50)` después de un `group_by` deja una sola fila por cada grupo que cumple la condición
+
+**Respuesta**: ????
+
+## En un diagrama de cajas, ¿qué representan los puntos que quedan fuera de los bigotes?
+
+**Respuesta**: ????
+
+## Un diagrama de cajas resume cada distribución en unos pocos números, así que pierde detalles de la forma de la distribución que un histograma sí muestra
+
+**Respuesta**: ????
+
+## ¿Qué hace `facet_wrap(~variable)`?
+
+**Respuesta**: ????
+
+## En un mapa de calor, ¿qué significa normalizar el color por filas?
+
+**Respuesta**: ????
+
+## Tengo un `tsibble` de datos mensuales, pero por error la fecha es de tipo diario. ¿Qué pasa si hago `fill_gaps()`?
+
+**Respuesta**: ????
+
+## En un bucle `for` de predicción, ¿qué hace la expresión `ifelse(is.na(y[n-1]), arima[n-1], y[n-1])`?
+
+**Respuesta**: ????
+
+## ¿El objetivo de una predicción es conocer el futuro?
+
+**Respuesta**: ????
+
+## ¿Cómo calcula un modelo ARIMA los valores futuros?
+
+**Respuesta**: ????
+
+# Ejercicio final: peso de las mujeres en el empleo (1,5 puntos)
+
+> En este ejercicio no se suministran los códigos de ayuda. El alumno debe ser capaz de desarrollar el código completo a partir de las indicaciones
+
+## Porcentaje de mujeres entre los ocupados (0,5 puntos)
+
+## Porcentaje de mujeres en cada grupo de edad (0,5 puntos)
+
+## Modelo ARIMA y diagnóstico de los residuos para Canarias (0,5 puntos)
+
+```{r,echo=TRUE}
+mujeres_canarias <- readRDS("mujeres_canarias.rds") # tsibble trimestral: trimestre y porcentaje
+
+mujeres_canarias # la serie de partida del apartado
+```
+

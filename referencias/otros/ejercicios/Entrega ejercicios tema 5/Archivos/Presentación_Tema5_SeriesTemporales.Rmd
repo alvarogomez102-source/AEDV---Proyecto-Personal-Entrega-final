@@ -1,0 +1,944 @@
+---
+title: "Resumen Series Temporales"
+author: "Luis Alvarez"
+date: ""
+output:
+  slidy_presentation:
+    self_contained: true
+    mathjax: "mathjax_local/tex-mml-svg.js" # ruta deliberadamente inexistente:
+      # solo sirve para que pandoc envuelva las fórmulas para MathJax (si no, con
+      # mathjax:null caen a un HTML plano feo, sin fracciones ni símbolos bien
+      # puestos). Pandoc SIEMPRE carga MathJax con un <script> inyectado por JS,
+      # nunca queda embebido de verdad ni con self_contained; el que compone las
+      # fórmulas sin internet es el incluido a mano justo abajo. Que esta ruta no
+      # exista es a propósito: si coincidiera con un fichero real, ese <script>
+      # cargaría MathJax una SEGUNDA vez y chocaría con la ya cargada (excepción
+      # en consola al redefinir Package) — con la ruta inexistente, ese intento
+      # sencillamente falla en silencio (verificado: 0 errores en consola).
+    includes:
+      in_header: mathjax_header.html # copia íntegra de mathjax_source/tex-mml-svg.js
+        # (MathJax v3, licencia Apache-2.0) incrustada como <script> literal en el
+        # <head>, para que el HTML compile las fórmulas sin conexión. Regenerar con:
+        #   cat mathjax_source/tex-mml-svg.js entre <script></script> en mathjax_header.html
+        # si se actualiza la copia de mathjax_source/ (que es solo la fuente para
+        # regenerar el include; no tiene que viajar con el .html ni coincidir con
+        # la ruta de "mathjax:" de arriba — ver el porqué en su comentario).
+---
+
+<style>
+/* cada diapositiva ocupa la pantalla y hace scroll vertical si no cabe */
+div.slide {
+  height: 100vh;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding-bottom: 3em;
+}
+pre { white-space: pre; overflow-x: auto; }
+/* el scroll lo hace el div.sourceCode; el pre crece hasta la línea más larga
+   para que el fondo gris cubra también la parte que aparece al desplazar */
+div.sourceCode { overflow-x: auto; }
+div.sourceCode pre.sourceCode {
+  display: inline-block;
+  min-width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+}
+/* código al mismo tamaño que el texto de las diapositivas */
+pre, pre code, code { font-size: 1em !important; }
+/* gráfica de la portada: sin tope en vh (quedaría anclada al viewport y no
+   escalaría con el zoom, como las imágenes de las diapositivas); ya sale a su
+   tamaño fijo en px (864x480, ver opts_chunk$set) y la diapositiva hace scroll
+   si no cupiera */
+div.titlepage img { display: block; margin: 1em auto 0; }
+/* tablas gt (aedv_tabla_tests fija 13px) al tamaño del texto de la diapositiva */
+div.slide .gt_table { font-size: 1em !important; }
+</style>
+
+```{r setup, include=FALSE}
+Sys.setenv(R_LIBCURL_SSL_REVOKE_BEST_EFFORT = "TRUE")
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                       fig.align = "center", fig.width = 9, fig.height = 5,
+                       fig.retina = 2, # sin out.width: ancho fijo en px (864px = 9in*96dpi),
+                       # así las imágenes escalan con el zoom del navegador igual que el texto;
+                       # con out.width="100%" quedaban ancladas al 100% del viewport y el zoom
+                       # no podía agrandarlas (ver memoria de sesión, zoom presentación Tema 5)
+                       cache = TRUE)
+options(lifecycle_verbosity = "quiet")
+```
+
+```{r librerias, echo=FALSE, cache=FALSE}
+if (!require(fpp3)) install.packages('fpp3')
+library(fpp3)      # tsibble, fable (ARIMA, ETS), feasts
+if (!require(pxR)) install.packages('pxR')
+library(pxR)       # lectura de ficheros PC-Axis (ISTAC)
+if (!require(openxlsx)) install.packages('openxlsx')
+library(openxlsx)  # lectura de Excel (INE)
+if (!require(zoo)) install.packages('zoo')
+library(zoo)       # interpolación lineal (na.approx)
+if (!require(patchwork)) install.packages('patchwork')
+library(patchwork) # combinar varios ggplot
+if (!require(lmtest)) install.packages('lmtest')
+library(lmtest)    # test de Breusch-Pagan
+if (!require(gt)) install.packages('gt')
+library(gt)        # tabla de diagnóstico coloreada
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse)
+source("utilidades.R") # funciones auxiliares del curso
+theme_set(theme_gray(base_size = 16)) # letra de los gráficos más grande
+```
+
+```{r, cache=TRUE, message=FALSE,echo=FALSE}
+owid_population <- read_csv("https://ctim.es/AEDV/data/owid_population.csv") |>
+  as_tibble() |>
+  filter(Entity %in% c("World", "Europe", "Asia", "Africa")) |>
+  select(year = Year,
+         value = `Population (historical estimates)`,
+         location = Entity)
+```
+
+
+```{r, cache=TRUE, message=FALSE,echo=FALSE}
+owid_population <- owid_population |>
+  as_tsibble(index = year, key = location) # tsibble anual, una serie por región
+```
+
+```{r,echo=FALSE}
+owid_population |>
+  autoplot(value) +
+  labs(title="Población mundial")
+```
+
+
+## Contenido
+
+- Los objetos `tsibble`
+- Estacionalidad
+- Descomposición STL y diagnóstico de residuos
+- Predicción ARIMA: la intuición con un bucle `for`
+- Formulación del modelo ARIMA (y con estacionalidad)
+- Transformación de la serie
+- Combinar STL + ARIMA
+- Huecos y datos anómalos
+
+## Los objetos `tsibble`
+
+- Un `tsibble` es un `tibble` con dos etiquetas adicionales, no columnas nuevas:
+  - **index**: qué columna ordena el tiempo (año, mes, semana, fecha...)
+  - **key** (opcional): qué columna distingue varias series en la misma tabla (p. ej. el país)
+- Es imprescindible que el **tipo** de la variable temporal coincida con la frecuencia real de los datos (`year`, `yearmonth`, `yearquarter`, `yearweek`, `Date`...).
+
+
+```{verbatim}
+owid_population <- read_csv("https://ctim.es/AEDV/data/owid_population.csv") |>
+  as_tibble() |>
+  filter(Entity %in% c("World", "Europe", "Asia", "Africa")) |>
+  select(year = Year,
+         value = `Population (historical estimates)`,
+         location = Entity)
+```
+
+
+```{verbatim,echo=TRUE}
+owid_population <- owid_population |>
+  as_tsibble(index = year, key = location) # tsibble anual, una serie por región
+
+owid_population
+```
+
+```{r,echo=FALSE}
+owid_population
+```
+
+
+
+
+## Estacionalidad
+
+
+```{r, cache=TRUE, warning=FALSE,echo=FALSE}
+istac_aeropuertos <- read.px("https://ctim.es/AEDV/data/istac_aeropuertos.px") |>
+  as_tibble() |>
+  filter(word(Periodos, 2) != "TOTAL" & !is.na(value) & word(Periodos, 1) != "2020")
+
+istac_aeropuertos <- tsibble(
+  date = paste(word(istac_aeropuertos$Periodos, 1),
+               word(istac_aeropuertos$Periodos, 2), "1") |>
+    as.Date(format = "%Y %B %d") |> yearmonth(),
+  pasajeros = istac_aeropuertos$value,
+  index = date
+)
+```
+
+```{r istac-aeropuertos,echo=FALSE}
+istac_aeropuertos |>
+  autoplot(pasajeros) +
+  labs(title="Llegadas mensuales pasajeros a Canarias")
+```
+
+```{r,echo=FALSE}
+istac_aeropuertos
+```
+
+
+## Cada año, una curva (`gg_season`) 
+
+```{r istac-aeropuertos-season,echo=FALSE}
+istac_aeropuertos |>
+  gg_season(pasajeros, period = "year") # una curva por año
+```
+
+- Agosto es siempre el mes de más pasajeros; enero/febrero, el de menos.
+
+## Evolución por mes (`gg_subseries`)
+
+```{r istac-aeropuertos-gg-subseries,echo=FALSE}
+istac_aeropuertos |>
+  gg_subseries(pasajeros, period = "year") # un panel por mes
+```
+
+- La línea azul horizontal es la media de ese mes en toda la serie.
+
+## Descomposición STL 
+
+$$
+y_t = L_t + S_t + \mathcal{E}_t \qquad \text{(descomposición aditiva)}
+$$
+
+- **Tendencia** ($L_t$): comportamiento a largo plazo.
+- **Estacionalidad** ($S_t$): patrón que se repite con periodo fijo.
+- **Ruido** ($\mathcal{E}_t$): lo que queda; en el caso ideal, *ruido blanco*.
+- El método **STL** estima $L_t$ y $S_t$ con un suavizador local (*loess*).
+
+
+```{r istac-aeropuertos-STL}
+istac_aeropuertos |>
+  model( # ajustamos el modelo STL
+    STL(pasajeros ~ season(period = 12), robust = TRUE)
+  ) |>
+  components() |> # tendencia, estacionalidad y error
+  autoplot()
+```
+
+## Diagnóstico de residuos de la descomposición STL
+
+- Un buen modelo deja un *remainder* que se comporta como **ruido blanco**: media cero, varianza constante, sin estructura reconocible.
+
+```{r stl-remainder-calc, cache=TRUE}
+stl_remainder <- istac_aeropuertos |>
+  model(STL(pasajeros ~ season(period = 12), robust = TRUE)) |>
+  components() # incluye la columna remainder
+```
+
+```{r stl-remainder}
+stl_remainder |>
+  ggplot(aes(x = date, y = remainder)) +
+  geom_line() +
+  labs(y = "Remainder", x = "", title = "Remainder de la descomposición STL")
+```
+
+**Tests de diagnóstico**
+
+```{r tabla-tests-diagnostico, echo=FALSE}
+tests_diagnostico <- tibble(
+  `Propiedad que se analiza` = c(
+    "Media cero",
+    "Sin estructura",
+    "Normalidad",
+    "Homocedasticidad (varianza constante)"
+  ),
+  `Test` = c("t de Student", "Ljung-Box", "Shapiro-Wilk", "Breusch-Pagan"),
+  `Condición para superar el test` = rep("p-valor > 0.05", 4)
+)
+knitr::kable(tests_diagnostico)
+```
+
+## Resultados tests diagnósticos 
+```{r stl-tests, cache=TRUE}
+aedv_tests_residuos(stl_remainder$remainder, stl_remainder$date) |> # los 4 tests de una vez
+  mutate(propiedad = replace(propiedad, propiedad == "Ausencia de autocorrelación", "Sin estructura")) |>
+  aedv_tabla_tests("Diagnóstico del remainder de la descomposición STL")
+```
+
+- Verde = supera el test; rojo = no lo supera. Que un test falle **no invalida** el análisis: indica dónde hay margen de mejora.
+
+## Predicción ARIMA: la intuición
+
+- Idea central: cada valor se calcula como una combinación de **valores pasados** de la serie (y, a veces, de **errores pasados**).
+- Antes de ver las fórmulas generales, lo comprobamos con un ejemplo manual: la población mundial.
+
+
+```{r pob-mundial, cache=TRUE}
+pob_mundial <- owid_population |> filter(location == "World") |> select(-location)
+pob_mundial |> autoplot(value) + labs(title="Población mundial")
+```
+
+$$
+y_n = 1.692y_{n-1} - 0.384y_{n-2} - 0.308 y_{n-3} + \varepsilon_n
+$$
+
+## Bucle `for` para implementar fórmula
+
+$$
+y_n = 1.692y_{n-1} - 0.384y_{n-2} - 0.308 y_{n-3} + \varepsilon_n
+$$
+
+```{r loop-ar, cache=TRUE,echo=TRUE}
+tsa <- pob_mundial |> as_tibble() |> 
+  mutate(arima = NA_real_, error = NA_real_)
+
+for (n in 4:nrow(tsa)) {
+  tsa$arima[n] <- 
+    1.692 * tsa$value[n - 1] -
+    0.384 * tsa$value[n - 2] -
+    0.308 * tsa$value[n - 3]
+  
+  tsa$error[n] <- tsa$value[n] - tsa$arima[n]
+}
+tsa 
+```
+
+
+
+
+- Es una serie tan suave que hacen falta **dos derivadas** ($d=2$) para quitarle la tendencia (lo veremos enseguida con la Figura de las derivadas).
+
+## Dato real frente al modelo
+
+```{r loop-ar-real-modelo}
+tsa |>
+  filter(!is.na(arima)) |> # los 3 primeros años no tienen modelo
+  ggplot(aes(x = year)) +
+  geom_line(aes(y = value, color = "Dato real"), linewidth = 1) +
+  geom_line(aes(y = arima, color = "Modelo"), linetype = "dashed", linewidth = 1) + # discontinua para ver la real debajo
+  scale_color_manual(values = c("Dato real" = "black", "Modelo" = "red")) +
+  labs(y = "Población mundial", x = "", color = "",
+       title = "Población mundial: dato real y modelo")
+```
+
+- Las dos curvas casi se superponen: el modelo reproduce muy bien la serie.
+
+## El error del modelo y su diagnóstico
+
+```{r loop-ar-error-modelo}
+tsa |> filter(!is.na(error)) |>
+  ggplot(aes(x = year, y = error)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  labs(y = expression(y[n] - hat(y)[n]), x = "", title = "Error del modelo")
+```
+
+```{r loop-ar-error-tests}
+aedv_tests_residuos(tsa$error, tsa$year) |> # los 4 tests sobre el error
+  mutate(propiedad = replace(propiedad, propiedad == "Ausencia de autocorrelación", "Sin estructura")) |>
+  aedv_tabla_tests("Diagnóstico del error del modelo")
+```
+
+
+## Bucle `for` para añadir predicción
+
+$$
+y_n = 1.692y_{n-1} - 0.384y_{n-2} - 0.308 y_{n-3} + \varepsilon_n
+$$
+
+```{r loop-ar-prediccion, cache=TRUE,echo=TRUE}
+h <- 10 # horizonte de predicción
+
+# Último año
+LastYear <- last(tsa$year)
+
+#Vector índices nuevas posiciones a añadir en el vector
+NewIndex <- (nrow(tsa)+1):(nrow(tsa)+h)
+
+for (n in NewIndex) {
+  arima_n <- 
+    1.692 * ifelse(is.na(tsa$value[n - 1]),tsa$arima[n - 1],tsa$value[n - 1]) -
+    0.384 * ifelse(is.na(tsa$value[n - 2]),tsa$arima[n - 2],tsa$value[n - 2]) -
+    0.308 * ifelse(is.na(tsa$value[n - 3]),tsa$arima[n - 3],tsa$value[n - 3])
+  
+  LastYear <- LastYear + 1
+  tsa <- tsa |> add_row(
+    year=LastYear,
+    value=NA, # sin dato real 
+    arima=arima_n,
+    error=NA  # sin dato real no hay error real 
+  )
+}
+
+tail(tsa,12)
+```
+
+## Gráfica de la predicción
+
+```{r loop-ar-prediccion-grafica}
+tsa |>
+  filter(year >= 1950) |> # últimas décadas, para que se vea la predicción
+  mutate(modelo = if_else(is.na(value), NA_real_, arima), # años con dato real
+         prediccion = if_else(is.na(value) | year == LastYear - h, arima, NA_real_)) |> # futuro + último año real, sin hueco
+  ggplot(aes(x = year)) +
+  geom_line(aes(y = value, color = "Dato real"), linewidth = 1) +
+  geom_line(aes(y = modelo, color = "Modelo"), linetype = "dashed", linewidth = 1) +
+  geom_line(aes(y = prediccion, color = "Predicción"), linetype = "dashed", linewidth = 1) +
+  scale_color_manual(values = c("Dato real" = "black", "Modelo" = "red",
+                                "Predicción" = "blue")) +
+  labs(y = "Población mundial", x = "", color = "",
+       title = paste("Predicción a", h, "años con el bucle for"))
+```
+
+- Una vez pasado el último dato real, el bucle usa como valores anteriores sus **propias predicciones**.
+
+## Modelo ARIMA con términos de error
+
+- Ahora cada valor depende también de los **errores cometidos** en los dos años anteriores ($q=2$):
+
+$$
+y_n = 2.603y_{n-1} - 2.206y_{n-2} + 0.603 y_{n-3} - 0.915\varepsilon_{n-1} + 0.272\varepsilon_{n-2} + \varepsilon_n
+$$
+
+- Hay que guardar el error de cada año para poder usarlo en los dos años siguientes.
+
+
+```{r loop-err, cache=TRUE,echo=TRUE}
+tsb <- pob_mundial |> as_tibble() |>
+  mutate(arima = NA_real_, error = NA) 
+
+for (n in 4:nrow(tsb)) {
+  tsb$arima[n] <-
+    2.603 * tsb$value[n - 1] -
+    2.206 * tsb$value[n - 2] +
+    0.603 * tsb$value[n - 3] -
+    0.915 * ifelse(is.na(tsb$error[n - 1]),0,tsb$error[n - 1]) + # error NA -> 0
+    0.272 * ifelse(is.na(tsb$error[n - 2]),0,tsb$error[n - 2])
+
+  tsb$error[n] <- tsb$value[n] - tsb$arima[n] # se guarda para los años siguientes
+}
+tsb
+```
+
+## Dato real frente al modelo con términos de error
+
+```{r loop-err-real-modelo}
+tsb |>
+  filter(!is.na(arima)) |> # los 3 primeros años no tienen modelo
+  ggplot(aes(x = year)) +
+  geom_line(aes(y = value, color = "Dato real"), linewidth = 1) +
+  geom_line(aes(y = arima, color = "Modelo"), linetype = "dashed", linewidth = 1) + # discontinua para ver la real debajo
+  scale_color_manual(values = c("Dato real" = "black", "Modelo" = "red")) +
+  labs(y = "Población mundial", x = "", color = "",
+       title = "Población mundial: dato real y modelo con términos de error")
+```
+
+## El error del modelo con términos de error y su diagnóstico
+
+```{r loop-err-error-modelo}
+tsb |> filter(!is.na(arima)) |>
+  ggplot(aes(x = year, y = error)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  labs(y = expression(y[n] - hat(y)[n]), x = "", title = "Error del modelo con términos de error")
+```
+
+```{r loop-err-error-tests}
+aedv_tests_residuos(tsb$error, tsb$year) |> # los 4 tests sobre el error (descarta los NA)
+  mutate(propiedad = replace(propiedad, propiedad == "Ausencia de autocorrelación", "Sin estructura")) |>
+  aedv_tabla_tests("Diagnóstico del error del modelo con términos de error")
+```
+
+## Bucle `for` para añadir predicción con términos de error
+
+$$
+y_n = 2.603y_{n-1} - 2.206y_{n-2} + 0.603 y_{n-3} - 0.915\varepsilon_{n-1} + 0.272\varepsilon_{n-2} + \varepsilon_n
+$$
+
+```{r loop-err-prediccion, cache=TRUE,echo=TRUE}
+h <- 10 # horizonte de predicción
+
+# Último año
+LastYear <- last(tsb$year)
+
+#Vector índices nuevas posiciones a añadir en el vector
+NewIndex <- (nrow(tsb)+1):(nrow(tsb)+h)
+
+for (n in NewIndex) {
+  arima_n <-
+    2.603 * ifelse(is.na(tsb$value[n - 1]),tsb$arima[n - 1],tsb$value[n - 1]) -
+    2.206 * ifelse(is.na(tsb$value[n - 2]),tsb$arima[n - 2],tsb$value[n - 2]) +
+    0.603 * ifelse(is.na(tsb$value[n - 3]),tsb$arima[n - 3],tsb$value[n - 3]) -
+    0.915 * ifelse(is.na(tsb$error[n - 1]),0,tsb$error[n - 1]) + # error NA -> 0
+    0.272 * ifelse(is.na(tsb$error[n - 2]),0,tsb$error[n - 2])
+
+  LastYear <- LastYear + 1
+  tsb <- tsb |> add_row(
+    year=LastYear,
+    value=NA, # sin dato real 
+    arima=arima_n,
+    error=NA # sin dato real no se puede calcular el error
+  )
+}
+
+tail(tsb,12)
+```
+
+## Gráfica de la predicción con términos de error
+
+```{r loop-err-prediccion-grafica}
+tsb |>
+  filter(year >= 1950) |> # últimas décadas, para que se vea la predicción
+  mutate(modelo = if_else(is.na(value), NA_real_, arima), # años con dato real
+         prediccion = if_else(is.na(value) | year == LastYear - h, arima, NA_real_)) |> # futuro + último año real, sin hueco
+  ggplot(aes(x = year)) +
+  geom_line(aes(y = value, color = "Dato real"), linewidth = 1) +
+  geom_line(aes(y = modelo, color = "Modelo"), linetype = "dashed", linewidth = 1) +
+  geom_line(aes(y = prediccion, color = "Predicción"), linetype = "dashed", linewidth = 1) +
+  scale_color_manual(values = c("Dato real" = "black", "Modelo" = "red",
+                                "Predicción" = "blue")) +
+  labs(y = "Población mundial", x = "", color = "",
+       title = paste("Predicción a", h, "años con términos de error"))
+```
+
+- En el futuro no hay dato real con el que comparar: el error es `NA` y en la fórmula se toma como 0. Por eso los términos de error solo intervienen directamente en los **dos primeros años** de la predicción.
+
+
+
+## Formulación del modelo ARIMA
+
+¿De donde salen estos modelos y estos coeficientes? Lo veremos a continuación... 
+
+**El modelo autorregresivo (AR)**
+
+$$
+y_t = c + \phi_1 y_{t-1}+\phi_2 y_{t-2}+ \cdots +\phi_p y_{t-p}+ \varepsilon_t
+$$
+
+- Con el operador de retardo $By_t = y_{t-1}$:
+
+$$
+(1-\phi_1B-\phi_2B^2-\cdots-\phi_pB^p)y_t = c + \varepsilon_t
+$$
+
+**Derivadas: quitando la tendencia. Sustituir la serie original por una derivada suya** 
+
+$$
+(1-B)y_t=y_t-y_{t-1}, \qquad
+(1-B)^2y_t=y_t-2y_{t-1}+y_{t-2}
+$$
+
+- La derivada de orden $d$ es $(1-B)^dy_t$. Al derivar, la serie va perdiendo su tendencia.
+
+```{r derivadas, fig.width=7, fig.height=4.5}
+data <- pob_mundial
+p1 <- data |> autoplot(value) # serie original
+data$derivada_1 <- aedv_derivada(data$value); p2 <- data |> autoplot(derivada_1)
+data$derivada_2 <- aedv_derivada(data$derivada_1); p3 <- data |> autoplot(derivada_2)
+data$derivada_3 <- aedv_derivada(data$derivada_2); p4 <- data |> autoplot(derivada_3)
+wrap_plots(p1, p2, p3, p4, ncol = 2, nrow = 2)
+```
+
+## ARIMA(p,d,q)
+
+$$
+(1-\phi_1B-\cdots-\phi_pB^p)(1-B)^dy_t = c + (1 + \theta_1B+\cdots+\theta_qB^q)\varepsilon_{t}
+$$
+
+Con 
+
+$$\phi(B)=1-\phi_1B-\cdots-\phi_pB^p$$  
+
+$$\theta(B)=1+\theta_1B+\cdots+\theta_qB^q$$ 
+
+obtenemos la forma general del modelo **ARIMA(p,d,q)**:
+
+$$
+\phi(B)(1-B)^dy_t=c+\theta(B)\varepsilon_{t}
+$$
+
+
+## Ajuste de un ARIMA(1,2,0) — sin memoria del error (q = 0)
+
+```{r fit-ar, cache=TRUE, warning=FALSE,echo=TRUE}
+fit_ar <- pob_mundial |> model(ARIMA(value ~ pdq(1, 2, 0)))
+report(fit_ar)
+```
+
+**La ecuación, despejada** 
+
+$$
+(1-\phi_1B-\cdots-\phi_pB^p)(1-B)^dy_t = c + (1 + \theta_1B+\cdots+\theta_qB^q)\varepsilon_{t}
+$$
+
+$$
+(1+0.308B)(1-B)^2y_n = \varepsilon_n
+$$
+$$
+\big[1-1.692B+0.384B^2+0.308B^3\big]y_n = \varepsilon_n
+$$
+$$
+y_n = 1.692\,y_{n-1} - 0.384\,y_{n-2} - 0.308\, y_{n-3} + \varepsilon_n
+$$
+
+## Ajuste de un ARIMA(1,2,2) — con memoria del error (q = 2)
+
+```{r fit-ma, cache=TRUE, warning=FALSE,echo=TRUE}
+fit_ma <- pob_mundial |> model(ARIMA(value ~ pdq(1, 2, 2)))
+report(fit_ma)
+```
+
+**La ecuación, despejada**
+
+$$
+(1-\phi_1B-\cdots-\phi_pB^p)(1-B)^dy_t = c + (1 + \theta_1B+\cdots+\theta_qB^q)\varepsilon_{t}
+$$
+
+$$
+(1-0.603B)(1-B)^2y_n = (1-0.915B+0.272B^2)\varepsilon_n
+$$
+$$
+\big[1-2.603B+2.206B^2-0.603B^3\big]y_n = (1-0.915B+0.272B^2)\varepsilon_n
+$$
+$$
+y_n = 2.603\,y_{n-1} - 2.206\,y_{n-2} + 0.603\,y_{n-3} + \varepsilon_n - 0.915\varepsilon_{n-1} + 0.272\varepsilon_{n-2}
+$$
+
+
+
+
+
+## Con estacionalidad: ARIMA(p,d,q)(P,D,Q)$_m$
+
+$$
+\text{ARIMA(p,d,q) :} \qquad \phi(B)(1-B)^dy_t=c+\theta(B)\varepsilon_{t}
+$$
+
+- Si sustituimos $B$ por $B^m$  obtenemos un modelo puramente estacional:
+
+$$\Phi(B^m) = 1-\Phi_1B^m-\cdots-\Phi_PB^{mP}$$ 
+
+$$\Theta(B^m) = 1 + \Theta_1B^m+\cdots+\Theta_QB^{mQ}$$
+
+$$
+\text{ARIMA(P,D,Q)}_m : \qquad \Phi(B^m)(1-B^m)^Dy_t=c+\Theta(B^m)\varepsilon_{t}
+$$
+
+Si finalmente combinamos la formula estacional y no estacional obtenemos el modelo más general  **ARIMA(p,d,q)(P,D,Q)$_m$**
+
+
+$$
+\phi(B)\Phi(B^m)(1-B)^d(1-B^m)^Dy_t=c+\theta(B)\Theta(B^m)\varepsilon_{t}
+$$
+
+## Cálculo modelos e interpretación 
+
+```{r,out.width="605px"}
+istac_aeropuertos |> autoplot() + labs(title="Llegada de pasajeros en Canarias")
+```
+
+
+```{r fit-aeropuertos, cache=TRUE, warning=FALSE,echo=TRUE}
+fit_aeropuertos <- istac_aeropuertos |>
+  model(ARIMA(pasajeros)) 
+report(fit_aeropuertos)
+```
+
+$$
+\phi(B)\Phi(B^m)(1-B)^d(1-B^m)^Dy_t=c+\theta(B)\Theta(B^m)\varepsilon_{t}
+$$
+$\phi(B)=1-0.9726B$
+
+$(1-B)^d=1$
+
+$\theta(B)=1-0.4314B$
+
+$\Phi(B)=1$
+
+$(1-B^{m})^D=1-B^{12}$
+
+$\Theta(B)=1-0.6336B^{12}+0.1262B^{24}$
+
+$c=0$
+
+## El error de ajuste del modelo ARIMA
+
+```{r, cache=TRUE, warning=FALSE,echo=TRUE}
+fit_aeropuertos <- istac_aeropuertos |>
+  model(ARIMA(pasajeros)) 
+report(fit_aeropuertos)
+```
+
+`report()` muestra `sigma^2`, que representa la varianza del error, cuanto más pequeño, mejor se ajusta el modelo a los datos observados.
+
+Pero un `sigma^2` pequeño **no implica** que el residuo sea ruido blanco. Que el error sea pequeño en magnitud y que tenga buenas propiedades estadísticas (sin estructura, media cero, normalidad, varianza constante) son dos cosas distintas. 
+
+Los intervalos de confianza para la predicción se calculan teniendo en cuenta el valor de `sigma^2` y suponiendo que el residuo supera los 4 tests estadísticos, es decir que se ajusta bien a un ruido blanco con distribución normal. Si no se superan los 4 tests estadísticos lo que sucede es que los intervalos de confianza pueden no ser muy fiables. Los intervalos de confianza siempre se basan en que en el futuro el comportamiento de la serie va a seguir un "patrón" similar al pasado. Si ocurre un evento excepcional, por ejemplo el confinamiento por la COVID en las series de movimientos de pasajeros, la predicciones no sirven de nada. En cualquier caso el objetivo de las predicciones es la toma de deciciones: **Predecimos, no porque podamos conocer el futuro sino porque tenemos que tomar decisiones antes de que el futuro sea conocido**.
+
+
+## Métricas de error de ajuste ARIMA
+
+Con el error de ajuste $e_t = y_t - \hat y_t$ en las $T$ observaciones de la serie:
+
+$$
+\text{RMSE} = \sqrt{\frac{1}{T}\sum_{t=1}^{T} e_t^{\,2}}
+\qquad
+\text{MAE} = \frac{1}{T}\sum_{t=1}^{T} |e_t|
+\qquad
+\text{MASE} = \frac{\text{MAE}}{\dfrac{1}{T-m}\displaystyle\sum_{t=m+1}^{T} |y_t - y_{t-m}|}
+$$
+
+- **RMSE** y **MAE** están en las unidades de la serie (pasajeros); el RMSE penaliza más los errores grandes.
+- **MASE** compara el MAE con el del modelo trivial estacional $\hat y_t = y_{t-m}$ (aquí $m = 12$: repetir el mismo mes del año anterior). **MASE < 1**: el modelo se ajusta mejor que el trivial.
+
+```{r aeropuertos-metricas-ajuste, cache=TRUE, warning=FALSE, echo=TRUE}
+resultado_aeropuertos_arima <- aedv_prediccion_arima(istac_aeropuertos, h = 24)
+aedv_arima_accuracy(resultado_aeropuertos_arima) # RMSE, MAE, MASE
+```
+
+```{r aeropuertos-metricas-texto, include=FALSE, cache=FALSE}
+metricas_aeropuertos <- aedv_arima_accuracy(resultado_aeropuertos_arima) # para las cifras del texto
+```
+
+- El error típico de ajuste es de unos **`r format(round(metricas_aeropuertos$RMSE), big.mark = ".", decimal.mark = ",")`** pasajeros al mes (RMSE) y el error absoluto medio de **`r format(round(metricas_aeropuertos$MAE), big.mark = ".", decimal.mark = ",")`** (MAE).
+- MASE = **`r format(round(metricas_aeropuertos$MASE, 2), decimal.mark = ",")`**: el error de ajuste del ARIMA es `r if (metricas_aeropuertos$MASE < 1) "menor" else "mayor"` que el de repetir el mismo mes del año anterior.
+- Son métricas de **ajuste** (datos ya vistos por el modelo), no de predicción.
+
+
+## Diagnóstico de residuos
+
+```{r fit-aeropuertos-residuos-calc, cache=TRUE}
+residuos_aeropuertos <- residuals(fit_aeropuertos) # una fila por mes, columna .resid
+```
+
+```{r fit-aeropuertos-residuos}
+residuos_aeropuertos |>
+  ggplot(aes(x = date, y = .resid)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  labs(y = "Residuo", x = "", title = "Residuos del ARIMA(1,0,1)(0,1,2)[12] de pasajeros")
+```
+
+```{r fit-aeropuertos-tests}
+aedv_tests_residuos(residuos_aeropuertos$.resid, residuos_aeropuertos$date) |> # los 4 tests de una vez
+  mutate(propiedad = replace(propiedad, propiedad == "Ausencia de autocorrelación", "Sin estructura")) |>
+  aedv_tabla_tests("Diagnóstico de los residuos del ARIMA de pasajeros")
+```
+
+
+## Predicción con intervalos de confianza
+
+```{r fit-world, cache=TRUE, warning=FALSE,echo=TRUE}
+fit_world <- pob_mundial |> # búsqueda exhaustiva del mejor ARIMA
+  model(ARIMA(value))
+```
+
+```{r pred-world, cache=TRUE,echo=TRUE}
+prediccion_world <- fit_world |> forecast(h = "20 years")
+```
+
+```{r owid-population-arima,echo=TRUE}
+aedv_dibujar_prediccion(prediccion_world,
+                         pob_mundial |> filter(year >= 2000),
+                         fit_world) +
+  labs(title = "Predicción población mundial")
+```
+
+## Predicción a 2 años: pasajeros a Canarias
+
+```{r pred-aeropuertos, cache=TRUE,echo=TRUE}
+prediccion_aeropuertos <- fit_aeropuertos |> forecast(h = "2 years")
+```
+
+```{r istac-aeropuertos-arima,echo=TRUE}
+aedv_dibujar_prediccion(prediccion_aeropuertos,
+                         istac_aeropuertos |> 
+                           filter(date >= yearmonth(as.Date("2017-01-01"))),
+                         fit_aeropuertos) +
+                      labs(title="Llegadas pasajeros Canarias")
+```
+
+## Transformación de la serie: `log()`
+
+**¿Por qué transformar con `log()`?**
+
+- La variable es **estrictamente positiva**: evita predicciones (e intervalos) negativos, imposibles.
+- La **variabilidad crece con el nivel** de la serie: el logaritmo la estabiliza.
+- Los cambios son más naturales en términos **porcentuales** que absolutos.
+
+
+```{r nacimientos-datos, cache=TRUE, message=FALSE}
+nacimientos <- read_csv("https://ctim.es/AEDV/data/nacimientos_madre_espanola.csv") |>
+  as_tsibble(index = anyo) # frecuencia anual
+```
+
+```{r nacimientos-lin-fit, cache=TRUE, warning=FALSE}
+fit_lin <- nacimientos |> model(ARIMA(nacimientos)) # sin transformar
+prediccion_lin <- fit_lin |> forecast(h = "26 years")
+```
+
+```{r nacimientos-arima-pred-lin}
+aedv_dibujar_prediccion(prediccion_lin, nacimientos, fit_lin) +
+  geom_hline(yintercept = 0, color = "red", linetype = "dashed") + 
+  labs(title="Nº nacimientos en España de madres españolas")
+```
+
+
+## ARIMA sobre `log(nacimientos)`
+
+```{r nacimientos-log-fit, cache=TRUE, warning=FALSE,echo=TRUE}
+fit_log <- nacimientos |> model(ARIMA(log(nacimientos)))
+report(fit_log)
+```
+
+```{r nacimientos-log-forecast, cache=TRUE,echo=TRUE}
+prediccion_log <- fit_log |> forecast(h = "26 years") # horizonte hasta 2050
+```
+
+
+```{r nacimientos-arima-pred}
+aedv_dibujar_prediccion(prediccion_log, nacimientos, fit_log)+ 
+  labs(title="Nº nacimientos en España de madres españolas",
+       subtitle="Predicción usando log(nacimientos)")
+```
+
+- Los intervalos son asimétricos y **nunca cruzan el cero**.
+
+
+
+## Predicción combinando STL y ARIMA
+
+**Motivación**: ARIMA puede no ir bien con series erráticas 
+
+```{r pib-china-datos, cache=TRUE, message=FALSE}
+pib_china <- readRDS(url("https://ctim.es/AEDV/data/PIB_Paises.rds")) |> # 20 países
+  filter(country == "China") |>
+  select(year, gdp) |>
+  as_tsibble(index = year)
+```
+
+```{r pib-china-arima, cache=TRUE, warning=FALSE, message=FALSE}
+resultado_pib_arima <- aedv_prediccion_arima(pib_china, h = 10) # ARIMA directo, sin STL
+aedv_dibujar_arima(resultado_pib_arima,
+                    titulo = "Predicción ARIMA del PIB de China",
+                    y_lab  = "PIB (miles de millones de US$)") 
+```
+
+
+
+**Predicción combinando STL y ARIMA, en cuatro pasos**
+
+1. **Descomponer** la serie con STL en tendencia, estacionalidad y remainder.
+2. **Predecir solo la tendencia** con un ARIMA (curva suave: extrapola sin arrastrar el ruido).
+3. **Replicar el último ciclo estacional** a lo largo del horizonte.
+4. **Combinar las dos incertidumbres** (error del ARIMA + dispersión del remainder).
+
+
+**Predicción STL + ARIMA**
+
+```{r pib-china-prediccion, cache=TRUE, warning=FALSE, message=FALSE}
+resultado_pib <- aedv_prediccion_stl_arima(pib_china, h = 10)
+aedv_dibujar_stl_arima(resultado_pib,
+                        titulo = "Predicción STL + ARIMA del PIB de China",
+                        y_lab  = "PIB (miles de millones de US$)")
+```
+
+
+
+
+
+## STL + ARIMA para series estacionales 
+
+```{r aeropuertos-stl-arima, cache=TRUE, warning=FALSE, message=FALSE}
+resultado_aeropuertos <- aedv_prediccion_stl_arima(istac_aeropuertos, h = 24) # 24 meses
+aedv_dibujar_stl_arima(resultado_aeropuertos,
+                        titulo = "Predicción STL + ARIMA de la llegada de pasajeros",
+                        y_lab  = "pasajeros")
+```
+
+- La predicción es **suave**: recoge el movimiento de fondo y el ciclo estacional, sin perseguir cada irregularidad mensual.
+
+
+## Relleno de huecos y datos anómalos
+
+- Los valores rellenados **no son observaciones**: documentar siempre qué se rellenó y con qué método.
+- Desconfiar en proporción al tamaño del hueco: no es lo mismo un dato suelto que un mes entero.
+
+
+```{r rellenar-huecos-serie, cache=TRUE, warning=FALSE, message=FALSE}
+istac_aeropuertos2 <- read_csv("https://ctim.es/AEDV/data/istac_aeropuertos2.csv") |>
+  as_tibble() |>
+  mutate(mes = yearmonth(as.Date(paste0("01/", mes), format = "%d/%m/%Y"))) |>
+  as_tsibble(index = mes, key = aeropuerto) # una serie por aeropuerto
+istac_aeropuertos2 |>
+  autoplot() + 
+  labs(title="Llegadas pasajeros aeropuertos canarios")
+```
+
+
+```{r rellenar-huecos-borrado, cache=TRUE, warning=FALSE, message=FALSE}
+istac_aeropuertos2 <- istac_aeropuertos2 |>
+  filter(mes >= as.Date("2022-06-01") | mes < as.Date("2020-02-01")) |> # quitamos el periodo COVID
+  fill_gaps() # el hueco creado queda como NA
+istac_aeropuertos2 |>
+  autoplot() + 
+  labs(title="Quitamos el periodo COVID y abrimos el hueco")
+```
+
+
+## Relleno del hueco
+
+```{r rellenar-huecos-lineal, cache=TRUE, warning=FALSE, message=FALSE}
+istac_aeropuertos2 |>
+  group_by(aeropuerto) |> # interpolamos cada serie por separado
+  mutate(llegadas = na.approx(llegadas, na.rm = FALSE)) |>
+  ungroup() |>
+  autoplot() +
+  labs(title = "Rellenado de huecos con interpolación lineal")
+```
+
+
+```{r rellenar-huecos-arima, cache=TRUE, warning=FALSE, message=FALSE}
+istac_aeropuertos2 |>
+  model(ARIMA(llegadas)) |> # ajustamos un ARIMA
+  interpolate(istac_aeropuertos2) |> # rellenamos los NA con el modelo
+  autoplot() +
+  labs(title = "Rellenado de huecos usando un modelo ARIMA")
+```
+
+## Aplicación STL a las series interpoladas 
+
+```{r stl-huecos-arima, cache=TRUE, warning=FALSE, message=FALSE}
+ts_total <- istac_aeropuertos2 |>
+  as_tibble() |>
+  group_by(mes) |> # sumamos todos los aeropuertos
+  summarise(llegadas = sum(llegadas)) |>
+  ungroup() |>
+  as_tsibble(index = mes)
+```
+
+```{r stl-huecos-lineal, cache=TRUE, warning=FALSE, message=FALSE}
+ts_total |>
+  mutate(llegadas = na.approx(llegadas, na.rm = FALSE)) |>
+  model(STL(llegadas, robust = TRUE)) |>
+  components() |>
+  autoplot() +
+  labs(title = "STL con interpolación lineal para rellenar huecos")
+```
+
+```{r, cache=TRUE, warning=FALSE, message=FALSE}
+ts_total |> model(ARIMA(llegadas)) |>
+  interpolate(ts_total) |>
+  model(STL(llegadas, robust = TRUE)) |>
+  components() |>
+  autoplot() +
+  labs(title = "STL con ARIMA para rellenar huecos")
+```
+
+
+<script>
+// lo que va antes del primer ## (la gráfica inicial) se mueve a la portada;
+// va al final para ejecutarse antes de que slidy numere las diapositivas
+(function () {
+  var portada = document.querySelector("div.slide.titlepage");
+  var primera = portada && portada.nextElementSibling;
+  if (primera && !primera.querySelector("h1, h2")) {
+    while (primera.firstChild) portada.appendChild(primera.firstChild);
+    primera.remove();
+  }
+})();
+</script>

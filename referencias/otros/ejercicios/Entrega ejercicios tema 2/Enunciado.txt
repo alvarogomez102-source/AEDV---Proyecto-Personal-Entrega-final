@@ -1,0 +1,4 @@
+Con la ayuda del libro de la asignatura, realizar los ejercicios que se encuentran en el fichero adjunto Tema2AulaEnunciado.html. Para resolver los ejercicios usar el fichero Tema2AulaEnunciado.Rmd. Para facilitar la revisión, si no contestas una pregunta, no la borres. Subir a través de esta tarea los ficheros Rmd y html generado (usando la opción knit en el Rmd) antes de la fecha señalada en la entrega.
+
+Tema2AulaAlumno.Rmd Tema2AulaAlumno.Rmd19 de agosto de 2026, 13:36
+Tema2AulaEnunciado.html Tema2AulaEnunciado.html19 de agosto de 2026, 13:36

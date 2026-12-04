@@ -1,0 +1,437 @@
+---
+title: "Gasto público por sectores (Eurostat)"
+output:
+  flexdashboard::flex_dashboard:
+    orientation: columns
+runtime: shiny
+---
+
+<!--
+  CUADRO DE MANDOS DEL TEMA 8: comparación y análisis de los atributos
+  (sectores COFOG) del gasto de las administraciones públicas de 30 países
+  europeos y la UE-27.
+  Cada # ???? marca un sitio donde hay que poner código: el de los ejercicios,
+  cambiando input$ por input$.
+  La página 3 (Normalización de atributos) no aparece: hay que añadirla entera.
+-->
+
+```{r setup, include=FALSE}
+# opciones de los chunks (en un chunk aparte: el chunk global no se repite
+# al abrir el cuadro de mandos otro usuario, y estas opciones sí hacen falta)
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, echo = FALSE)
+```
+
+```{r global, include=FALSE}
+# chunk "global": se ejecuta una sola vez en el servidor y lo comparten todos
+# los usuarios (librerías, funciones y datos no se vuelven a cargar con cada uno)
+library(flexdashboard) # Estructura del cuadro de mandos
+library(shiny)         # Controles y reactividad
+library(lmtest)        # Test de Breusch-Pagan (aedv_lm_analisis)
+library(factoextra)    # Biplot y gráfico del k-means
+library(plotly)        # Gráficas dinámicas
+library(tidyverse)     # Manipulación de datos y ggplot2 (el último, para que
+                       # dplyr::filter() no quede tapado por plotly)
+
+# theme por defecto para las gráficas
+theme_set(theme_bw(base_size = 12))
+
+# funciones aedv_ del curso
+source("utilidades.R")
+
+# lectura de los datos (igual que en EnunciadoTema8.Rmd)
+GASTO <- readRDS("eurostat_GASTO_PUBLICO_sector.rds") |>
+  as_tibble() |>
+  mutate(año = year(time), # el año de la fecha (siempre 1 de enero)
+         geo = case_when(code == "ES" ~ "España", # nombre de España en español
+                         code == "EU27_2020" ~ "UE-27", # nombre corto del agregado europeo
+                         .default = geo)) |> # el resto de nombres no cambia
+  select(code, geo, año, sector, gasto, population, gasto_per_capita, pct_pib, pct_gasto)
+
+# indicadores (sin population, que vale lo mismo en todos los sectores de un país)
+INDICADORES <- c("gasto_per_capita", "pct_pib", "pct_gasto", "gasto")
+
+# sectores (atributos) en el orden de la tabla, sin el Total, que es su suma
+SECTORES <- setdiff(unique(GASTO$sector), "Total")
+
+# años, del más reciente al más antiguo (de 1990 a 1994 solo hay un país)
+ANIOS <- sort(unique(GASTO$año[GASTO$año >= 1995]), decreasing = TRUE)
+
+# países que se rodean con un círculo en el biplot y el k-means (la UE-27 solo tiene datos desde 2010)
+RESALTAR <- c("España", "UE-27")
+```
+
+Comparación de atributos
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador, el año, el sector del eje x y el del eje y
+# Para los inputs usar los mismos nombres que en EnunciadoTema8.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+
+shiny::selectInput(
+  "indicador",
+  label = "Indicador:",
+  choices = INDICADORES,
+  selected = "gasto_per_capita"
+)
+
+shiny::selectInput(
+  "anio",
+  label = "Año:",
+  choices = ANIOS,
+  selected = "Último año disponible"
+)
+
+shiny::selectInput(
+  "sector_x",
+  label = "Sector eje x:",
+  choices = SECTORES,
+  selected = "Salud"
+)
+
+shiny::selectInput(
+  "sector_y",
+  label = "Sector eje y:",
+  choices = SECTORES,
+  selected = "Protección social"
+)
+```
+
+**Yeo-Johnson**
+
+```{r}
+# casillas de la página: normalizar cada variable por separado y ajuste lineal (transforma y)
+# Para los inputs usar los mismos nombres que en EnunciadoTema8.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+
+shiny::checkboxInput(
+  "normalizar",
+  label = "Normalizar cada variable por separado"
+)
+
+shiny::checkboxInput(
+  "ajuste_yj",
+  label = "Ajuste lineal (transforma y)"
+)
+
+```
+
+```{r}
+# datos comunes a las cuatro salidas de la página: lista con la tabla (una fila por país, con los dos
+# sectores elegidos en las columnas x e y, transformados según las casillas) y los lambda usados
+procesado_page_1 <- reactive({
+
+  # inicializamos a NA los lambda de Yeo-Johnson (se quedan así si no se usan)
+  lambda_norm_x <- NA # lambda de normalidad de x
+  lambda_norm_y <- NA # lambda de normalidad de y
+  lambda_ajuste <- NA # lambda del ajuste lineal
+
+  tabla <- GASTO |> # partimos de los datos completos
+    filter(sector %in% c(input$sector_x, input$sector_y)) |> # sectores elegidos para los ejes x e y
+    select(geo, año, sector, valor = input$indicador) |> # el indicador elegido, en la columna valor
+    pivot_wider(names_from = sector, values_from = valor) |> # una columna por sector, con su valor
+    select(geo, año, x = input$sector_x, y = input$sector_y) |> # columnas x e y: los sectores elegidos
+    drop_na() # años sin dato en alguno de los dos sectores
+
+  # año elegido, o el último con dato de cada país
+  if (input$anio == "Último año disponible") { # opción elegida en el control del año
+    tabla <- tabla |> # nos quedamos con el último año de cada país
+      group_by(geo) |> # un grupo por país
+      slice_max(año, n = 1) |> # la fila del año más reciente
+      ungroup() # deshacemos el agrupamiento
+  } else {
+    tabla <- tabla |> # nos quedamos con el año elegido
+      filter(año == input$anio) # año elegido
+  }
+
+  # 1. normalización: x e y por separado, cada una con SU lambda de normalidad
+  if (input$normalizar) { # casilla de normalizar marcada
+    lambda_norm_x <- aedv_yeojohnson_lambda(tabla$x) # cálculo lambda óptimo de yeo-johnson que más acerca x a una normal
+    lambda_norm_y <- aedv_yeojohnson_lambda(tabla$y) # cálculo lambda óptimo de yeo-johnson que más acerca y a una normal
+    tabla <- tabla |> # transformamos x e y
+      mutate(x = aedv_yeo_johnson(x, lambda_norm_x), # x transformada de yeo-johnson con su lambda óptimo
+             y = aedv_yeo_johnson(y, lambda_norm_y)) # y transformada de yeo-johnson con su lambda óptimo
+  }
+
+  # 2. ajuste lineal: y con el lambda que hace máximo el R2 de la recta
+  if (input$ajuste_yj) { # casilla del ajuste lineal marcada
+    lambda_ajuste <- aedv_lambda_optimo(tabla$x, tabla$y) # lambda de y que hace máximo el R2 de la recta
+    tabla <- tabla |> # transformamos y
+      mutate(y = aedv_yeo_johnson(y, lambda_ajuste)) # y transformada de yeo-johnson con lambda_ajuste
+  }
+  
+  list(tabla = tabla, # la tabla procesada
+       lambda_norm_x = lambda_norm_x, lambda_norm_y = lambda_norm_y, # los lambda de normalidad de x e y
+       lambda_ajuste = lambda_ajuste) # el lambda del ajuste lineal
+})
+```
+
+**Resumen resultados**
+
+```{r}
+# tabla con el nº de países, la correlación y los lambda usados
+renderTable({
+  resultado <- procesado_page_1() # resultado del procesado: la tabla y los lambda
+  tabla <- resultado$tabla # datos procesados
+  
+  resumen <- tibble(medida = c("nº países", "correlación"), # nombre de cada resultado
+                    valor = c(as.character(nrow(tabla)), as.character(round(cor(tabla$x, tabla$y), 4)))) # nº de países; correlación de x e y
+  
+  if (input$normalizar) { # casilla de normalizar marcada
+    resumen <- resumen |> # añadimos los lambda de normalidad
+      add_row(medida = "lambda x", valor = as.character(round(resultado$lambda_norm_x, 4))) |> # lambda óptimo de normalidad de x
+      add_row(medida = "lambda y", valor = as.character(round(resultado$lambda_norm_y, 4))) # lambda óptimo de normalidad de y
+  }
+  
+  if (input$ajuste_yj) { # casilla del ajuste lineal marcada
+    resumen <- resumen |> add_row(medida = "lambda ajuste y", valor = as.character(round(resultado$lambda_ajuste, 4))) # lambda del ajuste lineal
+  }
+  resumen
+})
+```
+
+Column
+--------------------------------------------------------------------------------
+
+### Diagrama de dispersión y recta de regresión {data-height=400}
+
+```{r}
+# diagrama de dispersión de los dos sectores elegidos, un punto por país, con la
+# recta de regresión y España en rojo
+renderPlotly({
+tabla <- procesado_page_1()$tabla # datos procesados: la tabla del resultado del procesado
+
+p <- tabla |> # partimos de la tabla procesada
+  ggplot(aes(x, y)) + # sector elegido en el eje x y en el y
+  geom_point(aes(text = paste0(geo, " (", año, ")<br>", # cuadro emergente: el país y el año
+                               input$sector_x, ": ", round(x, 2), "<br>", # el nombre del sector del eje x y su valor
+                               input$sector_y, ": ", round(y, 2)), # el nombre del sector del eje y y su valor
+                 colour = (geo == "España")), # España en rojo
+             size = 2) + # tamaño de los puntos
+  scale_colour_manual(values = c("FALSE" = "black", "TRUE" = "red")) + # negro, y rojo para España
+  geom_smooth(method = lm, se = FALSE, color = "steelblue") + # recta de regresión (modelo lineal)
+  labs(title = paste0(input$indicador, " (", input$anio, "): ", # título: el indicador y el año elegidos
+                      input$sector_y, " frente a ", input$sector_x), # y los sectores de los ejes y y x
+       x = input$sector_x, y = input$sector_y) + # títulos de los ejes: los sectores elegidos
+  theme(legend.position = "none", # sin leyenda
+        plot.title = element_text(size = 12)) # título más pequeño, para que no desborde
+
+ggplotly(p, tooltip = "text") # versión interactiva: solo el texto construido arriba en el cuadro emergente
+})
+```
+
+### Error de la recta de regresión {data-height=250}
+
+```{r}
+# gráfico del error de la recta frente a la variable x
+renderPlotly({
+tabla <- procesado_page_1()$tabla # datos procesados: la tabla del resultado del procesado
+
+aedv_lm_error_grafico(tabla$x, tabla$y, nombres = tabla$geo, # x, y y el país, para el cuadro emergente
+                      titulo = NULL, # sin título: ya está en el encabezado del panel
+                      x_lab = input$sector_x, dinamico = TRUE) # eje x: el sector del eje x; versión interactiva
+})
+```
+
+### Análisis del ajuste por la recta de regresión {data-height=250}
+
+```{r}
+# tabla con la recta, el R2, sigma y los tests de los residuos
+renderUI({
+tabla <- procesado_page_1()$tabla # datos procesados: la tabla del resultado del procesado
+
+aedv_lm_analisis(tabla$y, tabla$x) |> # recta, R2, sigma y tests de los residuos de y frente a x
+  aedv_tabla_lm(titulo = "") # sin título: ya está en el encabezado del panel
+})
+```
+
+Análisis de atributos
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador, el año, el nº de grupos del k-means y la
+# casilla de normalizar con Yeo-Johnson antes de tipificar
+# Para los inputs usar los mismos nombres que en EnunciadoTema8.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+
+shiny::selectInput(
+  "indicador_2",
+  label = "Indicador:",
+  choices = INDICADORES,
+  selected = "gasto_per_capita"
+)
+
+shiny::selectInput(
+  "anio_2",
+  label = "Año:",
+  choices = ANIOS,
+  selected = "Último año disponible"
+)
+
+shiny::selectInput(
+  "k",
+  label = "Nº de grupos del k-means:",
+  choices = c(2,3,4,5,6,7,8),
+  selected = 3
+)
+
+shiny::checkboxInput(
+  "yeo_johnson_2",
+  label = "Normalizar con Yeo-Johnson antes de tipificar",
+  value = TRUE
+)
+```
+
+```{r}
+# tabla de atributos: una fila por país (nombre de fila) y una columna por sector
+procesado_atributos_page_2 <- reactive({
+  tabla <- GASTO |> # partimos de los datos completos
+    filter(sector != "Total") |> # sin el Total
+    select(geo, año, sector, valor = input$indicador_2) |> # el indicador elegido, en la columna valor
+    pivot_wider(names_from = sector, values_from = valor) |> # una fila por país y año, un atributo (columna) por sector, con su valor
+    drop_na() # años sin todos los sectores
+
+  # año elegido, o el último con todos los sectores de cada país
+  if (input$anio_2 == "Último año disponible") { # opción elegida en el control del año
+    tabla <- tabla |> # nos quedamos con el último año de cada país
+      group_by(geo) |> # un grupo por país
+      slice_max(año, n = 1) |> # la fila del año más reciente
+      ungroup() # deshacemos el agrupamiento
+  } else {
+    tabla <- tabla |> # nos quedamos con el año elegido
+      filter(año == input$anio_2) # año elegido
+  }
+
+  tabla |> # partimos de la tabla del año
+    select(-año) |> # quitamos el año, que ya no hace falta
+    column_to_rownames(var = "geo") # el país como nombre de fila
+})
+
+# tabla de atributos normalizada con Yeo-Johnson (si se marca la casilla)
+procesado_normalizada_page_2 <- reactive({
+  if (input$yeo_johnson_2) { # casilla de normalizar marcada
+    procesado_atributos_page_2() |> # tabla de atributos procesada
+      mutate(across(everything(), \(v) aedv_yeo_johnson(v, aedv_yeojohnson_lambda(v)))) # Yeo-Johnson de cada atributo con su lambda óptimo de normalidad
+  } else { # casilla sin marcar
+    procesado_atributos_page_2() # la tabla de atributos procesada, sin cambios
+  }
+})
+
+# PCA de la tabla normalizada, con el signo de cada componente fijado
+procesado_pca_page_2 <- reactive({
+  pca <- prcomp(procesado_normalizada_page_2(), scale = TRUE) # tipifica la tabla de atributos normalizada procesada y calcula el PCA
+  signo <- apply(pca$rotation, 2, \(u) sign(u[which.max(abs(u))])) # signo del loading de mayor valor absoluto de cada componente
+  pca$rotation <- sweep(pca$rotation, 2, signo, `*`) # ese loading pasa a ser positivo...
+  pca$x <- sweep(pca$x, 2, signo, `*`) # ...y cambiamos igual el signo de las componentes de cada país
+  pca # el PCA procesado
+})
+```
+
+Column {.tabset}
+--------------------------------------------------------------------------------
+
+### Originales
+
+```{r}
+# tabla de atributos con el país como nombre de fila (el panel pone el scroll)
+renderTable({
+  procesado_atributos_page_2() |> # tabla de atributos procesada
+    round(2) # dos decimales
+}, rownames = TRUE)
+```
+
+### Tipificados
+
+```{r}
+# tabla de atributos normalizada y tipificada, con el país como nombre de fila
+renderTable({
+  procesado_normalizada_page_2() |> # tabla de atributos normalizada procesada
+    scale() |> # tipificada: así entra en el PCA
+    round(2) # dos decimales
+}, rownames = TRUE)
+```
+
+### Correlación
+
+```{r}
+# matriz de correlación de todos los pares de atributos
+renderPlotly({
+procesado_normalizada_page_2() |> # tabla de atributos normalizada procesada
+  cor() |> # matriz de correlación de todos los pares de atributos
+  aedv_matriz_correlacion(show_values = TRUE, # valor de la correlación en cada celda
+                          title = paste0("Matriz de correlación: ", input$indicador_2, " (", input$anio_2, ")")) # título: el indicador y el año elegidos
+})
+```
+
+### PC's
+
+```{r}
+# componentes principales de cada país, con el país como nombre de fila
+renderTable({
+  procesado_pca_page_2()$x |> # componentes principales de cada país, del PCA procesado
+    round(2) # dos decimales
+}, rownames = TRUE)
+```
+
+### Loadings
+
+```{r}
+# contribución de cada atributo a PC1
+output$loadings_pc1 <- renderPlotly({
+  aedv_pca_loadings_grafico(procesado_pca_page_2(), 1) |> # PCA procesado y componente 1
+    ggplotly() # versión interactiva
+})
+
+# contribución de cada atributo a PC2
+output$loadings_pc2 <- renderPlotly({
+  aedv_pca_loadings_grafico(procesado_pca_page_2(), 2) |> # PCA procesado y componente 2
+    ggplotly() # versión interactiva
+})
+
+# las dos gráficas, una debajo de la otra
+fillCol(plotlyOutput("loadings_pc1", height = "100%"),
+        plotlyOutput("loadings_pc2", height = "100%"))
+```
+
+### Varianza
+
+```{r}
+# porcentaje de varianza explicada por cada componente
+renderPlotly({
+aedv_pca_varianza_grafico(procesado_pca_page_2(), # PCA procesado
+                          titulo = paste0("Varianza explicada: ", input$indicador_2, " (", input$anio_2, ")")) |> # título: el indicador y el año elegidos
+  ggplotly() # versión interactiva
+})
+```
+
+### Biplot
+
+```{r}
+# biplot de las dos primeras componentes, con España y la UE-27 resaltadas
+renderPlotly({
+  aedv_pca_biplot(procesado_pca_page_2(), # PCA procesado
+                  titulo = paste0("Biplot PCA: ", input$indicador_2, " (", input$anio_2, ")"), # título: el indicador y el año elegidos
+                  resaltar = intersect(RESALTAR, rownames(procesado_pca_page_2()$x)), # países a resaltar que están en el PCA procesado: España y UE-27 (desde 2010) con un círculo
+                  dinamico = TRUE) # versión interactiva
+})
+```
+
+### k-means
+
+```{r}
+# k-means con el número de grupos elegido y su gráfico, con España y la UE-27 resaltadas
+renderPlotly({
+clusters <- aedv_kmeans(procesado_pca_page_2(), k = as.numeric(input$k)) # k-means del PCA procesado con el número de grupos elegido
+
+aedv_kmeans_grafico(clusters, # resultado del k-means
+                    titulo = paste0("k-means (k = ", input$k, "): ", input$indicador_2, " (", input$anio_2, ")"), # título: el número de grupos, el indicador y el año elegidos
+                    resaltar = intersect(RESALTAR, rownames(procesado_pca_page_2()$x)), # países a resaltar que están en el PCA procesado: España y UE-27 (desde 2010) con un círculo
+                    dinamico = TRUE) # versión interactiva
+})
+```

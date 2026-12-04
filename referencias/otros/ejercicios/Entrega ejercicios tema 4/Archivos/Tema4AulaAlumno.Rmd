@@ -1,0 +1,661 @@
+---
+title: "Ejercicios del Tema 4 para realizar en el aula: visualización estática de datos"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+```{r, echo = FALSE}
+# Opciones para los chunks
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo=TRUE
+)
+```
+
+```{r, echo = FALSE,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(ggrepel)) install.packages('ggrepel')
+library(ggrepel) # etiquetas de texto que no se solapan
+if (!require(gt)) install.packages('gt')
+library(gt) # tablas con calidad de publicación
+if (!require(Polychrome)) install.packages('Polychrome')
+library(Polychrome) # paletas con muchos colores bien distinguibles
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse) # manipulación de datos y ggplot2
+```
+
+```{r,echo=FALSE}
+# asociamos funciones a determinadas librerías para asegurar que se usan las funciones
+# que queremos y evitar posibles errores al poder existir el mismo nombre de función en
+# varias librerías pero con funcionamientos distintos
+filter <- dplyr::filter # Filtra filas según condiciones
+select <- dplyr::select # Selecciona columnas
+mutate <- dplyr::mutate # Crea o modifica columnas
+arrange <- dplyr::arrange # Ordena filas
+group_by <- dplyr::group_by # Agrupa datos
+summarise <- dplyr::summarise # Resume variables (por ejemplo, con medias, conteos)
+summarize <- dplyr::summarize # Lo mismo que summarise
+rename <- dplyr::rename # Cambia nombres de columnas
+distinct <- dplyr::distinct # Elimina filas duplicadas
+slice<- dplyr::slice # Selecciona filas por posición
+relocate<- dplyr::relocate # Reordena columnas
+count <- dplyr::count # Cuenta registros por grupo
+```
+
+# Indicadores socioeconómicos por comunidades autónomas
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+CCAA <- readRDS(url("http://ctim.es/AEDV/data/INE_ICV_CCAA_indicadores.rds")) |> # lectura del RDS (url() para leer desde web)
+  as_tibble() |> # lo pasamos a tibble
+  select(-descripcion,-dimension,-fuente,-unidad,-codigo) |> # quitamos las columnas descriptivas (ya explicadas arriba) y el código
+  mutate(ccaa=str_remove(ccaa,",.*")) # "Madrid, Comunidad de" -> "Madrid": nombres cortos para los gráficos
+
+CCAA # imprimimos la tabla
+
+# Comunidades
+unique(CCAA$ccaa) 
+
+# Indicadores
+unique(CCAA$indicador) 
+
+```
+
+# Diagramas de barras agrupadas
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(???? %in% c("????","????"), ????==????) # renta media y mediana de 2024
+
+orden <- tb |> # partimos de la tabla filtrada
+  filter(????=="????") |> # solo la renta mediana
+  arrange(????) |> # de menor a mayor renta mediana
+  pull(????) # los nombres de las comunidades, en ese orden, como vector
+
+tb <- tb |> # partimos de la tabla filtrada
+  mutate(????=factor(????,levels=????)) # fijamos el orden de las comunidades usando el vector anterior
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE,fig.asp=1}
+tb |> # partimos de la tabla ordenada
+  ggplot(aes(x=????,y=????,fill=????)) + # una barra por comunidad e indicador, coloreamos por indicador 
+  geom_col(position="????") + # las dos barras de cada comunidad, lado a lado
+  coord_flip() + # barras horizontales: los nombres de las comunidades son largos
+  labs(x="",y="????",fill="", # títulos de los ejes, sin título de leyenda
+       title="????", # qué compara el gráfico
+       subtitle="????") + # de qué encuesta y qué año de ingresos son los datos
+  theme_bw(base_size = 14) + # tema y tamaño de letra
+  theme(legend.position = "bottom") # leyenda debajo: deja más ancho para las barras
+```
+
+# Gráficos circulares con el principio de Pareto
+
+```{r,echo=TRUE}
+# Función que, dado un vector de números y un nivel de significancia de Pareto, calcula el valor
+# a partir del cual la suma de los valores mayores o iguales que él alcanza ese porcentaje del total
+aedv_pareto_value <- function(
+x, # vector de números
+ParetoSignificancia # número en [0,1] con el grado de significancia de Pareto (0.74 corresponde al 74%)
+){
+  x <- sort(x,decreasing = TRUE) # ordenamos de mayor a menor
+  return(x[which(cumsum(x)>=ParetoSignificancia*sum(x))[1]]) # primer valor en el que el acumulado alcanza el umbral
+}
+```
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(????=="????", ????==????, ????!="????") |> # población de 2024, sin el total nacional
+  mutate(grupo=if_else(????>=aedv_pareto_value(????,????),????,"Otros")) |> # las que no entran en el 74% acumulado, a "Otros"
+  group_by(????) |> # un grupo por comunidad (y uno para "Otros")
+  summarise(poblacion=sum(????)) |> # población total del grupo
+  ungroup() |> # deshacemos el agrupamiento
+  mutate(etiqueta=scales::percent(????/sum(????),accuracy=1)) |> # % de la población de España, sin decimales
+  arrange(desc(????)) |> # de mayor a menor población
+  mutate(????=factor(????,levels=????)) # pasamos grupo a factor para respete el orden al dibujar 
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE}
+set.seed(42) # reproducibilidad: createPalette es aleatorio
+paleta <- as.character(Polychrome::createPalette(nrow(tb), seedcolors = c("#8DD3C7", "#FB8072", "#80B1D3"))) # un color por grupo, lo más distintos posible
+
+tb |> # partimos de la tabla con los porcentajes
+  ggplot(aes(x="",y=????,fill=????)) + # una sola barra (x="") para población y un color por grupo
+  geom_col() + # barra apilada
+  geom_text(aes(x=1.6,label = ????),position = position_stack(vjust = 0.5),size=3) + # etiqueta con el %
+  scale_fill_manual(values = ????) + # colores de la paleta de Polychrome
+  coord_polar(theta = "????") + # enrollamos la barra hasta cerrar el círculo
+  theme_void() + # sin ejes, marcas ni etiquetas de fondo: no pintan nada en un circular
+  labs(fill="????", # título leyenda
+       title="????", # qué muestra el gráfico
+       subtitle="????") # qué año y qué agrupa "Otros"
+```
+
+# Gráficos de donuts
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(???? %in% c("????","????"), ????==????, ????!="????") |> # población y paro de 2024, sin el total nacional
+  select(????,????,????) |> # comunidad, indicador y valor
+  pivot_wider(names_from=????,values_from=????) |> # un indicador por columna: población y paro en la misma fila
+  rename(poblacion=????,paro=`????`) |> # nombres cortos, sin espacios ni tildes
+  mutate(tramo=case_when( # tramo de paro de cada comunidad
+    ????<10 ~ "Menos del 10%", # paro bajo
+    ????<15 ~ "Entre 10% y 15%", # paro intermedio
+    TRUE ~ "15% o más" # el resto: paro alto
+  )) 
+
+tb
+```
+
+```{verbatim,echo=TRUE}
+tb <- tb |>
+  group_by(????) |> # un grupo por tramo
+  summarise(poblacion=sum(????)) |> # población total del tramo
+  ungroup() |> # deshacemos el agrupamiento
+  mutate(etiqueta=scales::percent(????/sum(????),accuracy=1)) |> # % de la población de España en cada tramo
+  mutate(????=factor(????,levels=c("Menos del 10%","Entre 10% y 15%","15% o más"))) # tramos de menos a más paro
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE}
+hsize <- 2 # distancia de la barra al centro (a mayor valor, anillo más fino)
+
+tb |> # partimos de la tabla con los porcentajes
+  ggplot(aes(x=hsize,y=????,fill=????)) + # población y un color por tramo, de menos a más paro
+  geom_col() + # barra apilada
+  geom_text(aes(x=hsize + 0.1,label = ????),position = position_stack(vjust = 0.5),size=4) + # etiqueta con el %
+  coord_polar(theta = "????") + # enrollamos la barra hasta cerrar el círculo
+  xlim(c(0.2, hsize + 0.5)) + # recortamos la parte central: ahí se abre el agujero
+  scale_fill_brewer(palette = "Reds") + # tonos de rojo: más intenso cuanto más paro
+  theme_void() + # sin ejes, marcas ni etiquetas de fondo: no pintan nada en un donut
+  labs(fill="????", # título leyenda
+       title="????", # qué muestra el gráfico
+       subtitle="????") # qué año y cómo se clasifica cada comunidad
+```
+
+# Histogramas
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(????=="????", ????!="????") # tasa de paro, sin el total nacional
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE}
+tb |> # partimos de la tabla filtrada
+  ggplot(aes(x=????)) + # tasa de paro en el eje x
+  geom_histogram(binwidth=1,fill="steelblue",color="white") + # histograma, barras de un punto de paro
+  geom_vline(aes(xintercept=mean(????)),linetype="dashed") + # línea en la media
+  geom_vline(aes(xintercept=median(????)),linetype="solid") + # línea en la mediana
+  labs(x="????",y="????", # títulos de los ejes
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # qué es cada observación y qué indican las líneas
+  theme_bw(base_size = 14) # tema y tamaño de letra
+```
+
+# Diagramas de cajas
+
+<u>Procesamiento de la tabla</u>:
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE}
+tb |> # partimos de la tabla filtrada
+  ggplot(aes(x=factor(????),y=????)) + # una caja por año con datos del paro
+  geom_boxplot(outlier.shape = NA,fill="lightblue") + # cajas, sin marcar los outliers aparte (ya saldrán como puntos)
+  geom_jitter(shape=16,size=1,position=position_jitter(0.2)) + # cada comunidad como un punto, con dispersión horizontal
+  theme_bw(base_size = 14) + # tema y tamaño de letra
+  theme(axis.text.x = element_text(angle = 90,vjust=0.5)) + # años en vertical: no caben 19 en horizontal
+  labs(x="",y="????", # sin título en el eje x, que ya se explica solo
+       title="????", # qué muestra el gráfico
+       subtitle="????") # qué representa cada punto
+```
+
+# Diagramas de dispersión
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(???? %in% c("????","????"), ????==????, ????!="????") |> # formación superior y renta mediana de 2024, sin el total
+  select(????,????,????) |> # comunidad, indicador y valor
+  pivot_wider(names_from=????,values_from=????) |> # un indicador por columna
+  rename(superior=`Form. 25-64: nivel 5-8`,renta=`Renta mediana`) # nombres cortos
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE,fig.asp=0.8}
+tb |> # partimos de la tabla con los dos indicadores
+  ggplot(aes(x=????,y=????)) + # formación superior frente a renta
+  geom_smooth(method = lm, se = FALSE, color="grey60") + # recta de regresión
+  geom_point(color="steelblue",size=2) + # un punto por comunidad
+  geom_text_repel(aes(label=????),size=3) + # nombre de la comunidad, sin solaparse con las demás
+  labs(x="????",y="????", # títulos de los ejes
+       title="????", # qué compara el gráfico
+       subtitle="????") + # qué es cada punto y de qué año
+  theme_bw(base_size = 14) # tema y tamaño de letra
+```
+
+# Gráficos de líneas
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(????=="????", ???? %in% c("Canarias","Balears","Madrid","Total Nacional")) # precio de compra de las cuatro regiones
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE}
+tb |> # partimos de la tabla filtrada
+  ggplot(aes(x=????,y=????,colour=????)) + # año x valor compraventa coloreada por región 
+  geom_line(linewidth=1) + # línea
+  labs(x="",y="????",colour="", # títulos, sin título de leyenda
+       title="????", # qué compara el gráfico
+       subtitle="????") + # qué periodo cubre la serie y de dónde sale el dato
+  theme_bw(base_size = 14) + # tema y tamaño de letra
+  theme(legend.position = "bottom") # leyenda debajo
+```
+
+# Gráficos de área
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+seleccion <- CCAA |> # partimos de la tabla de indicadores
+  filter(????=="????", ????==????, ????!="????") |> # población de 2024, sin el total nacional
+  filter(????>=aedv_pareto_value(????,????)) |> # las que entran en el 74% acumulado
+  pull(????) # sus nombres, como vector
+
+seleccion
+
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(????=="????", ????!="????") |> # población de todos los años, sin el total nacional
+  mutate(grupo=if_else(???? %in% ????,????,"Otros")) |> # las seleccionadas conservan su nombre; el resto, a "Otros"
+  group_by(????,????) |> # un grupo por grupo de comunidades y año
+  summarise(poblacion=sum(????)/1e6) |> # población del grupo, en millones
+  ungroup() # deshacemos el agrupamiento
+
+tb
+
+orden <- tb |> # partimos de la tabla agregada
+  filter(????==????) |> # solo 2024
+  arrange(desc(????)) |> # de mayor a menor población
+  pull(????) # los grupos, en ese orden, como vector
+
+orden
+
+tb <- tb |> # partimos de la tabla agregada
+  mutate(????=factor(????,levels=????)) # fijamos el orden de las franjas factorizando grupo 
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE}
+tb |> # partimos de la tabla agregada por grupo y año
+  ggplot(aes(x=????,y=????,fill=????)) + # población en el tiempo, un color por grupo
+  geom_area(color="white") + # áreas apiladas, separadas por una línea blanca
+  scale_fill_manual(values = ????) + # la misma paleta del gráfico circular: mismos colores por comunidad
+  labs(x="",y="????",fill="", # títulos, sin título de leyenda
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # qué representa la altura total
+  theme_bw(base_size = 14) # tema y tamaño de letra
+```
+
+# Mapas de calor
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(????=="????", ????>=????, ????!="????") # delincuencia desde 2014, sin el total nacional
+
+orden <- tb |> # partimos de la tabla filtrada
+  filter(????==????) |> # solo el último año disponible
+  arrange(????) |> # de menor a mayor porcentaje
+  pull(????) # los nombres de las comunidades, en ese orden
+
+tb <- tb |> # partimos de la tabla filtrada
+  mutate(????=factor(????,levels=????)) # fijamos el orden de las filas
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE,fig.asp=0.9}
+tb |> # partimos de la tabla ordenada
+  ggplot(aes(????,????,fill=????)) + # año x comunidad, color según el porcentaje
+  geom_tile(color = "grey80") + # rejilla entre celdas
+  scale_fill_gradient(low = "white", high = "firebrick") + # degradado de color: más rojo cuanto más alto
+  geom_text(aes(label = round(????)), size=3) + # porcentaje, sin decimales
+  scale_x_continuous(breaks = 2014:2023) + # una marca por año
+  labs(x="",y="",fill="%", # sin título en los ejes, título de la leyenda
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # qué periodo, qué años faltan y cómo se ordenan las filas
+  theme_minimal(base_size = 12) # tema sin fondo gris, letra algo más pequeña: hay muchas celdas
+```
+
+# Esfuerzo en el alquiler de un piso
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+alquiler <- CCAA |> # partimos de la tabla de indicadores
+  filter(???? %in% c("????","????")) |> # alquiler y renta mediana
+  select(????,????,????,????) |> # comunidad, año, indicador y valor
+  pivot_wider(names_from=????,values_from=????) |> # un indicador por columna: precio y renta en la misma fila
+  rename(precio=`????`,renta=`????`) |> # nombres cortos, sin espacios ni símbolos
+  mutate(esfuerzo=100*12*80*????/????) |> # alquiler de un año de un piso de 80 m², en % de la renta mediana
+  filter(!is.na(????)) # solo las filas donde el esfuerzo no sea NA 
+
+alquiler
+```
+
+## Diagrama de barras horizontal con el último dato disponible
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- alquiler |> # partimos de la tabla de esfuerzo en el alquiler
+  group_by(????) |> # un grupo por comunidad
+  filter(????==max(????)) |> # la fila de su último año disponible
+  ungroup() |> # deshacemos el agrupamiento
+  arrange(????) |> # de menor a mayor esfuerzo
+  mutate(????=factor(????,levels=????)) # fijamos ese orden como factor
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE,fig.asp=0.9}
+tb |> # partimos de la tabla ordenada
+  ggplot(aes(x=????,y=????,fill=ccaa=="Canarias")) + # una barra por comunidad; fill vale TRUE solo en Canarias
+  geom_col() + # barras
+  scale_fill_manual(values=c("FALSE"="steelblue","TRUE"="darkorange")) + # Canarias (TRUE) en naranja, el resto en azul
+  geom_text(aes(label=round(????,1)),hjust=-0.1,size=3.5) + # valor al final de cada barra, con un decimal
+  scale_y_continuous(expand=expansion(mult=c(0,0.1))) + # 10% de margen a la derecha para que quepan los números
+  coord_flip() + # barras horizontales: los nombres de las comunidades son largos
+  labs(x="",y="????", # título del eje del esfuerzo
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # cómo se calcula y de qué año es el dato
+  theme_bw(base_size = 14) + # tema y tamaño de letra
+  theme(legend.position = "none") # sin leyenda: la barra destacada se identifica por su nombre
+```
+
+## Evolución del esfuerzo con `facet_wrap`
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE,fig.asp=1}
+alquiler |> # partimos de la tabla de esfuerzo en el alquiler, todos los años
+  ggplot(aes(x=????,y=????)) + # evolución del esfuerzo
+  geom_line() + # línea
+  geom_point(size=1) + # puntos: País Vasco solo tiene un año y sin ellos no se vería
+  facet_wrap(~????) + # un panel por comunidad, mismo eje y en todos
+  labs(x="",y="????", # título del eje y
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # cómo se calcula y qué periodo cubre
+  theme_bw(base_size = 14) + # tema y tamaño de letra
+  theme(axis.text.x = element_text(angle = 90,hjust=1), # ticks verticales: no caben en horizontal con 19 paneles
+        strip.text = element_text(size = 8)) # títulos de panel más pequeños: "Comunitat Valenciana" no cabe
+```
+
+# Esfuerzo en la compra de un piso
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+compra <- CCAA |> # partimos de la tabla de indicadores
+  filter(???? %in% c("????","????")) |> # precio de compra y renta mediana
+  select(????,????,????,????) |> # comunidad, año, indicador y valor
+  pivot_wider(names_from=????,values_from=????) |> # un indicador por columna: precio y renta en la misma fila
+  rename(precio=`????`,renta=`????`) |> # nombres cortos, sin espacios ni símbolos
+  mutate(esfuerzo=80*????/????) |> # años de renta mediana para pagar un piso de 80 m²
+  filter(!is.na(????)) # solo las filas con esfuerzo distinto de NA
+
+compra
+```
+
+## Diagrama de barras horizontal con el último dato disponible
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- compra |> # partimos de la tabla de esfuerzo en la compra
+  group_by(????) |> # un grupo por comunidad
+  filter(????==max(????)) |> # la fila de su último año disponible
+  ungroup() |> # deshacemos el agrupamiento
+  arrange(????) |> # de menor a mayor esfuerzo
+  mutate(????=factor(????,levels=????)) |> # pasamos a  factor las comunidades 
+  mutate(destacado=case_when(????=="????" ~ "Canarias", ????=="????" ~ "Total Nacional", TRUE ~ "Resto")) # Canarias y el total nacional, aparte
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE,fig.asp=0.9}
+tb |> # partimos de la tabla ordenada
+  ggplot(aes(x=????,y=????,fill=????)) + # una barra por comunidad, color según esté destacada o no
+  geom_col() + # barras
+  scale_fill_manual(values=c("Resto"="steelblue","Canarias"="darkorange","Total Nacional"="firebrick")) + # un color para todas; Canarias y el total nacional, destacados
+  geom_text(aes(label=round(????,1)),hjust=-0.1,size=3.5) + # valor al final de cada barra
+  scale_y_continuous(expand=expansion(mult=c(0,0.1))) + # 10% de margen a la derecha para que quepan los números
+  coord_flip() + # barras horizontales: los nombres de las comunidades son largos
+  labs(x="",y="????", # título del eje del esfuerzo
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # cómo se calcula y de qué año es el dato
+  theme_bw(base_size = 14) + # tema y tamaño de letra
+  theme(legend.position = "none") # sin leyenda: las barras destacadas se identifican por su nombre
+```
+
+## Evolución del esfuerzo con `facet_wrap`
+
+<u>Procesamiento del gráfico</u>:
+
+```{verbatim,echo=TRUE,fig.asp=1}
+compra |> # partimos de la tabla de esfuerzo en la compra, todos los años
+  ggplot(aes(x=????,y=????)) + # evolución del esfuerzo
+  geom_line() + # línea
+  facet_wrap(~????) + # un panel por comunidad, mismo eje y en todos
+  labs(x="",y="????", # título del eje y
+       title="????", # qué muestra el gráfico
+       subtitle="????") + # cómo se calcula y qué periodo cubre
+  theme_bw(base_size = 14) + # tema y tamaño de letra
+  theme(axis.text.x = element_text(angle = 90,hjust=1), # ticks verticales: no caben en horizontal con 20 paneles
+        strip.text = element_text(size = 8)) # títulos de panel más pequeños: "Comunitat Valenciana" no cabe
+```
+
+# Tabla resumen con `gt`
+
+<u>Procesamiento de la tabla</u>:
+
+```{verbatim,echo=TRUE}
+tb <- CCAA |> # partimos de la tabla de indicadores
+  filter(????==????, ???? %in% c("????","????","????","????","????")) |> # los cinco indicadores de 2024
+  select(????,????,????) |> # comunidad, indicador y valor
+  pivot_wider(names_from=????,values_from=????) |> # un indicador por columna
+  rename(renta=`????`,paro=`????`,abandono=`????`,superior=`????`,precio=`????`) |> # nombres cortos
+  arrange(desc(????)) # de mayor a menor renta
+
+tb
+```
+
+<u>Procesamiento de la tabla `gt`</u>:
+
+```{verbatim,echo=TRUE}
+tb |> # partimos de la tabla con un indicador por columna
+  gt() |> # creamos la tabla gt
+  tab_header( # título y subtítulo
+    title = "????",
+    subtitle = "????"
+  ) |>
+  cols_label( # nombres legibles de las columnas
+    ccaa = "????",
+    renta = "????",
+    paro = "????",
+    abandono = "????",
+    superior = "????",
+    precio = "????"
+  ) |>
+  fmt_number(columns = c(????,????), decimals = 0) |> # renta y precio, sin decimales
+  fmt_number(columns = c(????,????,????), decimals = 1) |> # porcentajes, con un decimal
+  data_color(columns = ????, palette = "Greens") |> # más verde cuanta más renta
+  data_color(columns = ????, palette = "Reds") |> # más rojo cuanto más paro
+  data_color(columns = ????, palette = "Reds") |> # más rojo cuanto más abandono
+  data_color(columns = ????, palette = "Greens") |> # más verde cuantos más estudios superiores
+  data_color(columns = ????, palette = "Blues") |> # más azul cuanto más cara la vivienda
+  tab_source_note("????") # fuentes de los datos
+```
+
+# Preguntas
+
+## En un diagrama de barras, ¿para qué sirve convertir la variable del eje x a `factor` antes de dibujarlo?
+
+**Respuesta**: ????
+
+## ¿Qué hace `theme(legend.position = "none")`? ¿Cuándo conviene usarlo?
+
+**Respuesta**: ????
+
+## Para un diagrama de barras y un diagrama de dispersión, ¿los datos tienen que estar en formato tidy?
+
+**Respuesta**: ????
+
+## ¿Qué diferencia hay entre un histograma y un diagrama de barras? ¿Qué tipo de variable va en el eje x de cada uno?
+
+**Respuesta**: ????
+
+## ¿Qué transforma `coord_polar(theta = "y")` en un gráfico de barras apiladas de una sola barra?
+
+**Respuesta**: ????
+
+## En un gráfico circular, las partes tienen que sumar un total con significado (p. ej. el 100% de algo) para que el gráfico tenga sentido
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## ¿Cuándo es adecuado un gráfico circular y cuándo conviene sustituirlo por un diagrama de barras?
+
+**Respuesta**: ????
+
+## Si un gráfico circular tiene demasiadas categorías para ser legible, ¿qué se puede hacer con las más pequeñas para que siga siendo útil?
+
+**Respuesta**: ????
+
+## En un histograma se marcan con dos líneas la media y la mediana de la variable. ¿Qué indica que las dos líneas estén muy separadas entre sí?
+
+**Respuesta**: ????
+
+## En un diagrama de cajas, ¿qué representan los tres valores horizontales del rectángulo (de abajo a arriba)?
+
+**Respuesta**: ????
+
+## En un diagrama de cajas, ¿hasta dónde llegan las líneas (bigotes) que salen del rectángulo? ¿Qué representan los puntos que quedan fuera de ellas?
+
+**Respuesta**: ????
+
+## ¿Para qué sirve añadir `geom_jitter()` a un diagrama de cajas? ¿Por qué se dispersan los puntos en horizontal en vez de ponerlos todos en la misma línea vertical?
+
+**Respuesta**: ????
+
+## Para comparar la distribución de una variable entre varios grupos, ¿conviene un histograma o un diagrama de cajas? ¿Por qué?
+
+**Respuesta**: ????
+
+## Un diagrama de cajas resume cada distribución en unos pocos números, así que pierde detalles de la forma de la distribución que un histograma sí muestra
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## En un diagrama de dispersión, ¿qué añade `geom_smooth(method=lm)` al gráfico?
+
+**Respuesta**: ????
+
+## ¿Qué diferencia hay entre un diagrama de dispersión y un gráfico de líneas?
+
+**Respuesta**: ????
+
+## Para comparar lo que cuesta la vivienda entre territorios con rentas muy distintas, ¿es mejor usar el precio en €/m² o el precio en relación con la renta? ¿Por qué?
+
+**Respuesta**: ????
+
+## ¿En qué se diferencia un gráfico de área de un gráfico de líneas sobre los mismos datos? 
+
+**Respuesta**: ????
+
+## ¿Qué hace `facet_wrap(~variable)`? ¿Que ventaja tiene?
+
+**Respuesta**: ????
+
+## En una tabla en formato largo con una columna `indicador` y otra `value`, ¿qué hay que hacer antes de poder calcular el cociente entre dos indicadores? ¿Por qué?
+
+**Respuesta**: ????
+
+## ¿Qué indica que en una distribución la media sea claramente mayor que la mediana? 
+
+**Respuesta**: ???? 
+
+# Abandono educativo temprano por comunidades autónomas
+
+> En este ejercicio no se suministran los códigos de ayuda. El alumno debe ser capaz de desarrollar el código completo a partir de las indicaciones
+
+## Diagrama de barras horizontal con el último dato disponible
+
+<u>Procesamiento de la tabla</u>:
+
+<u>Procesamiento del gráfico</u>:
+
+## Evolución del abandono y de la formación superior con `facet_wrap`
+
+<u>Procesamiento del gráfico</u>:
+
