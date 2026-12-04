@@ -85,9 +85,10 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
   Hecho cuando: cada pregunta de investigación tiene una valoración explícita.
 
 ## Fase 5 — Dashboard (todo local)
-- **T50** [FUERTE] · pendiente · deps: T24 · crit: F1, F7
+- **T50** [FUERTE] · lista_para_revision (2026-12-04) · deps: T24 · crit: F1, F7
   Diseño del dashboard: páginas/pestañas, qué Inputs controlan qué, lista de TODAS las variables originales y dónde se gestionan. Documentar en `DASHBOARD_DISENO.md`.
   Hecho cuando: cada variable original tiene Input y ubicación asignados.
+  Nota: diseño en `DASHBOARD_DISENO.md` (5 pestañas F1–F6 + mapa de variables e Inputs). PENDIENTES heredados: versión definitiva del RDS (INDICATOR/VALUE vs ACTIVIDAD/VALOR), unidades de VALUE, nivel territorial del mapa y lista de atributos (T24).
 - **T51** [DEBIL] · lista_para_revision (2026-12-04) · en_curso (2026-12-04) · deps: T50 · crit: F2, F7
   Series temporales con `facet_wrap` y selección de varios atributos por gráfica individual.
   ✅ F2: Se detecta series temporales con facet_wrap en dashboard_AlvaroGines_GomezDelgado3.Rmd
