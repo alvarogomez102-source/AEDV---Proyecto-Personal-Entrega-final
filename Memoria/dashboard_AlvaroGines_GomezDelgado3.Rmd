@@ -32,9 +32,14 @@ library(tidyverse)
 library(flexdashboard)
 library(shiny)
 library(plotly)
+library(fpp3)   # tsibble + feasts + fable: series temporales y modelos ARIMA
 
 # Cargar datos
 DATOS <- readRDS("ISTAC_Selected.rds")
+
+# Funciones auxiliares del curso (aedv_prediccion_arima, aedv_dibujar_arima_dinamico, ...)
+# Si otra página ya las ha cargado, no se vuelven a descargar.
+if (!exists("aedv_prediccion_arima")) source("../referencias/utilidades.R")
 
 # Preparar datos - filtrar por indicador
 indicador_seleccionado <- "POBLACION"  # Valor por defecto
@@ -249,5 +254,164 @@ renderPlotly({
     )
   
   ggplotly(p)
+})
+```
+
+Predicción ARIMA
+===================================================
+
+<!--
+  PÁGINA DE PREDICCIÓN (TAREA T52, CRITERIO F3): modelo ARIMA ajustado a la serie
+  elegida (indicador + territorio) con horizonte elegible por Input.
+
+  RIESGO R3 DOCUMENTADO EN DASHBOARD_DISENO.md: el campo TIME del dataset mezcla
+  formatos de frecuencia (año "2000", trimestre "1993-Q1", mes "2012-03",
+  semana "2003-W40") y algunos indicadores traen varias frecuencias a la vez
+  (p.ej. INVERSION_ESPANOLA_BRUTA: anual + trimestral). El ARIMA exige una serie
+  a intervalos regulares, por lo que esta página:
+    1. Filtra la serie por indicador y territorio.
+    2. Unifica la frecuencia: se clasifica cada fila y se conserva SOLO la clase
+       más frecuente de cada serie (no se mezclan dos frecuencias ni se
+       interpolan valores: se descartan las filas de otra frecuencia).
+    3. Agrupa las combinaciones duplicadas (mismo periodo, varias filas, p.ej.
+       códigos GEO repetidos) media por periodo.
+    4. Comprobaciones previas: serie demasiado corta o huecos en el tiempo,
+       y lo avisa en el panel en lugar de romper la gráfica.
+
+  BASE: referencias/DashboardEjemplos/Dashboard_prediccion_series.Rmd
+  (plantilla completa ARIMA/STL+ARIMA con fpp3, ids O10-002/O10-003/O10-006)
+-->
+
+Column {.sidebar data-width=250}
+--------------------------------------------------
+
+```{r}
+# BASE: O10-003, O10-006
+local({
+  # Controles de la página ARIMA: serie (indicador + territorio) y horizonte.
+  # Nada está fijado a mano: la serie y el horizonte se eligen desde aquí.
+  selectInput(
+    "arima_indicador",
+    label = "Indicador:",
+    choices = unique(DATOS$INDICATOR),
+    selected = "POBLACION"
+  )
+
+  selectInput(
+    "arima_territorio",
+    label = "Territorio:",
+    choices = sort(unique(DATOS$NAME)),
+    selected = "Fuerteventura"
+  )
+
+  numericInput(
+    "arima_horizonte",
+    label = "Horizonte de predicción (nº de periodos):",
+    value = 4,
+    min = 1,
+    step = 1
+  )
+
+  actionButton("arima_calcular", "Calcular")
+})
+```
+
+Column
+--------------------------------------------------
+
+### Ajuste y predicción ARIMA
+
+```{r}
+# BASE: O10-002, O10-003, O10-006
+local({
+  # UN SOLO CÁLCULO REACTIVO PARA EL PANEL: al pulsar "Calcular" se prepara la
+  # serie (frecuencia unificada) y se ajusta el modelo ARIMA una sola vez.
+  arima_calculo <- eventReactive(input$arima_calcular, {
+    req(input$arima_indicador, input$arima_territorio, input$arima_horizonte)
+
+    ind <- input$arima_indicador
+    nom <- input$arima_territorio
+    h   <- max(1L, as.integer(input$arima_horizonte))
+
+    # 1) Filtrar la serie elegida (indicador + territorio), descartando NAs.
+    serie <- DATOS |>
+      filter(INDICATOR == ind, NAME == nom, !is.na(VALUE))
+
+    if (nrow(serie) == 0) {
+      return(list(diagnostico = paste0(
+        "El territorio '", nom, "' no tiene datos del indicador '", ind, "'.")))
+    }
+
+    # 2) UNIFICAR LA FRECUENCIA (riesgo R3): se clasifica cada periodo de TIME
+    #    (año / trimestre / mes / semana) y se conserva la clase más frecuente
+    #    de ESTA serie. No se mezclan frecuencias ni se interpolan valores:
+    #    las filas de otra frecuencia se descartan, porque el ARIMA necesita
+    #    observaciones a intervalos regulares.
+    t <- serie$TIME
+    clase <- ifelse(grepl("^\\d{4}$", t), "anual",
+        ifelse(grepl("^\\d{4}-Q\\d$", t), "trimestral",
+        ifelse(grepl("^\\d{4}-[01]?\\d$", t), "mensual", "semanal")))
+    tb <- table(clase)
+    dominante <- names(tb)[which.max(tb)]
+    serie <- serie[clase == dominante, ]
+
+    # 3) Duplicados: el dataset trae periodos repetidos (códigos GEO repetidos).
+    #    Se agrupan en una única observación por periodo, con la media. No se
+    #    inventa ningún valor: la media de los existentes es lo que hay.
+    serie <- serie |>
+      group_by(TIME) |>
+      summarise(VALUE = mean(VALUE, na.rm = TRUE), .groups = "drop") |>
+      arrange(TIME)
+
+    # 4) Índice temporal regular según la frecuencia unificada:
+    #    año -> entero (2000), trimestre -> yearquarter, mes -> yearmonth,
+    #    semana -> yearweek (como la plantilla de referencia).
+    idx <- if (dominante == "anual") as.integer(serie$TIME)
+      else if (dominante == "trimestral") tsibble::yearquarter(serie$TIME)
+      else if (dominante == "mensual") tsibble::yearmonth(serie$TIME)
+      else tsibble::yearweek(serie$TIME)
+
+    ts <- tibble(fecha = idx, valor = serie$VALUE) |>
+      as_tsibble(index = fecha)
+
+    # 5) COMPROBACIONES: serie demasiado corta o huecos por medio. Los datos NO
+    #    se arreglan (rellenarlos sería inventar observaciones): se avisa.
+    if (nrow(ts) < 12) {
+      return(list(diagnostico = paste0(
+        "La serie de '", nom, "' a frecuencia ", dominante,
+        " solo tiene ", nrow(ts), " periodos: son demasiados pocos para ajustar un ARIMA.")))
+    }
+    faltan <- scan_gaps(ts)
+    if (nrow(faltan) > 0) {
+      return(list(diagnostico = paste0(
+        "En los últimos periodos observados faltan ", nrow(faltan),
+        " por medio (", paste(format(faltan$fecha), collapse = ", "), "). El ARIMA necesita ",
+        "intervalos regulares y no se interpolan valores: los paneles no se pueden ajustar.")))
+    }
+
+    # 6) Ajuste y predicción ARIMA con el horizonte elegido. El resultado va en
+    #    el mismo formato que espera aedv_dibujar_arima_dinamico().
+    resultado <- aedv_prediccion_arima(ts, h = h)
+
+    list(
+      diagnostico = NULL,
+      serie       = paste(ind, nom, sep = " · "),
+      resultado   = resultado
+    )
+  })
+
+  plotlyOutput("arima_grafica", height = "480px")
+
+  renderPlotly({
+    r <- arima_calculo()
+    req(r)
+    validate(need(is.null(r$diagnostico), r$diagnostico))
+
+    aedv_dibujar_arima_dinamico(
+      r$resultado,
+      titulo = paste("Predicción ARIMA:", r$serie),
+      y_lab  = "Valor"
+    )
+  })
 })
 ```
