@@ -92,7 +92,7 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T51** [DEBIL] · lista_para_revision (2026-12-04) · en_curso (2026-12-04) · deps: T50 · crit: F2, F7
   Series temporales con `facet_wrap` y selección de varios atributos por gráfica individual.
   ✅ F2: Se detecta series temporales con facet_wrap en dashboard_AlvaroGines_GomezDelgado3.Rmd
-- **T52** [DEBIL] · pendiente · deps: T50 · crit: F3
+- **T52** [DEBIL] · en_curso (2026-12-04) · deps: T50 · crit: F3
   Modelo ARIMA con parámetros elegidos por Inputs (serie, horizonte, etc.).
 - **T53** [DEBIL] · pendiente · deps: T50 · crit: F4
   Mapa coroplético (leaflet/mapSpain) con variable y año por Input.
