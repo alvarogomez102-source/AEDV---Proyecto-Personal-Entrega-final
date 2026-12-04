@@ -1,1 +1,23 @@
+# Archivos temporales de R
+.Rproj.user
 .Rhistory
+.RData
+.rapp-history
+*.Rproj.partial
+
+# Archivos de log
+*.log
+
+# Archivos HTML temporales
+*.html
+
+# Knitr
+*.knit.md
+*_files/
+
+# Carpeta de versión (temporal)
+referencias/
+
+# Archivos de respaldo
+*~
+\#*\#
