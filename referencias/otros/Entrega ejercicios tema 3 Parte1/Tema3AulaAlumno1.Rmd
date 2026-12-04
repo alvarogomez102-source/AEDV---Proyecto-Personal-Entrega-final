@@ -1,0 +1,532 @@
+---
+title: "Ejercicios del Tema 3 para realizar en el Aula (1)"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+```{r,echo=FALSE}
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo = TRUE
+)
+```
+
+```{r, echo = FALSE,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(openxlsx)) install.packages('openxlsx')
+library(openxlsx)  # librería para leer/escribir ficheros Excel
+if (!require(pxR)) install.packages('pxR')
+library(pxR)  # librería para leer ficheros PC-Axis (.px)
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse) # colección de librerías para manipular y graficar datos
+```
+
+```{r,echo=FALSE}
+# asociamos funciones a determinadas librerías para asegurar que se usan las funciones
+# que queremos y evitar posibles errores al poder existir el mismo nombre de función en
+# varias librerías pero con funcionamientos distintos
+filter <- dplyr::filter # Filtra filas según condiciones
+select <- dplyr::select # Selecciona columnas
+mutate <- dplyr::mutate # Crea o modifica columnas
+arrange <- dplyr::arrange # Ordena filas
+group_by <- dplyr::group_by # Agrupa datos
+summarise <- dplyr::summarise # Resume variables (por ejemplo, con medias, conteos)
+summarize <- dplyr::summarize # Lo mismo que summarise
+rename <- dplyr::rename # Cambia nombres de columnas
+distinct <- dplyr::distinct # Elimina filas duplicadas
+slice<- dplyr::slice # Selecciona filas por posición
+relocate<- dplyr::relocate # Reordena columnas
+
+selectInput <- shiny::selectInput
+```
+
+# Superficie y población de las Islas Canarias
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+IslasCanarias <- tibble( # construimos la tabla por columnas
+  año=rep(2021,7), # el mismo año repetido 7 veces
+  isla=c("El Hierro", "La Gomera", "La Palma", "Lanzarote", "Gran Canaria", "Fuerteventura", "Tenerife"), # nombres
+  población=c(11298, 21734, 83380, 156189, 852688, 119662, 927993), # habitantes
+  superficie=c(269, 370, 708, 846, 1560, 1660, 2034) # km2
+)
+IslasCanarias # imprimimos la tabla
+```
+
+```{r,echo=TRUE}
+provincias <- tribble( # con tribble la tabla se escribe por filas
+  ~isla,           ~provincia, # nombres de las dos columnas
+  "Lanzarote",     "Las Palmas",
+  "Gran Canaria",  "Las Palmas",
+  "Fuerteventura", "Las Palmas",
+  "El Hierro",     "S.C. Tenerife",
+  "La Gomera",     "S.C. Tenerife",
+  "La Palma",      "S.C. Tenerife",
+  "Tenerife",      "S.C. Tenerife"
+)
+provincias # imprimimos la tabla
+```
+
+## Añadir información de provincia combinando tablas
+
+```{verbatim,echo=TRUE}
+IslasCanarias <- ???? |> # partimos de la tabla de islas
+  left_join(????, by="????") # le añadimos la provincia, emparejando por el nombre de la isla
+glimpse(IslasCanarias) # estructura de la tabla resultante
+knitr::kable(IslasCanarias, caption = "????") # imprimimos tabla con título (caption)
+```
+
+## Añadir la variable densidad de población/superficie
+
+```{verbatim,echo=TRUE}
+IslasCanarias |> # partimos de la tabla de islas
+  mutate(????=????/????) |> # habitantes por km2
+  arrange(????) # de menor a mayor densidad
+```
+
+## Agregar datos por provincias
+
+```{verbatim,echo=TRUE}
+IslasCanarias |> # partimos de la tabla de islas
+  group_by(????) |> # un grupo por provincia
+  summarize( # una fila por grupo
+    poblaciónProv=sum(????), # población total de la provincia
+    superficieProv=sum(????), # superficie total de la provincia
+    Nislas=dplyr::n() # nº de islas del grupo
+  )
+```
+
+# Infecciones de transmisión sexual (ITS)
+
+## Procesado de los datos
+
+```{r,echo=TRUE}
+gonorrea <- read_csv('http://ctim.es/AEDV/data/ITS.gonorrea.comunidades.csv') |> # lectura del CSV
+  as_tibble() # lo pasamos a tibble
+gonorrea # imprimimos la tabla
+```
+
+```{r,echo=TRUE}
+sifilis <- read_csv('http://ctim.es/AEDV/data/ITS.sifilis.comunidades.csv') |> # lectura del CSV
+  as_tibble() # lo pasamos a tibble
+sifilis # imprimimos la tabla
+```
+
+```{r,echo=TRUE}
+clamidia <- read_csv('http://ctim.es/AEDV/data/ITS.clamidia.comunidades.csv') |> # lectura del CSV
+  as_tibble() # lo pasamos a tibble
+clamidia # imprimimos la tabla
+```
+
+```{verbatim,echo=TRUE}
+ITS <- rbind( # apilamos las tres tablas, que tienen las mismas columnas
+  gonorrea |> mutate(enfermedad="????"), # antes de apilar, marcamos de qué enfermedad es cada una
+  sifilis |> mutate(enfermedad="????"),
+  clamidia |> mutate(enfermedad="????")
+) |>
+  relocate(????) |> # la enfermedad, a la primera columna
+  arrange(????,????) # ordenamos por comunidad y, dentro, por año
+
+???? # imprimimos la tabla
+```
+
+## Total de Casos en España por enfermedad y año
+
+```{verbatim,echo=TRUE}
+ITS.España <- ???? |> # partimos de la tabla combinada
+  filter(????=="????") |> # solo el nº de casos, no las tasas
+  group_by(????,????) |> # un grupo por enfermedad y año
+  summarise(????=sum(????)) |> # sumamos las comunidades: total nacional
+  arrange(????,????) # ordenamos por enfermedad y año
+
+ITS.España |> # imprimimos la tabla
+  print(n=Inf) # todas las filas
+```
+
+## Variación anual en España del número total de casos
+
+```{verbatim,echo=TRUE}
+ITS.España |> # partimos del total nacional
+  group_by(????) |> # un grupo por enfermedad: el "año anterior" será de la misma enfermedad
+  mutate(????=100*(????-lag(????))/lag(????)) |> # % de variación respecto al año anterior
+  ungroup() |> # deshacemos el agrupamiento
+  print(n=Inf) # imprimimos todas las filas
+```
+
+## Comparación por comunidades en 2024
+
+```{verbatim,echo=TRUE}
+ITS |> # partimos de la tabla combinada
+  filter(????=="????") |> # solo las tasas por 100.000 habitantes
+  pivot_wider(names_from = ????,values_from = ????) |> # una columna por enfermedad
+  mutate(Tasa.total=????+????+????) |> # tasa total: suma de las tres
+  group_by(????) |> # un grupo por comunidad
+  arrange(????) |> # ordenamos por año dentro de cada grupo
+  mutate(variacion.Tasa.total=round(100*(????-lag(????))/lag(????),1)) |> # % de variación respecto al año anterior
+  ungroup() |> # deshacemos el agrupamiento
+  filter(????==????) |> # nos quedamos con 2024
+  arrange(desc(????)) |> # de mayor a menor tasa total
+  knitr::kable() # lo imprimimos con formato de tabla
+```
+
+## Análisis en detalle del caso de Asturias
+
+```{verbatim,echo=TRUE}
+ITS |> # partimos de la tabla combinada
+  filter(????=="????" & ????=="????") |> # una sola comunidad y solo el nº de casos
+  pivot_wider(names_from=????, values_from=????) |> # una columna por enfermedad
+  arrange(????) # ordenamos por año para ver la serie completa
+```
+
+# Nacionalidades población Canarias
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+ISTAC.POBLACION <- read.px('http://ctim.es/AEDV/data/ISTAC_poblacion_nacionalidades.px') |> # lectura del PC-Axis
+  as_tibble() # lo pasamos a tibble
+```
+
+```{verbatim,echo=TRUE}
+glimpse(????) # estructura de la tabla: columnas y tipos
+```
+
+```{verbatim,echo=TRUE}
+unique(????$????) # valores posibles de la variable categórica Sexos
+```
+
+```{verbatim,echo=TRUE}
+unique(????$????) # valores posibles de Nacionalidad: aquí se ven los agregados
+```
+
+```{verbatim,echo=TRUE}
+ISTAC.POBLACION |> # partimos de la tabla del ISTAC
+  filter(????=="????") |> # solo el total de ambos sexos, para no contar dos veces
+  filter(! ???? %in% c( # el ! delante niega la pertenencia: quitamos los agregados
+    "????", # el total
+    "????", # el total de extranjeros
+    "RESTO DE EUROPA", # y los seis agregados por región
+    "AMÉRICA",
+    "ÁFRICA",
+    "ASIA",
+    "OCEANÍA",
+    "APÁTRIDAS"
+    )
+  ) |>
+  arrange(desc(????)) # de mayor a menor número de habitantes
+```
+
+# Gasto militar por países (Banco Mundial)
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+WB_GASTO_MILITAR <- readRDS(url("http://ctim.es/AEDV/data/WB_GASTO_MILITAR.rds")) |> # lectura del RDS (url() para leer desde web)
+  as_tibble() |>  # lo pasamos a tibble
+  arrange(country,date) # ordenamos por fecha y país. 
+```
+
+```{r,echo=TRUE}
+glimpse(WB_GASTO_MILITAR) # estructura de la tabla: columnas y tipos
+unique(WB_GASTO_MILITAR$indicator) # los 4 indicadores disponibles
+```
+
+```{r,echo=TRUE}
+WB_GASTO_MILITAR <- WB_GASTO_MILITAR |> # partimos de la tabla en formato largo
+  pivot_wider(names_from=indicator, values_from=value) |> # un indicador por columna
+  rename( # nombres más cortos y comprensibles
+    GASTO=MS.MIL.XPND.CD,
+    PER_PIB=MS.MIL.XPND.GD.ZS,
+    PER_GOV=MS.MIL.XPND.ZS,
+    EXP=MS.MIL.XPRT.KD
+  )
+WB_GASTO_MILITAR # imprimimos la tabla
+```
+
+```{r,echo=TRUE}
+WB_GASTO_MILITAR <- WB_GASTO_MILITAR |> # partimos de la tabla en formato ancho
+  mutate(PER_EXP=100*EXP/GASTO) |> # exportaciones de armas por dólar de gasto militar
+  select(-EXP) # la columna original ya no hace falta
+WB_GASTO_MILITAR # imprimimos la tabla
+```
+
+```{r,echo=TRUE}
+WB_GASTO_MILITAR <- WB_GASTO_MILITAR |> # partimos de la tabla en formato ancho
+  group_by(country) |> # un grupo por país
+  mutate(PER_VAR_ANUAL=round(100*(GASTO-lag(GASTO,1))/lag(GASTO,1),1)) |> # % de variación respecto al año anterior
+  relocate(PER_VAR_ANUAL,.after=GASTO) |> # la nueva columna, justo detrás del gasto
+  mutate(GASTO=round(GASTO/1E6)) |> # el gasto, en millones de dólares
+  ungroup() |> # deshacemos el agrupamiento
+  arrange(country,desc(date)) # por país y, dentro, del año más reciente al más antiguo
+
+WB_GASTO_MILITAR # imprimimos la tabla
+```
+
+## Evolución del gasto militar a nivel mundial
+
+```{verbatim,echo=TRUE}
+WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  filter(????=="????") # "World" es el agregado mundial, no un país
+```
+
+## Eliminación de agregados que no corresponden a países
+
+```{r,echo=TRUE}
+country_codes <- read.xlsx("http://ctim.es/AEDV/data/country_codes.xlsx") |> # lectura del Excel de códigos
+  as_tibble() # lo pasamos a tibble
+
+country_codes # imprimimos la tabla
+```
+
+```{verbatim,echo=TRUE}
+WB_GASTO_MILITAR <- WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  inner_join( # el inner_join solo conserva lo que está en las dos tablas
+    country_codes |> # partimos de los códigos de país
+      filter(????!=????) |> # descartamos los agregados
+      select(????), # nos quedamos solo con el código
+    by="????" # campo común: el código de país
+  )
+WB_GASTO_MILITAR # imprimimos la tabla
+```
+
+## Países + Spain + Morocco con mayor gasto militar en 2024
+
+```{verbatim,echo=TRUE}
+WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  filter(????==????, ???? %in% c("????","????")) |> # primero, las filas de España y Marruecos: así seguro que aparecen
+  bind_rows( # y debajo le pegamos el ranking completo
+    WB_GASTO_MILITAR |>
+    filter(????==????) |> # mismo año
+    arrange(desc(????)) # ordenado de mayor a menor
+  ) |>
+  distinct() |> # si alguna ya estaba entre los primeros, quitamos la fila repetida
+  head(????) |> # nos quedamos con 10 filas
+  arrange(desc(????)) # y las reordenamos
+```
+
+## Países + Spain + Morocco con mayor incremento anual de gasto militar en 2024
+
+```{verbatim,echo=TRUE}
+WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  filter(????==????, ???? %in% c("????","????")) |> # primero, las filas de España y Marruecos
+  bind_rows( # y debajo el ranking completo
+    WB_GASTO_MILITAR |>
+    filter(????==????) |> # mismo año
+    arrange(desc(????)) # ahora ordenado por la variación anual
+  ) |>
+  distinct() |> # quitamos las posibles filas repetidas
+  head(????) |> # nos quedamos con 10 filas
+  arrange(desc(????)) # y las reordenamos
+```
+
+## Países + Spain + Morocco con mayor peso en el PIB del gasto militar en 2024
+
+```{verbatim,echo=TRUE}
+WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  filter(????==????, ???? %in% c("????","????")) |> # primero, las filas de España y Marruecos
+  bind_rows( # y debajo el ranking completo
+    WB_GASTO_MILITAR |>
+    filter(????==????) |> # mismo año
+    arrange(desc(????)) # ahora ordenado por el peso en el PIB
+  ) |>
+  distinct() |> # quitamos las posibles filas repetidas
+  head(????) |> # nos quedamos con 10 filas
+  arrange(desc(????)) # y las reordenamos
+```
+
+## Países + Spain + Morocco con mayor peso del gasto militar en el gasto público en 2024
+
+```{verbatim,echo=TRUE}
+WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  filter(????==????, ???? %in% c("????","????")) |> # primero, las filas de España y Marruecos
+  bind_rows( # y debajo el ranking completo
+    WB_GASTO_MILITAR |>
+    filter(????==????) |> # mismo año
+    arrange(desc(????)) # ahora ordenado por el peso en el gasto público
+  ) |>
+  distinct() |> # quitamos las posibles filas repetidas
+  head(????) |> # nos quedamos con 10 filas
+  arrange(desc(????)) # y las reordenamos
+```
+
+## Países + Spain + Morocco que más exportan en relación a su gasto militar en 2024
+
+```{verbatim,echo=TRUE}
+WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  filter(????==????, ???? %in% c("????","????")) |> # primero, las filas de España y Marruecos
+  bind_rows( # y debajo el ranking completo
+    WB_GASTO_MILITAR |>
+    filter(????==????) |> # mismo año
+    arrange(desc(????)) # ahora ordenado por la intensidad exportadora
+  ) |>
+  distinct() |> # quitamos las posibles filas repetidas
+  head(????) |> # nos quedamos con 10 filas
+  arrange(desc(????)) # y las reordenamos
+```
+
+## Países + Spain + Morocco con mayor incremento del gasto militar en los últimos 10 años
+
+```{verbatim,echo=TRUE}
+WB_GASTO_MILITAR <- WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  group_by(????) |> # un grupo por país
+  arrange(????, .by_group=????) |> # orden cronológico dentro de cada país
+  mutate(PER_VAR_10A=round(100*(????-lag(????,????))/lag(????,????),1)) |> # % de variación respecto a 10 años antes
+  ungroup() # deshacemos el agrupamiento
+
+WB_GASTO_MILITAR |> # partimos de la tabla de gasto militar
+  filter(????==????, ???? %in% c("????","????")) |> # primero, las filas de España y Marruecos
+  bind_rows( # y debajo el ranking completo
+    WB_GASTO_MILITAR |>
+    filter(????==????) |> # mismo año
+    arrange(desc(????)) # ordenado por el incremento a 10 años
+  ) |>
+  distinct() |> # quitamos las posibles filas repetidas
+  head(????) |> # nos quedamos con 10 filas
+  arrange(desc(????)) # y las reordenamos
+```
+
+# Preguntas
+
+## ¿En qué se diferencia `tribble()` de `tibble()`?
+
+**Respuesta**: ????
+
+## ¿Qué hace la función `left_join()`?
+
+**Respuesta**: ????
+
+## Para poder hacer un `left_join` el campo común tiene que llamarse igual en las dos tablas
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## ¿Qué diferencia hay entre `left_join`, `right_join`, `inner_join` y `full_join`?
+
+**Respuesta**: ????
+
+## ¿Qué hace `arrange()`? ¿Cómo ordenarías de mayor a menor en vez de menor a mayor?
+
+**Respuesta**: ????
+
+## ¿Qué hace `arrange()` cuando se le pasan varias columnas, como `arrange(Comunidad,año)`?
+
+**Respuesta**: ????
+
+## ¿Qué hacen las funciones `group_by`, `summarize` y `ungroup`?
+
+**Respuesta**: ????
+
+## `group_by()` modifica los valores de la tabla a la que se aplica
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## ¿Qué hace `rbind()`? ¿Qué diferencia hay con `bind_rows()` de `dplyr`?
+
+**Respuesta**: ????
+
+## ¿Qué hace la función `lag()`?
+
+**Respuesta**: ????
+
+## En `tb |> group_by(g) |> mutate(var=100*(x-lag(x))/lag(x))`, ¿qué resultado se obtendría si se quitara el `group_by(g)`?
+
+**Respuesta**: ????
+
+## ¿Qué hacen las funciones `pivot_wider()` y `pivot_longer()`?
+
+**Respuesta**: ????
+
+## Si tres enfermedades distintas tienen su tasa de incidencia por 100.000 habitantes, ¿tiene sentido sumar las tres para obtener una tasa total? ¿Qué tiene que cumplirse para que tenga sentido sumar tasas?
+
+**Respuesta**: ????
+
+## ¿Por qué conviene revisar los datos desagregados por región antes de sacar conclusiones sobre un agregado nacional?
+
+**Respuesta**: ????
+
+## ¿Qué formato de fichero lee la función `read.px()` y quién lo utiliza habitualmente?
+
+**Respuesta**: ????
+
+## Al leer un fichero `.px` con `read.px()`, las columnas de texto se obtienen directamente como `character`
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## ¿Qué hace la función `unique()`?
+
+**Respuesta**: ????
+
+## ¿Qué hace el operador `%in%`? ¿Cómo escribirías la misma condición sin usarlo?
+
+**Respuesta**: ????
+
+## ¿Qué hace `rename()`? ¿En qué se diferencia de `select()` con la sintaxis `nuevo_nombre=columna_original`?
+
+**Respuesta**: ????
+
+## ¿Qué significa poner el signo `-` delante del nombre de una columna en `select()`?
+
+**Respuesta**: ????
+
+## ¿Qué hace la instrucción `relocate(B, .after=A)`? ¿Y `relocate(B, .before=A)`?
+
+**Respuesta**: ????
+
+## ¿Qué representa el argumento `ParetoSignificancia` de `ParetoValue()`? ¿Qué pasaría si en vez de `0.8` usáramos `0.5`?
+
+**Respuesta**: ????
+
+## En una tabla con datos anuales ¿Qué debe cumplirse para que `lag` nos de el valor del año anterior?
+
+**Respuesta**: ????
+
+# Emisión gases efecto invernadero
+
+> En este ejercicio no se suministran los códigos de ayuda. El alumno debe ser capaz de desarrollar el código completo a partir de las indicaciones
+
+```{r,echo=TRUE}
+# Función que, dado un vector de números y un nivel de significancia de Pareto, calcula el valor
+# umbral que hay que usar para filtrar el vector y obtener los valores cuyo agregado cubre el
+# nivel de significancia de Pareto.
+ParetoValue <- function(
+v, # vector numérico
+ParetoSignificancia # número en [0,1] con el grado de significancia de Pareto (0.8 corresponde al 80%)
+){
+  x <- sort(v,decreasing = TRUE)
+  return(x[which(cumsum(x)>=ParetoSignificancia*sum(x))[1]])
+}
+```
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+EDGAR_GHG <- readRDS(url("http://ctim.es/AEDV/data/EDGAR_GHG_Total_Emisiones_Paises.rds")) |> # lectura del RDS
+  as_tibble() # lo pasamos a tibble 
+
+EDGAR_GHG # imprimimos la tabla
+```
+
+## Variación anual y variación a 10 años
+
+## Principio de Pareto sobre las emisiones de 2024
+
+## Evolución del agregado mundial de emisiones
+

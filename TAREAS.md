@@ -1,0 +1,122 @@
+# TAREAS.md — Fuente de verdad de las tareas
+
+Estados: `pendiente` · `en_curso` · `lista_para_revision` · `hecha` · `bloqueada`
+Etiquetas: **[FUERTE]** = conviene un modelo fuerte o revisión humana (planificar, redactar texto clave, juzgar calidad) · **[DEBIL]** = mecánico, válido para un modelo débil · **[USUARIO]** = lo hace/decide el alumno.
+Las tareas están pensadas para ser pequeñas (una sesión, un tema, pocos ficheros). Si una tarea se alarga, se divide.
+IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memoria: se marcan `hecha` las que ya cumplan y se añaden las que falten.
+
+---
+## Fase 0 — Preparación y diagnóstico
+- **T00** [FUERTE] · pendiente · deps: — · crit: todos (A–F)
+  Auditar la memoria y el dashboard actuales contra `RUBRICA.md` y la salida de `check.R completo`. Crear `AUDITORIA.md` con una fila por criterio (A1…F7): `cumple / parcial / no cumple`, evidencia (sección, línea o gráfica) y qué falta. Proponer ajustes a esta lista.
+  Hecho cuando: `AUDITORIA.md` cubre todos los IDs A1–F7 y cada "no cumple/parcial" tiene tarea asociada en esta lista.
+- **T01** [DEBIL] · pendiente · deps: — · crit: B1
+  Copiar el proyecto actual (carpeta Memoria) al repositorio, añadir `.gitignore` (html temporales, `.Rproj.user`, `.Rhistory`, `*.log`), comprobar `git remote -v` y que `git push` funciona. Primer commit.
+  Hecho cuando: repo en GitHub con memoria, datos RDS, estilos.css y portada; `git status` limpio.
+- **T02** [USUARIO] · pendiente · deps: — · crit: B3
+  Editar `PREFIJO_ALUMNO` en `check.R` (nombre + apellido1) y confirmar el nombre final de los ficheros.
+  Hecho cuando: `check.R` ya no emite el aviso B3 de configuración.
+- **T04** [USUARIO] · pendiente · deps: T01 · crit: B1
+  Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md` (¿salen los 8 capítulos y los ejemplos que esperas?); commit de `referencias/`. Opcional: añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
+  Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
+- **T03** [DEBIL] · pendiente · deps: T01, T02, T04 · crit: B1, C1
+  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
+  Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
+
+## Fase 1 — Formato técnico y limpieza (rápido y mecánico)
+- **T10** [DEBIL] · pendiente · deps: T03 · crit: B1
+  Eliminar cualquier paquete no permitido: sustituir por equivalentes permitidos. Si no hay equivalente, anotar en `ERRORES.md` y preguntar.
+  Hecho cuando: `check.R` no emite fallos B1 de paquetes.
+- **T14** [DEBIL] · pendiente · deps: T03 · crit: B1
+  Alinear el código existente con la biblioteca de referencia: por cada fallo `REF` de `check.R`, localizar el ejemplo del libro/otros que haga lo mismo (INDICE.md), reescribir el chunk a partir de él y añadir `# BASE: ID`. Un chunk por commit lógico; no cambiar los resultados salvo que el ejemplo lo exija.
+  Hecho cuando: `check.R estatico` sin fallos REF.
+- **T11** [DEBIL] · pendiente · deps: T03 · crit: C1
+  Cabecera y opciones globales: quitar `toc: true`; `echo=FALSE`, `message=FALSE`, `warning=FALSE` en `opts_chunk$set`; silenciar mensajes de carga de librerías.
+  Hecho cuando: `check.R completo` sin fallos C1.
+- **T12** [DEBIL] · pendiente · deps: T03 · crit: B1
+  Portada local (`.png/.jpg` en el repo, referencia relativa), rutas relativas en todo el Rmd, datos solo RDS, `estilos.css` junto al Rmd.
+  Hecho cuando: `check.R` sin fallos de imágenes ni ficheros referenciados.
+- **T13** [DEBIL] · pendiente · deps: T02, T11 · crit: B3
+  Renombrar Rmd/html con el prefijo del alumno (con `git mv`) y actualizar referencias.
+  Hecho cuando: `check.R` sin fallo B3.
+
+## Fase 2 — Comprensión del negocio y de los datos
+- **T20** [FUERTE] · pendiente · deps: T00 · crit: A2, C3
+  Tabla dataset → pregunta(s) de investigación en "Comprensión del negocio". Ningún dataset sin pregunta. Describir estrategia de selección y uso de la IA. (Si falta alguna pregunta, redactarla y marcarla `PENDIENTE: confirmar con el alumno`.)
+  Hecho cuando: cada dataset del proyecto aparece asociado a ≥1 pregunta.
+- **T21** [DEBIL] · pendiente · deps: T00 · crit: D1
+  Por dataset: origen, organismo, fecha de actualización, periodo, cobertura, fiabilidad. Usar `aedv_incluir_dataset()` y completar el texto que lo rodea. No inventar: lo que no conste, `PENDIENTE`.
+  Hecho cuando: cada dataset tiene origen, fiabilidad y periodo explícitos.
+- **T22** [DEBIL] · pendiente · deps: T21 · crit: D3
+  Glosario de variables/unidades/categorías técnicas, claro desde el principio (antes de usarlas en gráficas).
+  Hecho cuando: toda variable usada en gráficas/modelos aparece definida con su unidad.
+- **T23** [DEBIL] · pendiente · deps: T21 · crit: D2
+  Describir en detalle el procesado inicial (filtros, joins, NA, duplicados, outliers, cambios de tipo) y qué se decidió y por qué.
+  Hecho cuando: cada transformación del código aparece explicada en el texto.
+- **T24** [FUERTE] · pendiente · deps: T22, T23 · crit: D4
+  Elegir ≥4 atributos de interés e independientes por área geográfica para el PCA y fijar/filtrar variables libres (año, sexo, edad, etc.). Justificar la independencia.
+  Hecho cuando: lista de atributos y filtros justificados en la memoria y coherentes con el dashboard.
+
+## Fase 3 — Gráficas de la memoria
+- **T30** [DEBIL] · pendiente · deps: T22 · crit: E1
+  Primeras gráficas que ilustren los conceptos de forma general y clara (antes de análisis específicos).
+  Hecho cuando: las 2–3 primeras figuras introducen conceptos sin requerir conocimiento previo.
+- **T31** [DEBIL] · pendiente · deps: T30 · crit: E5, E3
+  Incluir (dinámicas): gráfica circular/donut, barras, heatmap y diagramas de caja, cada una con propósito analítico.
+  Hecho cuando: `check.R` sin fallos E5.
+- **T32** [DEBIL] · pendiente · deps: T31 · crit: E3
+  Convertir a dinámicas (plotly/ggplotly/highcharter/leaflet) las gráficas aún estáticas que señale el aviso E3 de `check.R`.
+  Hecho cuando: el aviso E3 desaparece o cada excepción está justificada.
+- **T33** [FUERTE] · pendiente · deps: T32 · crit: E2, E4
+  Revisar UNA A UNA todas las gráficas: sin textos solapados/cortados, sin códigos en etiquetas, fuente legible, autocontenidas (título, ejes con unidades, leyenda, caption). Eliminar gráficas repetidas con distintos datos. Resultado en `REVISION_GRAFICAS.md` (una fila por gráfica).
+  Hecho cuando: todas las filas en `ok`. Para ser APTO todas deben cumplirse.
+
+## Fase 4 — Modelado y evaluación (memoria)
+- **T40** [DEBIL] · pendiente · deps: T23 · crit: C3, F3
+  Sección de series temporales: descomposición/ARIMA con validación y diagnóstico de residuos (usar `fpp3`; `aedv_residuos()` si aplica).
+  Hecho cuando: modelo, residuos y métricas explicados con una interpretación en una frase.
+- **T41** [DEBIL] · pendiente · deps: T24 · crit: F5, F6
+  Yeo-Johnson, matriz de correlación (antes/después de normalizar) y PCA con interpretación de loadings y criterio para nº de componentes.
+  Hecho cuando: figuras + interpretación para cada paso.
+- **T42** [DEBIL] · pendiente · deps: T41 · crit: C3
+  Agrupación k-means sobre el PCA (si encaja con las preguntas) y mapa coroplético de resultados.
+  Hecho cuando: clusters interpretados o decisión de omitir justificada.
+- **T43** [FUERTE] · pendiente · deps: T40, T41 · crit: A2, C3
+  Evaluación: valorar si los modelos responden a las preguntas; compararlos con alternativas; iterar preguntas si procede (refinar y dejar constancia).
+  Hecho cuando: cada pregunta de investigación tiene una valoración explícita.
+
+## Fase 5 — Dashboard (todo local)
+- **T50** [FUERTE] · pendiente · deps: T24 · crit: F1, F7
+  Diseño del dashboard: páginas/pestañas, qué Inputs controlan qué, lista de TODAS las variables originales y dónde se gestionan. Documentar en `DASHBOARD_DISENO.md`.
+  Hecho cuando: cada variable original tiene Input y ubicación asignados.
+- **T51** [DEBIL] · pendiente · deps: T50 · crit: F2, F7
+  Series temporales con `facet_wrap` y selección de varios atributos por gráfica individual.
+- **T52** [DEBIL] · pendiente · deps: T50 · crit: F3
+  Modelo ARIMA con parámetros elegidos por Inputs (serie, horizonte, etc.).
+- **T53** [DEBIL] · pendiente · deps: T50 · crit: F4
+  Mapa coroplético (leaflet/mapSpain) con variable y año por Input.
+- **T54** [DEBIL] · pendiente · deps: T50 · crit: F5
+  Comparación de atributos incluyendo transformada Yeo-Johnson (activable por Input).
+- **T55** [DEBIL] · pendiente · deps: T50 · crit: F6
+  Matriz de correlación y PCA con selección de atributos por Input.
+- **T56** [FUERTE] · pendiente · deps: T51–T55 · crit: F1, F7
+  Revisión global: ninguna variable ni valor fijado a mano; todas las variables originales gestionadas; diseño coherente. Ejecutar el dashboard en local y anotar errores.
+  Hecho cuando: el dashboard arranca limpio y `check.R` sin fallos F*. El alumno lo sube al servidor (B2) — el agente no.
+
+## Fase 6 — Texto final
+- **T60** [FUERTE] · pendiente · deps: T43 · crit: A2, C5
+  Conclusiones: respuesta explícita a cada pregunta de investigación, apoyada en datos.
+- **T61** [DEBIL] · pendiente · deps: T43 · crit: C5
+  Aportaciones, tabla ODS y trabajo futuro coherentes con lo realmente hecho.
+- **T62** [DEBIL] · pendiente · deps: T60 · crit: C3
+  Bibliografía y citas; Anexo I (IA) con estructura completa. Las herramientas y casos reales los confirma el alumno [USUARIO] — marcar `PENDIENTE` lo desconocido.
+- **T63** [FUERTE] · pendiente · deps: T60–T62 · crit: C2, C4
+  Lectura de coherencia: hilo conductor, cada cosa en su sección, sin repeticiones ni contradicciones. Solo sugerir/aplicar cambios mínimos.
+
+## Fase 7 — Cierre
+- **T70** [DEBIL] · pendiente · deps: todo · crit: B1, C1
+  `Rscript check.R completo T70` sin fallos; abrir el HTML y confirmar visualmente que no hay rastros de R.
+- **T71** [FUERTE] · pendiente · deps: T70 · crit: todos
+  Revisión final contra `RUBRICA.md` criterio por criterio (excepto G). Informe `REVISION_FINAL.md`.
+- **T72** [USUARIO] · pendiente · deps: T71 · crit: B2, B3, G1, G2
+  Subir dashboard al servidor DIS y poner el enlace; completar/verificar Google Sheet de dedicación; subir los ficheros sueltos (Rmd + html, sin zip) al Campus Virtual.

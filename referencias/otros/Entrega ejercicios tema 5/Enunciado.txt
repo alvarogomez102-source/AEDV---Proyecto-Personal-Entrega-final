@@ -1,0 +1,9 @@
+Con la ayuda del libro de la asignatura, realizar los ejercicios cuyo enunciado se encuentra en el fichero html adjunto. Para resolver los ejercicios usar como modelo el fichero Rmd que se acompaña. Para facilitar la revisión, si no contestas una pregunta, no la borres. Subir a través de esta tarea los ficheros Rmd y html generado (usando la opción knit en el Rmd) antes de la fecha señalada en la entrega.
+
+AEMET_provincias.rds AEMET_provincias.rds2 de octubre de 2026, 15:33
+INE_ICV_CCAA_indicadores.rds INE_ICV_CCAA_indicadores.rds2 de octubre de 2026, 15:33
+Presentación_Tema5_SeriesTemporales.html Presentación_Tema5_SeriesTemporales.html7 de octubre de 2026, 06:50
+Presentación_Tema5_SeriesTemporales.Rmd Presentación_Tema5_SeriesTemporales.Rmd7 de octubre de 2026, 06:50
+Tema5LaboratorioAlumno.Rmd Tema5LaboratorioAlumno.Rmd2 de octubre de 2026, 15:33
+Tema5LaboratorioEnunciado.html Tema5LaboratorioEnunciado.html2 de octubre de 2026, 15:33
+utilidades.R utilidades.R7 de octubre de 2026, 06:50
