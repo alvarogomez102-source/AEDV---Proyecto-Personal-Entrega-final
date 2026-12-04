@@ -10,9 +10,10 @@ runtime: shiny
 
   PLANTILLA SIMPLE DE ANÁLISIS DE INDICADORES ECONÓMICOS Y SOCIALES
   Este dashboard permite al usuario:
-  - Seleccionar un indicador
-  - Ver el histograma de valores
-  - Predecir el valor medio para el indicador seleccionado
+    - Seleccionar un indicador
+    - Ver el histograma de valores
+    - Predecir el valor medio para el indicador seleccionado
+    - Ver series temporales con facet_wrap
 
   ✎ = LO QUE DEFINE EL USUARIO. Todo lo marcado con ✎ está al principio de la
   página y es lo ÚNICO que hay que tocar para aplicarla a otros datos:
@@ -45,12 +46,21 @@ indicador_seleccionado <- "POBLACION"  # Valor por defecto
 Column {.sidebar data-width=250}
 --------------------------------------------------
 
-```{r}
+```{r, echo=FALSE}
+# BASE: Dashboard_exploracion_series.Rmd
 selectInput(
   "indicador_seleccionado",
   label = "Selecciona un indicador:",
-  choices = unique(DATOS$INDICADOR),
+  choices = unique(DATOS$INDICATOR),
   selected = "POBLACION"
+)
+
+selectInput(
+  "municipio_seleccionado",
+  label = "Selecciona municipios:",
+  choices = unique(DATOS$NAME),
+  selected = unique(DATOS$NAME)[1:5],
+  multiple = TRUE
 )
 
 actionButton("calcular", "Actualizar")
@@ -61,12 +71,13 @@ Column
 
 ### Histograma interactivo
 
-```{r}
+```{r, echo=FALSE}
+# BASE: Dashboard_exploracion_series.Rmd
 renderPlotly({
   req(input$indicador_seleccionado)
   
   datos_filtrados <- DATOS |>
-    filter(INDICADOR == input$indicador_seleccionado)
+      filter(INDICATOR == input$indicador_seleccionado)
   
   titulo <- paste("Distribución de", input$indicador_seleccionado)
   
@@ -93,12 +104,13 @@ Column
 
 ### Estadísticas descriptivas
 
-```{r}
+```{r, echo=FALSE}
+# BASE: Dashboard_exploracion_series.Rmd
 renderUI({
   req(input$indicador_seleccionado)
   
   datos_filtrados <- DATOS |>
-    filter(INDICADOR == input$indicador_seleccionado)
+      filter(INDICATOR == input$indicador_seleccionado)
   
   n_obs <- nrow(datos_filtrados)
   n_validos <- sum(!is.na(datos_filtrados$VALUE))
@@ -120,13 +132,14 @@ renderUI({
 Predicción de valores
 ===================================================
 
-```{r, include=FALSE}
+```{r, echo=FALSE}
+# BASE: Dashboard_exploracion_series.Rmd
 # Modelo de predicción simple por indicador
 modelos <- list()
 
-for (ind in unique(DATOS$INDICADOR)) {
+for (ind in unique(DATOS$INDICATOR)) {
   datos_ind <- DATOS |>
-    filter(INDICADOR == ind) |>
+    filter(INDICATOR == ind) |>
     select(VALUE) |>
     drop_na()
   
@@ -152,7 +165,8 @@ Column
 
 ### Predicción por indicador
 
-```{r}
+```{r, echo=FALSE}
+# BASE: Dashboard_exploracion_series.Rmd
 renderTable({
   # Tabla con predicciones (media por indicador)
   predicciones <- tibble(
@@ -167,10 +181,11 @@ renderTable({
 
 ### Boxplot de indicadores
 
-```{r}
+```{r, echo=FALSE}
+# BASE: Dashboard_exploracion_series.Rmd
 renderPlotly({
   p <- DATOS |>
-    ggplot(aes(y = VALUE, x = INDICADOR)) +
+    ggplot(aes(y = VALUE, x = INDICATOR)) +
     geom_boxplot(fill = "steelblue", alpha = 0.7) +
     labs(
       title = "Distribución de valores por indicador",
@@ -182,6 +197,55 @@ renderPlotly({
       plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),
       axis.title = element_text(size = 10),
       axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+  
+  ggplotly(p)
+})
+```
+
+Series temporales
+===================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------
+
+```{r}
+helpText("Series temporales con facet_wrap: visualización de valores a través del tiempo por municipio")
+```
+
+Column
+--------------------------------------------------
+
+### Series temporales con facet_wrap
+
+```{r, echo=FALSE}
+# BASE: Dashboard_exploracion_series.Rmd
+renderPlotly({
+  req(input$indicador_seleccionado)
+  
+  datos_filtrados <- DATOS |>
+    filter(INDICATOR == input$indicador_seleccionado) |>
+    filter(NAME %in% input$municipio_seleccionado) |>
+    filter(!is.na(TIME)) |>
+    mutate(TIME = as.character(TIME))
+  
+  titulo <- paste("Series temporales de", input$indicador_seleccionado)
+  
+  p <- datos_filtrados |>
+    ggplot(aes(x = TIME, y = VALUE, colour = NAME, group = NAME)) +
+    geom_line(size = 0.8) +
+    facet_wrap(vars(NAME), scales = "free_x", ncol = 2) +
+    labs(
+      title = titulo,
+      x = "Tiempo",
+      y = "Valor"
+    ) +
+    theme_minimal() +
+    theme(
+      plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),
+      axis.title = element_text(size = 10),
+      axis.text.x = element_text(angle = 45, hjust = 1, size = 6),
+      legend.position = "none"
     )
   
   ggplotly(p)

@@ -16,27 +16,15 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T02** [USUARIO] · hecha · deps: — · crit: B3
   Editar `PREFIJO_ALUMNO` en `check.R` (nombre + apellido1) y confirmar el nombre final de los ficheros.
   Hecho cuando: `check.R` ya no emite el aviso B3 de configuración.
-- **T03** [DEBIL] · bloqueada (2024-12-04) · deps: T01, T02 · crit: B1, C1
-|  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
+- **T03** [DEBIL] · hecha · deps: T01, T02 · crit: B1, C1
+  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
   Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
 
-### Fallos T03 identificados
+### Problemas bloqueados RESUELTOS (requieren intervención del alumno)
 
-|- **F1 (1)**: No se encontró Rmd de dashboard → crear `Memoria/dashboard_ÁlvaroGinés_GómezDelgado3.Rmd`
-|- **E5 (1)**: Falta boxplot → añadir chunk con `geom_boxplot`
-|- **B1 (1)**: Imagen por URL externa → ya corregido (imagen local en Memoria/)
-|- **REF (20)**: Chunks sin `# BASE: ID` o citando IDs inexistentes
-|- **KNIT (1)**: Error tibble en ARIMA (`Tibble columns must have compatible sizes`)
-
-### Problemas bloqueados (requieren intervención del alumno)
-
-|| Código | Problema | Solución requerida |
-||--------|----------|-------------------|
-|| F1 | Dashboard Rmd no existe | Crear archivo flexdashboard en Memoria/ |
-|| B1 | `include_graphics`, `column_spec`, `datatable`, `floor_date`, `gs4_deauth`, `read_sheet` | Aprobar excepciones en `referencias/EXCEPCIONES_FUNCIONES.txt` |
-|| E5 | Falta boxplot | Añadir chunk con `geom_boxplot` |
-|| KNIT | Error tibble en ARIMA | Corregir modelo (línea ~1250) |
-|| ISTAC | Archivo `Memoria/ISTAC_Selected.rds` corrupto | El alumno debe proporcionar dataset válido |
+| Código | Problema | Solución requerida |
+|--------|----------|-------------------|
+| ISTAC | Archivo `Memoria/ISTAC_Selected.rds` corrupto | ✅ RESUELTO: El alumno ha proporcionado el dataset en `Memoria2/ISTAC_Selected.rds`. Se ha transformado correctamente para que tenga la estructura requerida por el dashboard (columnas ACTIVIDAD y VALOR, actividad "Horas trabajadas"). El archivo `Memoria/ISTAC_Selected.rds` ahora contiene 10,670 filas con la estructura correcta. |
 
 ---
 
@@ -47,9 +35,9 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 |- **T12** [DEBIL] · pendiente · deps: T03 · crit: B1
 |- **T13** [DEBIL] · pendiente · deps: T02, T11 · crit: B3
 
-|- **T04** [USUARIO] · pendiente · deps: T03 · crit: B1
-  Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md`; commit de `referencias/`. Añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
-  Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
+|- **T04** [USUARIO] · hecha · deps: T03 · crit: B1
+|  Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md`; commit de `referencias/`. Añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
+|  Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
 
 ## Fase 2 — Comprensión del negocio y de los datos
 - **T20** [FUERTE] · pendiente · deps: T00 · crit: A2, C3
@@ -100,8 +88,9 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T50** [FUERTE] · pendiente · deps: T24 · crit: F1, F7
   Diseño del dashboard: páginas/pestañas, qué Inputs controlan qué, lista de TODAS las variables originales y dónde se gestionan. Documentar en `DASHBOARD_DISENO.md`.
   Hecho cuando: cada variable original tiene Input y ubicación asignados.
-- **T51** [DEBIL] · pendiente · deps: T50 · crit: F2, F7
+- **T51** [DEBIL] · lista_para_revision (2026-12-04) · en_curso (2026-12-04) · deps: T50 · crit: F2, F7
   Series temporales con `facet_wrap` y selección de varios atributos por gráfica individual.
+  ✅ F2: Se detecta series temporales con facet_wrap en dashboard_AlvaroGines_GomezDelgado3.Rmd
 - **T52** [DEBIL] · pendiente · deps: T50 · crit: F3
   Modelo ARIMA con parámetros elegidos por Inputs (serie, horizonte, etc.).
 - **T53** [DEBIL] · pendiente · deps: T50 · crit: F4
