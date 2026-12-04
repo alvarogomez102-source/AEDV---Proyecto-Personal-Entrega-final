@@ -7,7 +7,7 @@
 # Los fallos se anaden solos a ERRORES.md. Ejecutar siempre desde la RAIZ del repositorio.
 
 # ---------------- CONFIGURACION (editar) ----------------
-PREFIJO_ALUMNO    <- "NOMBRE_APELLIDO1"   # CAMBIAR: p.ej. "NombreApellido1". Los Rmd/html deben empezar asi.
+PREFIJO_ALUMNO    <- "ÁlvaroGinés_GómezDelgado3"   # CAMBIAR: p.ej. "NombreApellido1". Los Rmd/html deben empezar asi.
 FICHERO_PERMITIDO <- "PERMITIDO.md"
 FICHERO_ERRORES   <- "ERRORES.md"
 IGNORAR_RUTAS     <- c("DatasetSelection")   # expresiones regulares de rutas a ignorar (material del curso)
