@@ -1,5 +1,5 @@
 ---
-title: "Predicción de horas trabajadas"  # ✎ USUARIO (PASO 1)
+title: "Análisis de indicadores económicos y sociales"  # ✎ USUARIO (PASO 1)
 output:
   flexdashboard::flex_dashboard:
     orientation: columns
@@ -8,12 +8,11 @@ runtime: shiny
 
 <!--
 
-  PLANTILLA SIMPLE DE PREDICCIÓN DE HORAS TRABAJADAS
-
+  PLANTILLA SIMPLE DE ANÁLISIS DE INDICADORES ECONÓMICOS Y SOCIALES
   Este dashboard permite al usuario:
-  - Seleccionar una actividad
-  - Ver el histograma de horas trabajadas
-  - Predecir el número de horas promedio para la actividad seleccionada
+  - Seleccionar un indicador
+  - Ver el histograma de valores
+  - Predecir el valor medio para el indicador seleccionado
 
   ✎ = LO QUE DEFINE EL USUARIO. Todo lo marcado con ✎ está al principio de la
   página y es lo ÚNICO que hay que tocar para aplicarla a otros datos:
@@ -24,7 +23,7 @@ runtime: shiny
 
 <!-- ✎ USUARIO (PASO 2): INICIO DE LA PÁGINA -->
 
-Resumen de horas trabajadas
+Análisis de indicadores
 ==================================================
 
 ```{r, include=FALSE}
@@ -34,14 +33,13 @@ library(shiny)
 library(plotly)
 
 # Cargar datos
-DATOS <- readRDS("Memoria/ISTAC_Selected.rds")
+DATOS <- readRDS("../Memoria2/ISTAC_Selected.rds")
 
-# Preparar datos - filtrar solo filas con horas trabajadas
-horas_trabajadas <- DATOS |>
-  filter(ACTIVIDAD == "Horas trabajadas")
+# Preparar datos - filtrar por indicador
+indicador_seleccionado <- "POBLACION"  # Valor por defecto
 
 # Verificar estructura
-# cat("Número de observaciones:", nrow(horas_trabajadas), "\n")
+# cat("Número de observaciones:", sum(!is.na(DATOS$VALUE)), "\n")
 ```
 
 Column {.sidebar data-width=250}
@@ -49,10 +47,10 @@ Column {.sidebar data-width=250}
 
 ```{r}
 selectInput(
-  "actividad_seleccionada",
-  label = "Selecciona una actividad:",
-  choices = unique(DATOS$ACTIVIDAD),
-  selected = "Horas trabajadas"
+  "indicador_seleccionado",
+  label = "Selecciona un indicador:",
+  choices = unique(DATOS$INDICADOR),
+  selected = "POBLACION"
 )
 
 actionButton("calcular", "Actualizar")
@@ -65,15 +63,15 @@ Column
 
 ```{r}
 renderPlotly({
-  req(input$actividad_seleccionada)
+  req(input$indicador_seleccionado)
   
   datos_filtrados <- DATOS |>
-    filter(ACTIVIDAD == input$actividad_seleccionada)
+    filter(INDICADOR == input$indicador_seleccionado)
   
-  titulo <- paste("Distribución de", input$actividad_seleccionada)
+  titulo <- paste("Distribución de", input$indicador_seleccionado)
   
   p <- datos_filtrados |>
-    ggplot(aes(x = VALOR)) +
+    ggplot(aes(x = VALUE)) +
     geom_histogram(bins = 30, fill = "steelblue", color = "white", alpha = 0.7) +
     labs(
       title = titulo,
@@ -97,16 +95,16 @@ Column
 
 ```{r}
 renderUI({
-  req(input$actividad_seleccionada)
+  req(input$indicador_seleccionado)
   
   datos_filtrados <- DATOS |>
-    filter(ACTIVIDAD == input$actividad_seleccionada)
+    filter(INDICADOR == input$indicador_seleccionado)
   
   n_obs <- nrow(datos_filtrados)
-  n_validos <- sum(!is.na(datos_filtrados$VALOR))
-  media_valor <- mean(datos_filtrados$VALOR, na.rm = TRUE)
-  mediana_valor <- median(datos_filtrados$VALOR, na.rm = TRUE)
-  sd_valor <- sd(datos_filtrados$VALOR, na.rm = TRUE)
+  n_validos <- sum(!is.na(datos_filtrados$VALUE))
+  media_valor <- mean(datos_filtrados$VALUE, na.rm = TRUE)
+  mediana_valor <- median(datos_filtrados$VALUE, na.rm = TRUE)
+  sd_valor <- sd(datos_filtrados$VALUE, na.rm = TRUE)
   
   tagList(
     tags$strong("Estadísticas descriptivas:"),
@@ -119,24 +117,24 @@ renderUI({
 })
 ```
 
-Predicción de horas
-==================================================
+Predicción de valores
+===================================================
 
 ```{r, include=FALSE}
-# Modelo de predicción simple por actividad
+# Modelo de predicción simple por indicador
 modelos <- list()
 
-for (act in unique(DATOS$ACTIVIDAD)) {
-  datos_act <- DATOS |>
-    filter(ACTIVIDAD == act) |>
-    select(VALOR) |>
+for (ind in unique(DATOS$INDICADOR)) {
+  datos_ind <- DATOS |>
+    filter(INDICADOR == ind) |>
+    select(VALUE) |>
     drop_na()
   
-  if (nrow(datos_act) > 0) {
+  if (nrow(datos_ind) > 0) {
     # Predicción simple: media como predicción
-    modelos[[act]] <- list(
-      media = mean(datos_act$VALOR, na.rm = TRUE),
-      n = nrow(datos_act)
+    modelos[[ind]] <- list(
+      media = mean(datos_ind$VALUE, na.rm = TRUE),
+      n = nrow(datos_ind)
     )
   }
 }
@@ -146,20 +144,20 @@ Column {.sidebar data-width=250}
 --------------------------------------------------
 
 ```{r}
-helpText("Predicción: promedio de horas trabajadas por actividad")
+helpText("Predicción: promedio de valores para cada indicador")
 ```
 
 Column
 --------------------------------------------------
 
-### Predicción por actividad
+### Predicción por indicador
 
 ```{r}
 renderTable({
-  # Tabla con predicciones (media por actividad)
+  # Tabla con predicciones (media por indicador)
   predicciones <- tibble(
-    actividad = names(modelos),
-    prediccion_horas = sapply(modelos, function(m) round(m$media, 2)),
+    indicador = names(modelos),
+    prediccion_valor = sapply(modelos, function(m) round(m$media, 2)),
     n_observaciones = sapply(modelos, function(m) m$n)
   )
   
@@ -167,17 +165,17 @@ renderTable({
 })
 ```
 
-### Boxplot de horas trabajadas
+### Boxplot de indicadores
 
 ```{r}
 renderPlotly({
   p <- DATOS |>
-    ggplot(aes(y = VALOR, x = ACTIVIDAD)) +
+    ggplot(aes(y = VALUE, x = INDICADOR)) +
     geom_boxplot(fill = "steelblue", alpha = 0.7) +
     labs(
-      title = "Distribución de valores por actividad",
+      title = "Distribución de valores por indicador",
       y = "Valor",
-      x = "Actividad"
+      x = "Indicador"
     ) +
     theme_minimal() +
     theme(
