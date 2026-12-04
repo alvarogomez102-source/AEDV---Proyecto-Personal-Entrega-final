@@ -166,3 +166,51 @@ Generado automáticamente por check.R
 - Causa:
 - Solucion:
 - Como evitarlo:
+## 2026-12-04 21:26 - Tarea T03 - [AUTO] (modo completo)
+- Que fallo:
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 416): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 416): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 763): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 799): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 818): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 837): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 867): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 893): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 907): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1011): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1134): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1166): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1253): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1380): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1824): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1864): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1898): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 50): chunk con funciones (selectInput, actionButton) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 66): chunk con funciones (renderPlotly, req, ggplot, aes, geom_histogram) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 98): chunk con funciones (renderUI, req, tagList, HTML) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 125): chunk con funciones (select, drop_na) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 148): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 157): chunk con funciones (renderTable, tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 172): chunk con funciones (renderPlotly, ggplot, aes, geom_boxplot, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] E5: no se detecta diagrama de cajas
+  * [FALLO] C1: ÁlvaroGinés_GómezDelgado3.html: advertencias de R visibles en el HTML
+  * [FALLO] C1: ÁlvaroGinés_GómezDelgado3.html: salida cruda de R (##) visible en el HTML
+- Causa: (pendiente)
+- Solucion: (pendiente)
+- Como evitarlo: (pendiente)
+
+## 2026-12-04 22:26 - Tarea T03 - [BLOQUEADA]
+
+- Que fallo:
+  * El dashboard intenta leer `Memoria/ISTAC_Selected.rds` en la línea 37, pero el archivo está corrupto o dañado (error `gzfile: no se puede abrir la conexión`).
+  * El archivo existe con 178KB pero R no puede leerlo como RDS.
+  * También existe `Memoria/ISTAC_Selected_metadatos.xlsx` pero no hay ejemplo en `referencias/` de cómo generar o recuperar este dataset.
+  * **No se puede continuar sin el dataset original.**
+
+- Causa: El archivo RDS está corrupto o fue generado en un formato incompatible con la versión de R instalada.
+
+- Solucion: El alumno debe proporcionar un archivo `ISTAC_Selected.rds` válido, o generar uno nuevo desde fuentes oficiales de ISTAC.
+
+- Como evitarlo: Verificar la integridad del archivo antes de incluirlo en el proyecto.

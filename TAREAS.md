@@ -16,7 +16,7 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T02** [USUARIO] · hecha · deps: — · crit: B3
   Editar `PREFIJO_ALUMNO` en `check.R` (nombre + apellido1) y confirmar el nombre final de los ficheros.
   Hecho cuando: `check.R` ya no emite el aviso B3 de configuración.
-- **T03** [DEBIL] · lista_para_revision (2024-12-04) · deps: T01, T02 · crit: B1, C1
+- **T03** [DEBIL] · bloqueada (2024-12-04) · deps: T01, T02 · crit: B1, C1
 |  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
   Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
 
@@ -30,12 +30,13 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 
 ### Problemas bloqueados (requieren intervención del alumno)
 
-| Código | Problema | Solución requerida |
-|--------|----------|-------------------|
-| F1 | Dashboard Rmd no existe | Crear archivo flexdashboard en Memoria/ |
-| B1 | `include_graphics`, `column_spec`, `datatable`, `floor_date`, `gs4_deauth`, `read_sheet` | Aprobar excepciones en `referencias/EXCEPCIONES_FUNCIONES.txt` |
-| E5 | Falta boxplot | Añadir chunk con `geom_boxplot` |
-| KNIT | Error tibble en ARIMA | Corregir modelo (línea ~1250) |
+|| Código | Problema | Solución requerida |
+||--------|----------|-------------------|
+|| F1 | Dashboard Rmd no existe | Crear archivo flexdashboard en Memoria/ |
+|| B1 | `include_graphics`, `column_spec`, `datatable`, `floor_date`, `gs4_deauth`, `read_sheet` | Aprobar excepciones en `referencias/EXCEPCIONES_FUNCIONES.txt` |
+|| E5 | Falta boxplot | Añadir chunk con `geom_boxplot` |
+|| KNIT | Error tibble en ARIMA | Corregir modelo (línea ~1250) |
+|| ISTAC | Archivo `Memoria/ISTAC_Selected.rds` corrupto | El alumno debe proporcionar dataset válido |
 
 ---
 
