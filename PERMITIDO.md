@@ -108,6 +108,17 @@ No improvises.
 - Paquetes fuera de la lista (p. ej. `ggthemes`, `echarts4r`, `reactable`, `car`, `forecast`, `prophet`, `tmap`).
 - Código copiado de fuera de la biblioteca de referencia.
 
+## 8. Funciones especiales (permitidas pero no usadas por defecto)
+
+Estas funciones están aprobadas para **Anexo II** (lectura de hoja de dedicación G1 en Google Sheets, datos del alumno que no se almacenan en RDS), pero **no se usan por defecto** en el proyecto del alumno:
+
+- `gs4_deauth()` — evita que R pida autenticarse con una cuenta de Google (para hojas públicas).
+- `read_sheet()` — lee una hoja de cálculo de Google Sheets.
+
+Ambas funciones pertenecen al paquete `googlesheets4`, que está en la lista de paquetes permitidos.
+
+(Línea base: O15-007 en `referencias/otros/ejercicios/Entrega ejercicios tema 3 Parte2/Archivos/Tema3AulaAlumno2.Rmd`)
+
 ## Estado de las rutas de referencia en esta copia
 
 La estructura real de `referencias/` contiene `book/`, `DashboardEjemplos/`, `ejercicios/`, `examenes/`, `book.html` y `utilidades.R`. No contiene todavía `libro_html/`, `libro/`, `otros/`, `INDICE.md`, `INDICE.csv`, `FUNCIONES_PERMITIDAS.txt`, `EXCEPCIONES_FUNCIONES.txt` ni `VERSION.md`. Estas son rutas/artefactos previstos por `extraer_referencias.R`, no contenido que deba darse por existente. El script espera que se preparen `libro_html/` y `otros/` antes de generar los índices.
