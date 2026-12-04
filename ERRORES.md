@@ -41,272 +41,128 @@ Generado automáticamente por check.R
 3. **T04**: Generar biblioteca de referencia con extraer_referencias.R
 4. **T03**: Ejecutar check.R completo y volcar resultados
 5. **T10**: Eliminar paquete `forecast`, usar `fpp3` en su lugar
-## 2026-12-04 19:23 - Tarea T?? - [AUTO] (modo estatico)
-- Que fallo:
-  * [FALLO] B1: paquete(s) NO permitido(s) en ./Memoria/ÁlvaroGinésGómezDelgado.Rmd: forecast
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1251): funciones que no salen de los ejemplos del libro/otros: auto.arima, stlf. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1251): chunk con funciones (tibble, left_join, na.approx, auto.arima, forecast) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1413): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1842): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1856): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1896): funciones que no salen de los ejemplos del libro/otros: floor_date. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1896): chunk con funciones (floor_date, ggplot, aes, geom_bar, geom_text) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinésGómezDelgado.Rmd (linea 1927): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] B3: el nombre de ÁlvaroGinésGómezDelgado.Rmd debe empezar por ÁlvaroGinés_GómezDelgado3
-  * [FALLO] B1: imagen por URL externa (debe ser local): https://ctim.es/AEDV/1200px-CRISP-DM_Process_Diagram1.5x.png
-  * [FALLO] E5: no se detecta diagrama de cajas
-- Causa: (pendiente)
-- Solucion: (pendiente)
-- Como evitarlo: (pendiente)
 
-## 2026-12-04 19:34 - Tarea T?? - [AUTO] (modo estatico)
+---
+
+## 2026-12-04 22:15 - Tarea T03 - [AUTO] (modo estatico)
+
 - Que fallo:
-  * [FALLO] B1: paquete(s) NO permitido(s) en ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd: forecast
+  * [AVISO] B1: lectura de formato no RDS (la entrega debe usar RDS) en ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd
+  * [AVISO] E3: chunks con grafica posiblemente estatica (lineas 1166,1380) - revisar: en la Entrega 3 todas deben ser dinamicas
   * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
   * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1251): funciones que no salen de los ejemplos del libro/otros: auto.arima, stlf. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1251): chunk con funciones (tibble, left_join, na.approx, auto.arima, forecast) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1413): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1842): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1856): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1896): funciones que no salen de los ejemplos del libro/otros: floor_date. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1896): chunk con funciones (floor_date, ggplot, aes, geom_bar, geom_text) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1927): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] B1: imagen por URL externa (debe ser local): https://ctim.es/AEDV/1200px-CRISP-DM_Process_Diagram1.5x.png
-  * [FALLO] E5: no se detecta diagrama de cajas
-- Causa: (pendiente)
-- Solucion: (pendiente)
-- Como evitarlo: (pendiente)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 416): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 416): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 763): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 799): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 818): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 837): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 867): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 893): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 907): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1011): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1134): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1166): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1253): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1380): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 50): chunk con funciones (selectInput, actionButton) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 66): chunk con funciones (renderPlotly, req, ggplot, aes, geom_histogram) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 98): chunk con funciones (renderUI, req, tagList, HTML) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 125): chunk con funciones (select, drop_na) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 148): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 157): chunk con funciones (renderTable, tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 172): chunk con funciones (renderPlotly, ggplot, aes, geom_boxplot, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] F2: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta series temporales con facet_wrap
+  * [FALFO] F3: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta modelos ARIMA
+  * [FALFO] F4: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta mapa coropletico (leaflet addPolygons)
+  * [FALFO] F5: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta Yeo-Johnson
+  * [FALFO] F6: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta matriz de correlacion y PCA
+  * [FALFO] B1: dashboard: fichero no existe: Memoria/ISTAC_Selected.rds
+- Causa:
+- Solucion:
+- Como evitarlo:
 
-## 2026-12-04 19:52 - Tarea T?? - [AUTO] (modo estatico)
+## 2026-12-04 22:15 - Tarea T03 - [AUTO] (modo estatico)
+
 - Que fallo:
-  * [FALLO] B1: paquete(s) NO permitido(s) en ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd: forecast
+  * [AVISO] B1: lectura de formato no RDS (la entrega debe usar RDS) en ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd
+  * [AVISO] E3: chunks con grafica posiblemente estatica (lineas 1166,1380) - revisar: en la Entrega 3 todas deben ser dinamicas
   * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
   * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1251): funciones que no salen de los ejemplos del libro/otros: auto.arima, stlf. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1251): chunk con funciones (tibble, left_join, na.approx, auto.arima, forecast) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1413): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1842): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1856): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1896): funciones que no salen de los ejemplos del libro/otros: floor_date. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1896): chunk con funciones (floor_date, ggplot, aes, geom_bar, geom_text) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1927): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] B1: imagen por URL externa (debe ser local): https://ctim.es/AEDV/1200px-CRISP-DM_Process_Diagram1.5x.png
-  * [FALLO] E5: no se detecta diagrama de cajas
-- Causa: (pendiente)
-- Solucion: (pendiente)
-- Como evitarlo: (pendiente)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 416): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 416): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 763): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 799): chunk con funciones (n) sin comentario '# BASE: ID' quecite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 818): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 837): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 867): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 893): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 907): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1011): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1134): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1166): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1253): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1380): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1824): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1864): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1896): '# BASE' cita IDs que no existen en INDICE.csv: E5, (ejemplo, de, boxplot, en, Anexo, II)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1920): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 50): chunk con funciones (selectInput, actionButton) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 66): chunk con funciones (renderPlotly, req, ggplot, aes, geom_histogram) sin comentario'# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 98): chunk con funciones (renderUI, req, tagList, HTML) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 125): chunk con funciones (select, drop_na) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 148): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 157): chunk con funciones (renderTable, tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 172): chunk con funciones (renderPlotly, ggplot, aes, geom_boxplot, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] F2: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta series temporales con facet_wrap
+  * [FALFO] F3: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta modelos ARIMA
+  * [FALFO] F4: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta mapa coropletico (leaflet addPolygons)
+  * [FALFO] F5: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta Yeo-Johnson
+  * [FALFO] F6: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta matriz de correlacion y PCA
+  * [FALFO] B1: dashboard: fichero no existe: Memoria/ISTAC_Selected.rds
+- Causa:
+- Solucion:
+- Como evitarlo:
 
-## 2026-12-04 20:02 - Tarea T?? - [AUTO] (modo estatico)
-|- Que fallo:
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1250): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1374): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1803): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1817): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1857): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
-|  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1891): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-|  * [FALLO] E5: no se detecta diagrama de cajas
-|- Causa: Código sin BASE, funciones no permitidas, gráficas estáticas
-|- Solucion: Añadir BASE a todos los chunks, reemplazar funciones no permitidas, usar gráficas dinámicas
-|- Como evitarlo: Verificar INDICE.csv antes de usar funciones, seguir las normas del proyecto
+## 2026-12-04 22:15 - Tarea T03 - [AUTO] (modo estatico)
 
-## Correcciones necesarias
-1. **include_graphics** - Reemplazar por alternativa o eliminar
-2. **column_spec** - Reemplazar por kable
-3. **gs4_deauth, read_sheet** - Leer desde archivo RDS local
-4. **forecast, auto.arima, stlf** - Usar funciones de fpp3
-5. **Gráficas estáticas** - Convertir a ggplotly
-6. **Falta dashboard** - Crear archivo flexdashboard
-7. **Falta boxplot** - Añadir chunk con boxplot
-8. **Nombre del archivo** - Verificar prefijo correcto
-
-## 2026-12-04 20:17 - Tarea T03 - [AUTO] (modo estatico)
 - Que fallo:
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1250): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1374): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1803): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1817): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1857): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1891): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] E5: no se detecta diagrama de cajas
-- Causa: (pendiente)
-- Solucion: (pendiente)
-- Como evitarlo: (pendiente)
-
-## 2026-12-04 20:18 - Tarea T03 - [AUTO] (modo completo)
-- Que fallo:
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1250): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1374): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1803): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1817): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1857): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1891): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] E5: no se detecta diagrama de cajas
-  * [FALLO] KNIT: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd no compila: Tibble columns must have compatible sizes.
-• Size 12: Existing data.
-• Size 0: Column `ARIMA`.
-ℹ Only values of size one are recycled.
-- Causa: (pendiente)
-- Solucion: (pendiente)
-- Como evitarlo: (pendiente)
-
-## 2026-12-04 20:21 - Tarea T02 - [AUTO] (modo estatico)
-- Que fallo:
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1250): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1375): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1804): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1818): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1858): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1892): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] E5: no se detecta diagrama de cajas
-- Causa: (pendiente)
-- Solucion: (pendiente)
-- Como evitarlo: (pendiente)
-
-## 2026-12-04 20:21 - Tarea T04 - [AUTO] (modo estatico)
-- Que fallo:
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1250): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1375): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1804): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1818): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1858): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1892): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] E5: no se detecta diagrama de cajas
-- Causa: (pendiente)
-- Solucion: (pendiente)
-- Como evitarlo: (pendiente)
-
-## 2026-12-04 20:24 - Tarea T03 - [AUTO] (modo estatico)
-- Que fallo:
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 414): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 760): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 796): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 815): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 834): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 864): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 890): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 904): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1008): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1131): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1163): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1250): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1376): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1805): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1819): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1859): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
-  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1893): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
-  * [FALLO] E5: no se detecta diagrama de cajas
-- Causa: (pendiente)
-- Solucion: (pendiente)
-- Como evitarlo: (pendiente)
+  * [AVISO] B1: lectura de formato no RDS (la entrega debe usar RDS) en ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd
+  * [AVISO] E3: chunks con grafica posiblemente estatica (lineas 1166,1380) - revisar: en la Entrega 3 todas deben ser dinamicas
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pides el alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): chunk con funciones (theme_set, theme_bw) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 416): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 416): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 763): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 799): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 818): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 837): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 867): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 893): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 907): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1011): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1134): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1166): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1253): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1380): chunk con funciones (tibble, bind_rows, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1824): chunk con funciones (gs4_deauth, read_sheet, as_tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1827): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1865): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1897): '# BASE' cita IDs que no existen en INDICE.csv: E5, (ejemplo, de, boxplot, en, Anexo, II)
+  * [FALFO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1921): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 50): chunk con funciones (selectInput, actionButton) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 66): chunk con funciones (renderPlotly, req, ggplot, aes, geom_histogram) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 98): chunk con funciones (renderUI, req, tagList, HTML) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 125): chunk con funciones (select, drop_na) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 148): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 157): chunk con funciones (renderTable, tibble) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 172): chunk con funciones (renderPlotly, ggplot, aes, geom_boxplot, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALFO] F2: dashboard dashboard_AlvaroGines_GomezDelgado3.RmD: no se detecta series temporales con facet_wrap
+  * [FALFO] F3: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta modelos ARIMA
+  * [FALFO] F4: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta mapa coropletico (leaflet addPolygons)
+  * [FALFO] F5: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta Yeo-Johnson
+  * [FALFO] F6: dashboard dashboard_AlvaroGines_GomezDelgado3.Rmd: no se detecta matriz de correlacion y PCA
+  * [FALFO] B1: dashboard: fichero no existe: Memoria/ISTAC_Selected.rds
+- Causa:
+- Solucion:
+- Como evitarlo:
