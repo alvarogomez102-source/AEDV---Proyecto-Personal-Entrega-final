@@ -4,15 +4,15 @@
 **Solo se usa código que ya existe en la biblioteca de referencia.** No vale "lo que sé de R", ni StackOverflow, ni ejemplos de internet, ni paquetes o funciones nuevos. Se **adapta** (nombres de variables, datos, etiquetas, parámetros), no se reinventa.
 
 Fuentes permitidas, por orden de preferencia (si dos difieren, manda la de arriba):
-1. **El libro** (`referencias/libro/*.R`): ejemplos extraídos de https://lalvarezmat.github.io/AEDV-libro/ (versión congelada en `referencias/libro_html/`).
-2. **Otros proyectos** (`referencias/otros/`): exámenes, actividades resueltas y plantillas del alumno/curso (.Rmd o .R).
+1. **El libro AEDV**: el HTML del libro está actualmente en `referencias/book/` (entrada: `referencias/book.html`). El generador de índices, cuando se prepare, espera una copia congelada en `referencias/libro_html/` y extrae ejemplos a `referencias/libro/*.R`.
+2. **Otros proyectos del curso**: en esta copia están organizados en `referencias/DashboardEjemplos/`, `referencias/ejercicios/` y `referencias/examenes/`. El generador espera los ficheros `.Rmd`/`.R` preparados en `referencias/otros/`; esa carpeta no está presente todavía.
 3. **Funciones `aedv_*`** del material de la asignatura (p. ej. `aedv_incluir_dataset()`, `aedv_residuos()`): se usan tal cual, nunca se reescriben.
-4. **Plantillas de estructura** (modelo de memoria, `estilos.css`): mandan en la *estructura y formato* de la memoria. Si una plantilla y el libro difieren en *código*, manda el libro.
+4. **Plantillas de estructura** (modelo de memoria, `Memoria/estilos.css`): mandan en la *estructura y formato* de la memoria. Si una plantilla y el libro difieren en *código*, manda el libro.
 
 ## 2. Procedimiento antes de escribir cualquier chunk
 1. Identifica qué hace falta (usa el mapa de la sección 5).
-2. **Busca el ejemplo**: `grep -i "palabra" referencias/INDICE.md` (o Ctrl+F). Cada ejemplo tiene un ID: `L05-012` (libro, capítulo 5) u `O03-004` (otros proyectos).
-3. Abre el ejemplo (`referencias/libro/NN_*.R`, busca `[ID]`; o el fichero y línea que indique el índice), **cópialo y adáptalo**.
+2. **Busca el ejemplo**: cuando exista, usa `grep -i "palabra" referencias/INDICE.md` (o Ctrl+F). Cada ejemplo tiene un ID: `L05-012` (libro, capítulo 5) u `O03-004` (otros proyectos). En el estado actual de esta copia, `INDICE.md` todavía no está generado.
+3. Abre el ejemplo (`referencias/libro/NN_*.R`, busca `[ID]`; o el fichero y línea que indique el índice), **cópialo y adáptalo**. Antes hay que preparar las entradas que espera `extraer_referencias.R` (`referencias/libro_html/` y `referencias/otros/`); los materiales incluidos están ahora en `referencias/book/`, `DashboardEjemplos/`, `ejercicios/` y `examenes/`.
 4. Cita la fuente en el chunk con un comentario `# BASE:` (uno o varios IDs separados por comas):
 
 ```r
@@ -31,7 +31,7 @@ Un chunk de cuatro o más líneas de código que llame a funciones fuera de R ba
 | Procedencia | un chunk no trivial no tiene `# BASE:`, cita un ID que no existe, o menos del 50 % de sus funciones aparecen en los ejemplos citados |
 | Prohibidos | `install.packages()`, `setwd()`, rutas absolutas, imágenes por URL, `source()` desde URL |
 
-Estas comprobaciones necesitan que exista la biblioteca de referencia: `Rscript extraer_referencias.R` (ver `referencias/README.md`). Sin ella, `check.R` avisa y no las aplica.
+Estas comprobaciones necesitan que existan `referencias/INDICE.csv` y `referencias/FUNCIONES_PERMITIDAS.txt`. `extraer_referencias.R` documenta cómo generarlos; no hay `referencias/README.md` en esta copia. El script espera `referencias/libro_html/` y `referencias/otros/`, que deben prepararse a partir del material incluido. Sin los índices, `check.R` avisa `REF` y no aplica la comprobación de procedencia.
 
 ## 4. Paquetes permitidos
 Un paquete de la lista **no autoriza todas sus funciones**: solo las que aparecen en los ejemplos de referencia.
@@ -54,7 +54,7 @@ stats, graphics, grDevices, utils, methods, datasets, tools, grid, parallel, com
 (Fuente: libro, sección 1.4 "Librerías de R utilizadas en el curso".)
 
 ## 5. Mapa: necesito… → dónde buscar en el libro
-Base: `https://lalvarezmat.github.io/AEDV-libro/` + la ruta de la tabla. Para el código exacto, usa `referencias/INDICE.md`.
+Base: `https://lalvarezmat.github.io/AEDV-libro/` + la ruta de la tabla. La copia local del libro está en `referencias/book/`. Para el código exacto, usa `referencias/INDICE.md` una vez generado.
 
 | Necesito (criterio) | Sección | Ruta |
 |---|---|---|
@@ -96,10 +96,10 @@ Base: `https://lalvarezmat.github.io/AEDV-libro/` + la ruta de la tabla. Para el
 
 ## 6. Si no encuentras un ejemplo
 No improvises.
-1. Busca con otros términos (nombre de la función, del gráfico, del paquete) en `INDICE.md`.
+1. Busca con otros términos (nombre de la función, del gráfico, del paquete) en `referencias/INDICE.md`, si ya está generado.
 2. Combina dos ejemplos (cita ambos IDs en `# BASE:`).
 3. Si sigue sin haber ejemplo: anota en `ERRORES.md` una entrada `SIN EJEMPLO: <qué necesitabas>`, marca la tarea `bloqueada` y pregunta al alumno.
-4. **Solo el alumno** puede aprobar una excepción añadiendo la función a `referencias/EXCEPCIONES_FUNCIONES.txt` (una por línea, con un comentario `#` con el motivo y la fecha). Los agentes **no editan** ese fichero ni nada en `referencias/`.
+4. **Solo el alumno** puede aprobar una excepción añadiendo la función a `referencias/EXCEPCIONES_FUNCIONES.txt` (una por línea, con un comentario `#` con el motivo y la fecha). Ese fichero aún no está incluido en esta copia; los agentes no lo crean ni lo editan. Los agentes tampoco modifican los materiales originales de `referencias/`.
 
 ## 7. Prohibido siempre
 - `install.packages()` en el Rmd (el Rmd no instala nada), `setwd()`, rutas absolutas (`C:/`, `H:\`, `/home/...`).
@@ -107,3 +107,7 @@ No improvises.
 - Datos que no sean RDS en la entrega (CSV/XLSX solo como origen documentado).
 - Paquetes fuera de la lista (p. ej. `ggthemes`, `echarts4r`, `reactable`, `car`, `forecast`, `prophet`, `tmap`).
 - Código copiado de fuera de la biblioteca de referencia.
+
+## Estado de las rutas de referencia en esta copia
+
+La estructura real de `referencias/` contiene `book/`, `DashboardEjemplos/`, `ejercicios/`, `examenes/`, `book.html` y `utilidades.R`. No contiene todavía `libro_html/`, `libro/`, `otros/`, `INDICE.md`, `INDICE.csv`, `FUNCIONES_PERMITIDAS.txt`, `EXCEPCIONES_FUNCIONES.txt` ni `VERSION.md`. Estas son rutas/artefactos previstos por `extraer_referencias.R`, no contenido que deba darse por existente. El script espera que se preparen `libro_html/` y `otros/` antes de generar los índices.

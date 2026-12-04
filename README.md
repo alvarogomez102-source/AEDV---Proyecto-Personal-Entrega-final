@@ -1,66 +1,71 @@
 # AEDV — Proyecto Personal (Entrega final)
 
-Repositorio del proyecto personal de la asignatura AEDV. El código se escribe en R y **solo** a partir de la biblioteca de referencia (`referencias/`); `check.R` lo verifica.
+Repositorio del proyecto personal de la asignatura AEDV (Análisis Exploratorio de Datos y Visualización). La memoria entregable está en `Memoria/`; las referencias y materiales de apoyo están en `referencias/`.
 
-## Estructura del repositorio
+## Estructura actual del repositorio
 
-```
+```text
 .
-├── Memoria/                          memoria del proyecto (entregable)
-├── referencias/                      biblioteca de referencia (única fuente de código permitido)
-├── AGENTS.md                         instrucciones para los agentes de IA
-├── PERMITIDO.md                      qué está permitido (funciones, fuentes y uso de IA)
-├── PROMPTS.md                        registro de los prompts utilizados
-├── TAREAS.md                         lista y seguimiento de tareas
-├── Presentación Proyectos Personales.txt   enunciado / pautas de la presentación
-├── check.R                           comprueba que el código usa solo funciones permitidas
-├── extraer_referencias.R             construye y actualiza la carpeta referencias/
-├── .gitignore
-└── README.md                         este fichero
+├── Memoria/
+│   ├── ÁlvaroGinésGómezDelgado.Rmd
+│   ├── ÁlvaroGinésGómezDelgado.html
+│   ├── estilos.css
+│   ├── portada.png
+│   ├── ISTAC_Selected.rds
+│   ├── ISTAC_Selected_metadatos.xlsx
+│   └── RubricaEvaluaciónProyectoPersonal.xlsx
+├── referencias/
+│   ├── DashboardEjemplos/       ejemplos de dashboards en Rmd
+│   ├── book/                    libro AEDV publicado (HTML y recursos)
+│   ├── ejercicios/              entregas y ejercicios de los temas 2–8
+│   ├── examenes/                exámenes y pruebas con soluciones
+│   ├── book.html                página de entrada del libro
+│   └── utilidades.R             utilidades del material de la asignatura
+├── AGENTS.md                    reglas para agentes de IA
+├── PERMITIDO.md                 reglas de código, fuentes y paquetes
+├── PROMPTS.md                   prompts de trabajo y revisión
+├── TAREAS.md                    planificación y seguimiento de tareas
+├── Presentación Proyectos Personales.txt
+├── check.R                      comprobador estático/completo
+├── extraer_referencias.R        generador del índice de ejemplos
+└── README.md
 ```
 
-| Elemento | Descripción |
+La estructura anterior refleja los ficheros presentes en esta copia del repositorio. No se incluyen aquí `.gitignore`, `RUBRICA.md`, `ERRORES.md`, `referencias/INDICE.md`, `referencias/INDICE.csv` ni `referencias/FUNCIONES_PERMITIDAS.txt`. Algunos de estos últimos se mencionan en el flujo de trabajo porque `check.R` y `extraer_referencias.R` los esperan o generan; no deben confundirse con ficheros ya existentes.
+
+## Elementos principales
+
+| Ruta | Contenido |
 | --- | --- |
-| `Memoria/` | Documento(s) de la memoria final del proyecto. |
-| `referencias/` | Libro congelado, código extraído, índices y ejemplos del alumno (ver más abajo). |
-| `AGENTS.md` | Reglas que deben seguir los agentes al trabajar en el repo. |
-| `PERMITIDO.md` | Criterios de lo que se puede usar en el proyecto. |
-| `PROMPTS.md` | Prompts empleados durante el desarrollo, para dar trazabilidad. |
-| `TAREAS.md` | Tareas pendientes y completadas. |
-| `check.R` | Valida el código contra `INDICE.csv` y `FUNCIONES_PERMITIDAS.txt`. |
-| `extraer_referencias.R` | Descarga el libro y genera los índices de `referencias/`. |
+| `Memoria/` | Memoria del proyecto en R Markdown y HTML generado, hoja de estilos, portada y ficheros de datos/documentación asociados. |
+| `Memoria/ÁlvaroGinésGómezDelgado.Rmd` | Fuente editable de la memoria. |
+| `Memoria/ÁlvaroGinésGómezDelgado.html` | Versión HTML incluida en el repositorio. |
+| `Memoria/estilos.css` y `Memoria/portada.png` | Recursos locales de presentación de la memoria. |
+| `Memoria/ISTAC_Selected.rds` | Dataset RDS incluido con la memoria. |
+| `Memoria/*metadatos.xlsx` y `Memoria/RubricaEvaluaciónProyectoPersonal.xlsx` | Ficheros auxiliares de metadatos y rúbrica. |
+| `referencias/book/` y `referencias/book.html` | Copia HTML del libro de la asignatura y sus recursos. |
+| `referencias/DashboardEjemplos/` | Ejemplos de dashboards en R Markdown. |
+| `referencias/ejercicios/` | Material de ejercicios y entregas de los temas 2 a 8. |
+| `referencias/examenes/` | Material de exámenes y pruebas resueltas. |
+| `referencias/utilidades.R` | Funciones auxiliares proporcionadas con el material. |
+| `check.R` | Busca ficheros R/Rmd y aplica las comprobaciones definidas en el script. |
+| `extraer_referencias.R` | Construye `INDICE.csv`, `INDICE.md`, `FUNCIONES_PERMITIDAS.txt` y `VERSION.md` a partir de sus directorios de entrada. |
 
-## referencias/ — Biblioteca de referencia (única fuente de código permitido)
+## Estado de la biblioteca de referencias
 
+La carpeta `referencias/` contiene actualmente `book/`, `DashboardEjemplos/`, `ejercicios/`, `examenes/`, `book.html` y `utilidades.R`. En esta copia todavía no aparecen los directorios de entrada y salida que espera el generador (`referencias/libro_html/`, `referencias/libro/` y `referencias/otros/`), ni los índices generados.
+
+El script `extraer_referencias.R` documenta su propio flujo: espera el HTML del libro en `referencias/libro_html/` y ejemplos `.R`/`.Rmd` en `referencias/otros/`; genera `referencias/libro/`, `INDICE.csv`, `INDICE.md`, `FUNCIONES_PERMITIDAS.txt` y `VERSION.md`. Los directorios existentes `book/`, `DashboardEjemplos/`, `ejercicios/` y `examenes/` no se transforman automáticamente en esas entradas por el mero hecho de estar presentes. Antes de ejecutar el generador, hay que preparar/copiar los materiales en las rutas que el script espera y revisar sus resultados.
+
+## Comprobaciones
+
+Ejecuta los comandos desde la raíz del repositorio:
+
+```sh
+Rscript check.R estatico
+Rscript check.R completo
 ```
-referencias/
-  libro_html/                  copia CONGELADA de los capítulos del libro (se commitea; fija la versión)
-  libro/                       código del libro extraído, un .R por capítulo (generado; no editar)
-  otros/                       TU carpeta: exámenes, actividades resueltas, plantillas (.Rmd / .R). La rellena el alumno
-  INDICE.csv                   id, fuente, fichero, línea, sección, url, funciones, paquetes   (lo lee check.R)
-  INDICE.md                    índice legible para buscar ejemplos por tema o función           (lo lee el agente)
-  FUNCIONES_PERMITIDAS.txt     funciones que aparecen en los ejemplos                          (lo lee check.R)
-  EXCEPCIONES_FUNCIONES.txt    funciones aprobadas a mano por el alumno (opcional; SOLO el alumno lo edita)
-  VERSION.md                   fecha y huellas md5 de la versión del libro usada
-```
 
-### Cómo se construye (lo hace el alumno una vez, y cada vez que cambie `otros/`)
+`check.R` puede crear o actualizar `ERRORES.md` con los fallos detectados. La comprobación de procedencia del código solo queda activa cuando existen `referencias/INDICE.csv` y `referencias/FUNCIONES_PERMITIDAS.txt`; si faltan, el propio script muestra un aviso `REF`.
 
-1. Copia a `referencias/otros/` los exámenes, actividades y plantillas (mantén sus subcarpetas si quieres).
-2. Desde la raíz del repo: `Rscript extraer_referencias.R` (necesita el paquete `xml2` y conexión; descarga el libro a `libro_html/`).
-3. Revisa `VERSION.md` e `INDICE.md` (¿salen los capítulos y ejemplos que esperas?) y haz commit de `referencias/`.
-4. Para actualizar el libro a su última versión: `Rscript extraer_referencias.R --refrescar` (cambia la versión congelada: hazlo solo a propósito).
-
-### Reglas para los agentes
-
-- **Solo lectura.** No se edita nada de `referencias/` (ni `EXCEPCIONES_FUNCIONES.txt`).
-- Para escribir código: buscar en `INDICE.md` → copiar el ejemplo → adaptar → citar con `# BASE: ID`.
-- Si en `otros/` hay un examen o actividad resuelto sobre el mismo tema, es un ejemplo tan válido como el libro (pero si contradice al libro, manda el libro).
-
-## Comprobación del código
-
-Desde la raíz del repo:
-
-```
-Rscript check.R
-```
+Para reconstruir la biblioteca, consulta los requisitos y las rutas de entrada descritas al principio de `extraer_referencias.R` y en `PERMITIDO.md`.
