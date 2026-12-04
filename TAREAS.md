@@ -19,9 +19,9 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T04** [USUARIO] · pendiente · deps: T01 · crit: B1
   Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md` (¿salen los 8 capítulos y los ejemplos que esperas?); commit de `referencias/`. Opcional: añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
   Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
-- **T03** [DEBIL] · pendiente · deps: T01, T02, T04 · crit: B1, C1
-  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
-  Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
+- **T03** [DEBIL] · en_curso (2024-12-04) · deps: T01, T02, T04 · crit: B1, C1
+|  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
+|  Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
 
 ## Fase 1 — Formato técnico y limpieza (rápido y mecánico)
 - **T10** [DEBIL] · pendiente · deps: T03 · crit: B1
