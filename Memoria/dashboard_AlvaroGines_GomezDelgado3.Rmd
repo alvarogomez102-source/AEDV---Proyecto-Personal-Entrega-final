@@ -33,7 +33,7 @@ library(shiny)
 library(plotly)
 
 # Cargar datos
-DATOS <- readRDS("../Memoria2/ISTAC_Selected.rds")
+DATOS <- readRDS("ISTAC_Selected.rds")
 
 # Preparar datos - filtrar por indicador
 indicador_seleccionado <- "POBLACION"  # Valor por defecto
