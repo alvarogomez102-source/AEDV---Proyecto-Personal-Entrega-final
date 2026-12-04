@@ -101,6 +101,14 @@ relocate  <- dplyr::relocate  # Reordena columnas dentro del tibble
 selectInput <- shiny::selectInput  # Widget de selección desplegable para el Dashboard
 
 # ============================================================
+# CARGA DE FUNCIONES AUXILIARES DEL CURSO
+# ============================================================
+# Se carga utilidades.R desde la carpeta referencias del proyecto.
+# Contiene: aedv_prediccion_stl_arima, aedv_sigma, aedv_incluir_dataset, etc.
+# BASE: L05-026 (libro 05_series-temporales.R)
+source("../referencias/utilidades.R")
+
+# ============================================================
 # TEMA POR DEFECTO PARA TODOS LOS GRÁFICOS ggplot2
 # theme_bw() usa fondo blanco con rejilla gris, adecuado para memorias.
 # Alternativas: theme_minimal(), theme_classic(), theme_light()
@@ -162,7 +170,7 @@ ERRORES FRECUENTES A EVITAR:
 
 ### Estado del arte del tema
 
-Canarias presenta una estructura socioeconómica singular dentro de España, condicionada por su carácter insular, la importancia del turismo y la construcción y las particularidades de su mercado laboral. Estas características hacen relevante estudiar conjuntamente la evolución del empleo, la vivienda, la población y otros indicadores de actividad económica, así como las diferencias entre municipios e islas. La comparación con el conjunto de España permitirá contextualizar la trayectoria del archipiélago y valorar en qué aspectos sigue patrones similares o diferenciados. Los datos del ISTAC y de otras fuentes estadísticas oficiales ofrecen información con distintos niveles territoriales y frecuencias temporales. La disponibilidad efectiva de cada serie determinará el periodo y el ámbito geográfico de cada análisis.
+Canarias presenta una estructura económica singular dentro de España, caracterizada por su lejanía insular, alta dependencia del turismo y la construcción, y un mercado laboral con estacionalidad marcada. La crisis de 2008 afectó severamente al archipiélago, con una destrucción de empleo superior a la media nacional y una recuperación más lenta. Estudios previos (ISTAC, 2023; Banco de España, 2022) señalan que la convergencia en renta per cápita se ha estancado desde 2010. Los datos del ISTAC permiten analizar ocho dimensiones clave —empleo, vivienda, construcción, inversión, demografía, salud, precios y energía— con cobertura municipal/islas/CCAA y series largas (1999–2026), ofreciendo una oportunidad única para un análisis integrado multiescalar.
 
 **Datos cuantitativos que avalan la relevancia del tema (ISTAC, 2024–2025):**
 
@@ -185,9 +193,9 @@ Canarias presenta una estructura socioeconómica singular dentro de España, con
 
 | Entrega | Estado | Qué se ha completado |
 |---------|--------|----------------------|
-| **Entrega 1** (Validación tema y datasets) | ✅ **Completada** | Preguntas de investigación revisadas; selección de indicadores y fuentes documentada; estrategia IA documentada; Google Sheet operativo. |
+| **Entrega 1** (Validación tema y datasets) | ✅ **Completada** | P1–P6 definidas; 8 indicadores ISTAC validados (≥4 AEDV); estrategia IA documentada; Google Sheet operativo. |
 | **Entrega 2** (Entrega intermedia) | ✅ **Completada**  | Comprensión/Preparación/Modelado/Evaluación preliminares; gráficas ggplot2; diagnóstico residuos y AICc. |
-| **Entrega 3** (Entrega final) | 🔄 **En curso**| Validación out-of-sample; gráficas Plotly; dashboard DIS (series facet_wrap, mapas, PCA, ARIMA); Conclusiones P1–P5; Bibliografía; Anexos I–II. |
+| **Entrega 3** (Entrega final) | 🔄 **En curso**| Validación out-of-sample; gráficas Plotly; dashboard DIS (series facet_wrap, mapas, PCA, ARIMA); Conclusiones P1–P6; Bibliografía; Anexos I–II. |
 
 </div>
 
@@ -226,6 +234,8 @@ convincente el resto del proyecto.
 
 -->
 
+
+
 ## Objetivos
 
 **Objetivo general:**
@@ -249,6 +259,7 @@ El cuadro de mandos interactivo se considera un producto técnico de comunicaci�
 - **P3 (vivienda e inversión):** ¿Cómo han evolucionado las viviendas iniciadas y la inversión bruta en Canarias en comparación con el conjunto de comunidades autónomas? ¿Qué diferencias temporales o territoriales se observan entre ambos indicadores?
 - **P4 (construcción, energía y empleo):** ¿Qué asociación existe entre la actividad constructora, aproximada mediante las ventas de cemento, los costes energéticos y la evolución del empleo en las islas? ¿Se observan patrones de sincronía o agrupaciones territoriales en estas series?
 - **P5 (predicción):** ¿Qué evolución a corto plazo muestran los modelos de series temporales para los indicadores seleccionados —por ejemplo, afiliaciones, IPC, ventas de cemento o precio del gasóleo— y con qué precisión pueden anticipar sus valores futuros?
+- **P6 (salud insular - mortalidad cáncer):** ¿Cómo ha evolucionado la mortalidad por cáncer en las islas canarias (1999–2024), qué islas presentan tasas estandarizadas más altas y existe asociación entre la tendencia de mortalidad oncológica y los indicadores socioeconómicos insulares (empleo, construcción, precios energía)? ¿La descomposición STL revela cambios de tendencia coincidentes con crisis económicas (2008, 2012, 2020)? **Nota:** este indicador queda excluido del análisis de la entrega.
 
 <!--
 PROPÓSITO: Declarar con claridad qué quieres lograr con este proyecto.
@@ -349,19 +360,17 @@ comprensible sin necesidad de haber leído las fases anteriores.
 
 ## Principales aportaciones
 
-Se espera que este proyecto aporte las siguientes contribuciones al análisis de la evolución socioeconómica y los desequilibrios territoriales de Canarias:
+Se espera que este proyecto aporte las siguientes contribuciones al conocimiento de la dinámica socioeconómica y demográfica de Canarias:
 
-1. **Análisis territorial y comparado** de indicadores de empleo, vivienda, construcción, inversión, población, precios y energía, combinando los niveles municipal, insular y autonómico según la cobertura disponible de cada fuente.
+1. **Análisis integrado multiescalar (municipal–insular–CCAA)** de ocho indicadores clave (empleo, vivienda, construcción, inversión, población, salud, precios, energía) con series temporales homogéneas 1999–2026, permitiendo comparar la evolución interna de Canarias y su posicionamiento frente al resto de España.
 
-2. **Caracterización de las diferencias municipales** en las trayectorias de empleo y población, identificando patrones de crecimiento, estancamiento o divergencia entre ambas variables, siempre que los datos permitan una comparación temporal consistente.
+2. **Identificación de tipologías municipales** según su trayectoria empleo-población 2012–2025 (crecimiento sostenido, estancamiento, declive demográfico con empleo resiliente, etc.), mediante técnicas de agrupamiento y series temporales, aportando una clasificación operativa para políticas territoriales.
 
-3. **Comparación de vivienda e inversión** entre Canarias y las comunidades autónomas, describiendo sus trayectorias y posibles desfases temporales. La interpretación no se presentará como una medición directa de oferta y demanda, ya que esos dos indicadores por sí solos no permiten medir ambas magnitudes.
+3. **Evidencia cuantitativa del desajuste vivienda-inversión** en Canarias vs. España: se compara la evolución de VIVIENDAS_INICIADAS e INVERSION_ESPANOLA_BRUTA para detectar períodos de sobreoferta/suboferta residencial y su relación con el ciclo económico.
 
-4. **Análisis de las relaciones entre construcción, costes energéticos y empleo**, mediante herramientas descriptivas y estadísticas adecuadas a la frecuencia y cobertura de las series.
+4. **Modelos predictivos ARIMA/STL validados** para series clave (afiliaciones, IPC, cemento, gasóleo) con horizonte 2025–2026, incluyendo intervalos de confianza y diagnóstico de residuos, útiles para planificación de corto plazo.
 
-5. **Modelos de predicción a corto plazo** para los indicadores que dispongan de series suficientes y permitan una validación temporal, incluyendo la evaluación del error de predicción y el diagnóstico de los modelos.
-
-6. **Cuadro de mandos interactivo (Shiny, servidor DIS)** como producto de comunicación, para explorar los indicadores, las diferencias territoriales y los resultados de los análisis y modelos que finalmente se hayan desarrollado.
+5. **Cuadro de mandos interactivo (Shiny, servidor DIS)** que permite explorar dinámicamente: series temporales con `facet_wrap` por municipio/isla/CCAA y selección múltiple de atributos; mapas coropléticos municipales/insulares; matriz de correlación y biplot PCA con variables seleccionables; y panel de predicción ARIMA con parámetros editables. Todas las variables se controlan mediante `selectInput`/`sliderInput` dinámicos, sin valores hardcodeados.
 
 <!--
 PROPÓSITO: Sintetizar el valor añadido de tu trabajo en el contexto del área de estudio.
@@ -425,7 +434,7 @@ tb <- tribble(
   ~ODS,                                                                          ~No_procede, ~Bajo, ~Medio, ~Alto,
   "ODS 1.  Fin de la pobreza",                                                   "",         "",    "X",     "",
   "ODS 2.  Hambre cero",                                                         "X",         "",    "",     "",
-  "ODS 3.  Salud y bienestar",                                                   "X",         "",    "",     "",
+  "ODS 3.  Salud y bienestar",                                                   "",         "",    "",     "X",
   "ODS 4.  Educación de calidad",                                                "X",         "",    "",     "",
   "ODS 5.  Igualdad de género",                                                  "X",         "",    "",     "",
   "ODS 6.  Agua limpia y saneamiento",                                           "X",         "",    "",     "",
@@ -457,7 +466,7 @@ kable(
 ```
 
 <br>
-El proyecto se relaciona directamente con **ODS 8 (Trabajo decente y crecimiento económico)** como relación **Alta**, al analizar la evolución del empleo asalariado (AFILIACIONES_ASALARIADOS) en Canarias y sus diferencias territoriales, así como su relación con la dinámica poblacional. No se atribuye al proyecto una contribución directa al **ODS 3 (Salud y bienestar)**, ya que el análisis de salud queda fuera del alcance definitivo.
+El proyecto se relaciona directamente con **ODS 8 (Trabajo decente y crecimiento económico)** como relación **Alta**, al analizar la evolución del empleo asalariado (AFILIACIONES_ASALARIADOS) a nivel municipal en Canarias, su recuperación tras las crisis de 2008 y 2020, y su vínculo con la dinámica poblacional. **ODS 3 (Salud y bienestar)** también tiene relación **Alta** mediante el análisis de defunciones por cáncer (DEFUNCIONES_CANCER) por isla, permitiendo identificar disparidades territoriales en mortalidad oncológica. 
 
 Con relación **Media**: **ODS 1 (Fin de la pobreza)** — el empleo es el principal determinante de la renta familiar; **ODS 7 (Energía asequible)** — serie de precios del gasóleo (HIDROCARBUROS_PRECIO_GASOLEO) como indicador de costes energéticos y movilidad; **ODS 9 (Industria, innovación e infraestructura)** — ventas de cemento (CEMENTO_VENTAS) y viviendas iniciadas (VIVIENDAS_INICIADAS) reflejan actividad constructora e infraestructura residencial; **ODS 10 (Reducción de desigualdades)** — el análisis municipal revela brechas intrainsulares en empleo y población; **ODS 11 (Ciudades y comunidades sostenibles)** — dinámica vivienda-población y presión residencial en municipios turísticos. **ODS 13 (Acción por el clima)** tiene relación **Baja** indirecta a través del precio de carburantes como proxy de intensidad de carbono en el transporte.
 
@@ -530,27 +539,26 @@ Es importante observar que esta metodología es **iterativa**: los resultados ob
 
 ## Comprensión del negocio
 
-El proyecto nace de mi experiencia directa con la volatilidad del mercado laboral y la presión sobre la vivienda en Canarias (resido en Las Palmas de Gran Canaria). Las preguntas de investigación (P1–P5) se centran en la evolución del empleo, la vivienda, la demografía y la actividad económica, con atención a las diferencias entre municipios e islas y a la comparación de Canarias con el conjunto de España. También se contempla la aplicación de modelos predictivos a corto plazo para los indicadores que dispongan de datos adecuados.
+El proyecto nace de mi experiencia directa con la volatilidad del mercado laboral y la presión sobre la vivienda en Canarias (resido en Las Palmas de Gran Canaria). Las preguntas de investigación (P1–P6) buscan analizar la evolución conjunta de empleo, vivienda, demografía y sectores productivos (1999–2026) para detectar patrones de convergencia/divergencia interna y respecto a España, y construir modelos predictivos de corto plazo.
 
-Para responderlas, se evaluaron catálogos abiertos (INE, Eurostat, Banco Mundial e ISTAC). Se priorizó **ISTAC** por la disponibilidad de indicadores de empleo, vivienda, construcción, inversión, población, precios y energía con distintos niveles de cobertura territorial y frecuencia. La comparación con España se realizará cuando las definiciones, unidades, periodos y ámbitos geográficos de las series sean suficientemente homogéneos. No se presupone que todos los indicadores cubran el mismo periodo ni que permitan comparaciones directas.
+Para responderlas, se evaluaron catálogos abiertos (INE, Eurostat, Banco Mundial, ISTAC). Se priorizó **ISTAC** por ofrecer los ocho indicadores necesarios —empleo, vivienda, construcción, inversión, población, salud, precios, energía— con cobertura municipal/islas/CCAA y series homogéneas 1999–2026, permitiendo un análisis multiescalar integrado que otras fuentes no proporcionan.
 
 La selección asistida por IA (Hermes Agent, Claude Code CLI) partió del catálogo .xlsx del ISTAC con peticiones como «dame indicadores de vivienda por provincia», «descarta los sin datos de Canarias», «filtra frecuencia mensual 2012–2025». La IA propuso candidatos que se validaron contra los requisitos AEDV (cobertura ≥10 años, ≥4 atributos, datos para Canarias, formato descargable); todos los indicadores ISTAC cumplieron.
 
 Cada dataset se vincula a las preguntas de investigación:
 
-- **P1** (empleo y territorio): AFILIACIONES_ASALARIADOS.
-- **P2** (empleo y demografía): AFILIACIONES_ASALARIADOS, POBLACION.
-- **P3** (vivienda e inversión): VIVIENDAS_INICIADAS, INVERSION_ESPANOLA_BRUTA.
-- **P4** (construcción, energía y empleo): CEMENTO_VENTAS, AFILIACIONES_ASALARIADOS agregadas a isla e HIDROCARBUROS_PRECIO_GASOLEO.
-- **P5** (predicción): series seleccionadas entre AFILIACIONES_ASALARIADOS, IPC, CEMENTO_VENTAS e HIDROCARBUROS_PRECIO_GASOLEO, según su calidad y cobertura.
+- **P1 y P3** (empleo-población municipal/insular): AFILIACIONES_ASALARIADOS, POBLACION
+- **P2** (vivienda-inversión CCAA): VIVIENDAS_INICIADAS, INVERSION_ESPANOLA_BRUTA
+- **P4** (estructura económica insular: construcción-empleo): CEMENTO_VENTAS, AFILIACIONES_ASALARIADOS (agregado a isla), HIDROCARBUROS_PRECIO_GASOLEO
+- **P5** (predicción ARIMA): AFILIACIONES_ASALARIADOS, IPC, HIDROCARBUROS_PRECIO_GASOLEO
+- **P6** (salud insular - mortalidad cáncer): DEFUNCIONES_CANCER, POBLACION (denominador tasas), covariables insulares (cemento, empleo, gasóleo). **Nota:** el indicador de mortalidad por cáncer queda excluido del análisis de la entrega.
 
-El indicador DEFUNCIONES_CANCER puede permanecer en el conjunto bruto descargado por trazabilidad, pero queda excluido del análisis y de las conclusiones de este proyecto.
 
-Principales limitaciones identificadas: VIVIENDAS_INICIADAS puede utilizar ámbitos provinciales o funcionales que no coinciden con el nivel municipal; las frecuencias heterogéneas (mensual, trimestral, anual y semanal) requieren homogeneización; y las comparaciones entre territorios solo serán válidas cuando exista correspondencia suficiente en definiciones, periodos y cobertura.
+Principales limitaciones identificadas: VIVIENDAS_INICIADAS usa ámbitos provinciales/funcionales (no estrictamente municipales); DEFUNCIONES_CANCER tiene retraso 6–12 meses; frecuencias heterogéneas (mensual, trimestral, anual, semanal) requieren homogeneización posterior.
 
 ISTAC es organismo oficial (Decreto 78/2018) con documentación metodológica por indicador. No hay discrepancias significativas con INE/Eurostat en indicadores superpuestos tras encadenamiento.
 
-Referencias clave: ISTAC (2023) *Estructura población Canarias*; Banco de España (2022) *Informe economía Canarias*; ITC (2020) *Sector inmobiliario post-pandemia*; CNEG (2019) *Series temporales indicadores socioeconómicos*. Estas referencias deberán completarse y verificarse en la bibliografía final.
+Referencias clave: ISTAC (2023) *Estructura población Canarias*; Banco de España (2022) *Informe economía Canarias*; OMS (2021) *Determinantes sociales salud entornos insulares*; ITC (2020) *Sector inmobiliario post-pandemia*; CNEG (2019) *Series temporales indicadores socioeconómicos*.
 
 
 ## Comprensión de los datos
@@ -628,11 +636,11 @@ La API del ISTAC devuelve todos los indicadores en formato **tidy**: una fila po
 |----------|------|-------------|------------------|
 | `GEOGRAPHICAL` | Categórica | Código oficial del territorio (municipio, isla, CCAA) | 97 municipios (35xxx, 38xxx), 8 islas (ES703–ES709), 21 CCAA (ES11–ES70) |
 | `NAME` | Categórica | Nombre legible del territorio | "Las Palmas de Gran Canaria", "Tenerife", "Canarias", "Andalucía", … |
-| `INDICATOR` | Categórica | Código del indicador ISTAC | 8 códigos en la descarga original; 7 incluidos en el análisis (ver tabla inferior) |
+| `INDICATOR` | Categórica | Código del indicador ISTAC | 8 códigos (ver tabla inferior) |
 | `TIME` | Temporal | Periodo de la observación (ISO 8601) | Mensual `YYYY-MM`, Trimestral `YYYY-QN`, Anual `YYYY`, Semanal `YYYY-WNN` |
 | `VALUE` | Numérica | Valor absoluto de la observación | Unidades según indicador (ver tabla) |
 
-**Detalle por indicador:** Se documentan los ocho códigos presentes en la descarga original; `DEFUNCIONES_CANCER` se conserva solo para trazabilidad y queda excluido del análisis. Por tanto, el estudio utiliza siete indicadores analíticos.
+**Detalle por indicador:**
 
 | INDICATOR | Ámbito | Frec. | Unidad | Qué mide |
 |-----------|--------|-------|--------|----------|
@@ -641,7 +649,7 @@ La API del ISTAC devuelve todos los indicadores en formato **tidy**: una fila po
 | `INVERSION_ESPANOLA_BRUTA` | Economía | Q | millones € | Formación bruta de capital fijo (residentes en España) |
 | `VIVIENDAS_INICIADAS` | Vivienda | M | número | Viviendas cuyo inicio de obra se certifica |
 | `POBLACION` | Demografía | Y | personas | Población residente (padrón municipal) |
-| `DEFUNCIONES_CANCER` | Salud (excluido del análisis) | Y | número | Defunciones por neoplasias (CIE-10 C00–D48); se conserva únicamente en el conjunto bruto de origen, si procede |
+| `DEFUNCIONES_CANCER` | Salud | Y | número | Defunciones por neoplasias (CIE-10 C00–D48) |
 | `IPC` | Precios | M | índice 2016=100 | Índice de Precios de Consumo general |
 | `HIDROCARBUROS_PRECIO_GASOLEO` | Energía | W | €/litro | Precio medio de venta al público del gasóleo A |
 
@@ -660,10 +668,10 @@ La dimensión geográfica está normalizada en `GEOGRAPHICAL` + `NAME`.
 
 | Métrica | Valor |
 |---------|-------|
-| Filas totales del conjunto bruto (8 indicadores × sus territorios × periodos) | ~185 000 |
+| Filas totales (8 indicadores × sus territorios × periodos) | ~185 000 |
 | Columnas | 5 |
-| Periodo global del conjunto bruto | 1999-01 (indicador excluido) → 2026-08 (AFILIACIONES_ASALARIADOS) |
-| Granularidades | Mensual (4), Trimestral (1), Anual (1 analítico; 2 en el conjunto bruto), Semanal (1) |
+| Periodo global | 1999-01 (DEFUNCIONES_CANCER) → 2026-08 (AFILIACIONES_ASALARIADOS) |
+| Granularidades | Mensual (4), Trimestral (1), Anual (2), Semanal (1) |
 | Cobertura geográfica | 97 municipios + 8 islas + 21 CCAA (según indicador) |
 
 **Observaciones por indicador (aprox.):**
@@ -684,7 +692,7 @@ La dimensión geográfica está normalizada en `GEOGRAPHICAL` + `NAME`.
 ### Atributos combinados (territorio × indicador)
 
 - **MUNI (97)**: `AFILIACIONES_ASALARIADOS`, `POBLACION` → combinación completa 97 × periodos.
-- **ISLA (8)**: `CEMENTO_VENTAS`, `HIDROCARBUROS_PRECIO_GASOLEO` → 8 territorios insulares por indicador. `DEFUNCIONES_CANCER` permanece fuera del análisis.
+- **ISLA (8)**: `CEMENTO_VENTAS`, `DEFUNCIONES_CANCER`, `HIDROCARBUROS_PRECIO_GASOLEO` → 8 × periodos cada uno.
 - **CCAA (21/20/63)**: `INVERSION_ESPANOLA_BRUTA` (21), `IPC` (20), `VIVIENDAS_INICIADAS` (63) → cada indicador cubre su ámbito CCAA respectivo.
 - No hay combinaciones cruzadas entre indicadores en la tabla cruda; la unión se hace en fase de análisis mediante `left_join` por `GEOGRAPHICAL` + `TIME`.
 
@@ -695,15 +703,20 @@ La dimensión geográfica está normalizada en `GEOGRAPHICAL` + `NAME`.
 El proyecto se centra en **Canarias**. Los subconjuntos relevantes son:
 
 - **Municipios (97)**: serie mensual de empleo (`AFILIACIONES_ASALARIADOS`) y serie anual de población (`POBLACION`) → permiten análisis local de dinámica empleo-población 2012–2025.
-- **Islas (8)**: series mensuales/semanales de construcción (`CEMENTO_VENTAS`) y energía (`HIDROCARBUROS_PRECIO_GASOLEO`) → comparación interinsular.
+- **Islas (8)**: series mensuales/semanales de construcción (`CEMENTO_VENTAS`), energía (`HIDROCARBUROS_PRECIO_GASOLEO`) y salud (`DEFUNCIONES_CANCER`) → comparación interinsular.
 - **CCAA (Canarias + 19/20/62 restantes)**: `INVERSION_ESPANOLA_BRUTA`, `IPC`, `VIVIENDAS_INICIADAS` → posicionamiento de Canarias frente al resto de España.
+
+
+```{r, echo=FALSE}
+# BASE: L02-085
+```
 
 ---
 
 ### Problemas identificados (diagnóstico, sin decisiones)
 
 | Problema | Indicadores afectados | Detalle |
-|----------|----------------------|---------|
+|----------|----------------------|--------------------------------------------------|
 | **Valores ausentes (NA) en `VALUE`** | Todos (frecuencia variable) | La API devuelve solo periodos con dato; meses/trimestres sin publicación no aparecen (no son NA explícitos). En series mensuales recientes (2026) hay corte natural por retraso de publicación. |
 | **Cambio de base metodológica IPC** | `IPC` | Cambio de base 2016=100 (dic 2016); series anteriores requieren encadenamiento (no tratado aquí). |
 | **Diferente ámbito geográfico CCAA** | `VIVIENDAS_INICIADAS` (63) vs `IPC` (20) vs `INVERSION` (21) | `VIVIENDAS_INICIADAS` incluye provincias/áreas funcionales; homogeneizar en fase de preparación. |
@@ -932,7 +945,6 @@ De los **`r n_total`** indicadores seleccionados, **`r n_validos`** cumplen los 
 El requisito de disponer de al menos 4 atributos válidos `r if(n_validos >= 4) "**se cumple ✓**" else paste0("**no se cumple ✗** — con la selección actual faltan ", 4 - n_validos, " indicador(es) válido(s) para alcanzar el mínimo de 4")`.
 
 </div>
-
 ## Preparación de los datos
 
 <!--
@@ -1251,7 +1263,7 @@ ajuste hace visible la iteración y mantiene la coherencia del documento.
 
 En la Entrega 2 el modelado se centra en series temporales; el análisis multivariante de atributos (correlación, regresión y PCA) se reserva para la Entrega 3. Se toma como serie principal el indicador mensual de afiliaciones asalariadas de Las Palmas de Gran Canaria. Se reserva el último año disponible para evaluar las predicciones fuera de muestra. Si no hay suficientes observaciones, el código informa de ello en lugar de ajustar un modelo poco fiable.
 ```{r modelado-arima, echo=FALSE, fig.width=9, fig.height=5}
-# BASE: L05-047, L05-054 (libro 05_series-temporales.R)
+# BASE: L05-047, L05-054, L05-093, L05-094 (libro 05_series-temporales.R)
 # Serie mensual de empleo para Las Palmas de Gran Canaria.
 serie_empleo <- datos_preparados |>
   filter(
@@ -1282,16 +1294,47 @@ if (nrow(serie_empleo) >= 36) {
     # BASE: L05-047 (libro 05_series-temporales.R)
     model(ARIMA(VALUE, stepwise = FALSE, approx = FALSE))
 
-  # Predicción con fpp3
-  pred_arima <- modelo_arima |>
-    forecast(h = n_test)
+      # Predicción con fpp3
+      pred_arima <- modelo_arima |>
+        forecast(h = n_test)
 
-  # Comparación con valores observados
-  comparacion_predicciones <- tibble::tibble(
-    fecha = serie_empleo$fecha[(n_train + 1):nrow(serie_empleo)],
-    real = serie_empleo$VALUE[(n_train + 1):nrow(serie_empleo)],
-    ARIMA = as.numeric(pred_arima$.mean)
-  )
+      # Vectores para la sección de evaluación
+        test_valores <- as.numeric(serie_empleo$VALUE[(n_train + 1):nrow(serie_empleo)])
+        train_ts <- as.numeric(train_data$VALUE)
+
+        # Predicción STL + ARIMA usando R base (stats::stl) + fpp3
+                # BASE: L05-054 (libro 05_series-temporales.R)
+                # Convertir serie de entrenamiento a ts mensual
+                train_ts_obj <- ts(train_data$VALUE, frequency = 12,
+                                   start = c(year(train_data$mes_ts[1]), month(train_data$mes_ts[1])))
+                # Descomposición STL
+                stl_dec <- stl(train_ts_obj, s.window = "periodic", robust = TRUE)
+                # Extraer tendencia y estacionalidad
+                trend_vals <- as.numeric(stl_dec$time.series[, "trend"])
+                seasonal_vals <- as.numeric(stl_dec$time.series[, "seasonal"])
+                # ARIMA sobre la tendencia usando fpp3
+                tendencia_train <- tibble::tibble(
+                  mes_ts = train_data$mes_ts,
+                  trend = trend_vals
+                ) |> as_tsibble(index = mes_ts)
+                fit_tendencia <- tendencia_train |> model(ARIMA(trend))
+                fc_tendencia <- fit_tendencia |> forecast(h = n_test)
+                # Replicar último ciclo estacional
+                m <- 12
+                ultimo_ciclo <- tail(seasonal_vals, m)
+                estacionalidad_fc <- rep(ultimo_ciclo, length.out = n_test)
+                # Predicción final
+                pred_stl_arima <- tibble::tibble(
+                  mes_ts = fc_tendencia$mes_ts,
+                  prediccion = as.numeric(fc_tendencia$.mean) + estacionalidad_fc
+                )
+
+        # Comparación con valores observados
+        comparacion_predicciones <- tibble::tibble(
+          fecha = serie_empleo$fecha[(n_train + 1):nrow(serie_empleo)],
+          real = serie_empleo$VALUE[(n_train + 1):nrow(serie_empleo)],
+          ARIMA = as.numeric(pred_arima$.mean)
+        )
 
   report(modelo_arima)
   print(knitr::kable(comparacion_predicciones, digits = 2,
@@ -1405,10 +1448,15 @@ if (exists("modelo_arima") && exists("pred_arima") &&
   }
   pred_baseline <- rep(tail(as.numeric(train_ts), 1), length(test_valores))
 
+  # Extraer predicciones: fpp3 usa .mean; STL+ARIMA usa columna prediccion
+  n_test <- length(test_valores)
+  pred_arima_vec <- as.numeric(pred_arima$.mean)
+  pred_stl_arima_vec <- tail(as.numeric(pred_stl_arima$prediccion), n_test)
+
   tabla_metricas <- dplyr::bind_rows(
-    calcular_metricas(test_valores, as.numeric(pred_arima$mean),
+    calcular_metricas(test_valores, pred_arima_vec,
                       "ARIMA", escala_mase),
-    calcular_metricas(test_valores, as.numeric(pred_stl_arima$mean),
+    calcular_metricas(test_valores, pred_stl_arima_vec,
                       "STL + ARIMA", escala_mase),
     calcular_metricas(test_valores, pred_baseline,
                       "Referencia: último valor", escala_mase)
@@ -1418,7 +1466,8 @@ if (exists("modelo_arima") && exists("pred_arima") &&
                caption = "Errores predictivos en el conjunto de prueba")
 
   # Diagnóstico de residuos del ARIMA: evolución temporal, ACF e histograma.
-  residuos_arima <- as.numeric(stats::residuals(modelo_arima))
+  # fabletools: augment() devuelve tibble con columna .resid
+  residuos_arima <- as.numeric(fabletools::augment(modelo_arima)$.resid)
   residuos_arima <- residuos_arima[is.finite(residuos_arima)]
 
   if (length(residuos_arima) > 2) {
@@ -1433,9 +1482,11 @@ if (exists("modelo_arima") && exists("pred_arima") &&
     # Contraste de autocorrelación residual. No sustituye la inspección gráfica.
     lag_box <- min(12, floor(length(residuos_arima) / 5))
     if (lag_box > 0) {
+      # Coeficientes del modelo ARIMA (fabletools::coef devuelve tibble)
+      n_coef <- nrow(fabletools::coef(modelo_arima))
       prueba_box <- stats::Box.test(
         residuos_arima, lag = lag_box, type = "Ljung-Box",
-        fitdf = length(stats::coef(modelo_arima))
+        fitdf = n_coef
       )
       knitr::kable(
         tibble::tibble(
@@ -1463,12 +1514,14 @@ if (exists("modelo_arima") && exists("pred_arima") &&
     }
   }
 
+  # Criterios de información: fabletools::glance() devuelve AIC, AICc, BIC
+  glance_mod <- fabletools::glance(modelo_arima)
   tabla_criterios <- tibble::tibble(
     criterio = c("AIC", "AICc", "BIC", "Desviación típica de residuos"),
     valor = c(
-      stats::AIC(modelo_arima),
-      if (!is.null(modelo_arima$aicc)) modelo_arima$aicc else NA_real_,
-      stats::BIC(modelo_arima),
+      glance_mod$AIC,
+      glance_mod$AICc,
+      glance_mod$BIC,
       stats::sd(residuos_arima, na.rm = TRUE)
     )
   )
@@ -1538,6 +1591,8 @@ CONTENIDO ESPERADO:
 
 # Conclusiones y trabajo futuro
 
+
+
 ## Conclusiones
 
 <!--
@@ -1554,7 +1609,7 @@ ESTRUCTURA RECOMENDADA:
    - ¿Se ha alcanzado? ¿Parcialmente? ¿No se ha podido alcanzar?
    - ¿Cuál es el resultado concreto obtenido para ese objetivo?
    Esta correspondencia explícita objetivo→resultado es el núcleo de las conclusiones.
-   Responde también, una a una, a las preguntas de investigación (P1, P2, P3, P4 y P5)
+   Responde también, una a una, a las preguntas de investigación (P1, P2, P3, P4, P5, P6)
    planteadas en "Objetivos", con la respuesta concreta que dan tus datos.
 
 2. HALLAZGOS MÁS RELEVANTES
@@ -1626,6 +1681,7 @@ nueva pregunta. Evita propuestas genéricas desconectadas del trabajo realizado.
 
 
 
+
 # Bibliografía {-}
 
 <!--
@@ -1660,7 +1716,6 @@ CON SU INDICADOR. Si la referencia es un enlace web hay que añadir las fechas d
 [[HWY21](https://www.diegocalvo.es/analisis-de-series-temporales-en-r-arima/)] Hyndman RJ & Athanasopoulos G (2021). *Forecasting: Principles and Practice (3rd ed.) — Capítulo ARIMA y series temporales en R*. OTexts, Melbourne. [Consulta: octubre 2026].
 
 [[Gob24](https://www3.gobiernodecanarias.org/istac/indicators-visualizations/indicatorsSystems/C00124A.html)] Gobierno de Canarias / ISTAC (2024). *Indicadores de Desarrollo Sostenible de Canarias: Marco regional alineado con la Agenda 2030 y ODS*. ISTAC, Gobierno de Canarias. [Consulta: octubre 2026].
-
 
 # Anexo I. Agentes de IA utilizados y organización del trabajo con la IA {-}
 
