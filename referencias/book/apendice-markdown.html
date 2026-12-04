@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Apéndice 1. Sintaxis de Markdown | Análisis Exploratorio de Datos y Visualización</title>
+  <meta name="description" content="En este libro se estudia el análisis exploratorio de datos y su visualización en el contexto de un grado universitario en Ciencias de Datos" />
+  <meta name="generator" content="bookdown 0.46 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="Apéndice 1. Sintaxis de Markdown | Análisis Exploratorio de Datos y Visualización" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="En este libro se estudia el análisis exploratorio de datos y su visualización en el contexto de un grado universitario en Ciencias de Datos" />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Apéndice 1. Sintaxis de Markdown | Análisis Exploratorio de Datos y Visualización" />
+  
+  <meta name="twitter:description" content="En este libro se estudia el análisis exploratorio de datos y su visualización en el contexto de un grado universitario en Ciencias de Datos" />
+  
+
+<meta name="author" content="Luis Alvarez" />
+
+
+<meta name="date" content="2026-11-08" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="analisis-atributos.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<link href="libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.11.0/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.1/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.1/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.11.1/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.11.1/plotly-latest.min.js"></script>
+<script src="libs/proj4js-2.3.15/proj4.js"></script>
+<link href="libs/highcharts-9.3.1/css/motion.css" rel="stylesheet" />
+<script src="libs/highcharts-9.3.1/highcharts.js"></script>
+<script src="libs/highcharts-9.3.1/highcharts-3d.js"></script>
+<script src="libs/highcharts-9.3.1/highcharts-more.js"></script>
+<script src="libs/highcharts-9.3.1/modules/stock.js"></script>
+<script src="libs/highcharts-9.3.1/modules/map.js"></script>
+<script src="libs/highcharts-9.3.1/modules/data.js"></script>
+<script src="libs/highcharts-9.3.1/modules/exporting.js"></script>
+<script src="libs/highcharts-9.3.1/modules/offline-exporting.js"></script>
+<script src="libs/highcharts-9.3.1/modules/drilldown.js"></script>
+<script src="libs/highcharts-9.3.1/modules/item-series.js"></script>
+<script src="libs/highcharts-9.3.1/modules/overlapping-datalabels.js"></script>
+<script src="libs/highcharts-9.3.1/modules/annotations.js"></script>
+<script src="libs/highcharts-9.3.1/modules/export-data.js"></script>
+<script src="libs/highcharts-9.3.1/modules/funnel.js"></script>
+<script src="libs/highcharts-9.3.1/modules/heatmap.js"></script>
+<script src="libs/highcharts-9.3.1/modules/treemap.js"></script>
+<script src="libs/highcharts-9.3.1/modules/sankey.js"></script>
+<script src="libs/highcharts-9.3.1/modules/dependency-wheel.js"></script>
+<script src="libs/highcharts-9.3.1/modules/organization.js"></script>
+<script src="libs/highcharts-9.3.1/modules/solid-gauge.js"></script>
+<script src="libs/highcharts-9.3.1/modules/streamgraph.js"></script>
+<script src="libs/highcharts-9.3.1/modules/sunburst.js"></script>
+<script src="libs/highcharts-9.3.1/modules/vector.js"></script>
+<script src="libs/highcharts-9.3.1/modules/wordcloud.js"></script>
+<script src="libs/highcharts-9.3.1/modules/xrange.js"></script>
+<script src="libs/highcharts-9.3.1/modules/tilemap.js"></script>
+<script src="libs/highcharts-9.3.1/modules/venn.js"></script>
+<script src="libs/highcharts-9.3.1/modules/gantt.js"></script>
+<script src="libs/highcharts-9.3.1/modules/timeline.js"></script>
+<script src="libs/highcharts-9.3.1/modules/parallel-coordinates.js"></script>
+<script src="libs/highcharts-9.3.1/modules/bullet.js"></script>
+<script src="libs/highcharts-9.3.1/modules/coloraxis.js"></script>
+<script src="libs/highcharts-9.3.1/modules/dumbbell.js"></script>
+<script src="libs/highcharts-9.3.1/modules/lollipop.js"></script>
+<script src="libs/highcharts-9.3.1/modules/series-label.js"></script>
+<script src="libs/highcharts-9.3.1/plugins/motion.js"></script>
+<script src="libs/highcharts-9.3.1/custom/reset.js"></script>
+<script src="libs/highcharts-9.3.1/modules/boost.js"></script>
+<script src="libs/highchart-binding-0.9.4/highchart.js"></script>
+<link href="libs/leaflet-1.3.1/leaflet.css" rel="stylesheet" />
+<script src="libs/leaflet-1.3.1/leaflet.js"></script>
+<link href="libs/leafletfix-1.0.0/leafletfix.css" rel="stylesheet" />
+<script src="libs/proj4-2.6.2/proj4.min.js"></script>
+<script src="libs/Proj4Leaflet-1.0.1/proj4leaflet.js"></script>
+<link href="libs/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet" />
+<script src="libs/leaflet-binding-2.2.2/leaflet.js"></script>
+<link href="libs/leaflet-markercluster-1.0.5/MarkerCluster.css" rel="stylesheet" />
+<link href="libs/leaflet-markercluster-1.0.5/MarkerCluster.Default.css" rel="stylesheet" />
+<script src="libs/leaflet-markercluster-1.0.5/leaflet.markercluster.js"></script>
+<script src="libs/leaflet-markercluster-1.0.5/leaflet.markercluster.freezable.js"></script>
+<script src="libs/leaflet-markercluster-1.0.5/leaflet.markercluster.layersupport.js"></script>
+<link href="libs/leaflet-minimap-3.3.1/Control.MiniMap.min.css" rel="stylesheet" />
+<script src="libs/leaflet-minimap-3.3.1/Control.MiniMap.min.js"></script>
+<script src="libs/leaflet-minimap-3.3.1/Minimap-binding.js"></script>
+<link href="libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+<script src="libs/datatables-binding-0.33/datatables.js"></script>
+<link href="libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
+<link href="libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet" />
+<script src="libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="libs/dt-ext-fixedcolumns-1.13.6/css/fixedColumns.dataTables.min.css" rel="stylesheet" />
+<script src="libs/dt-ext-fixedcolumns-1.13.6/js/dataTables.fixedColumns.min.js"></script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="estilos.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./">Análisis Exploratorio de Datos y Visualización</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="1" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i><b>1</b> Introducción</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="index.html"><a href="index.html#fases-de-un-análisis-exploratorio-de-datos"><i class="fa fa-check"></i><b>1.1</b> Fases de un análisis exploratorio de datos</a></li>
+<li class="chapter" data-level="1.2" data-path="index.html"><a href="index.html#contenido-del-curso"><i class="fa fa-check"></i><b>1.2</b> Contenido del curso</a></li>
+<li class="chapter" data-level="1.3" data-path="index.html"><a href="index.html#cómo-buscar-dentro-del-libro"><i class="fa fa-check"></i><b>1.3</b> Cómo buscar dentro del libro</a></li>
+<li class="chapter" data-level="1.4" data-path="index.html"><a href="index.html#la-elección-de-r"><i class="fa fa-check"></i><b>1.4</b> La elección de <code>R</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#librerías-de-r-utilizadas-en-el-curso"><i class="fa fa-check"></i>Librerías de <code>R</code> utilizadas en el curso</a></li>
+</ul></li>
+<li class="chapter" data-level="1.5" data-path="index.html"><a href="index.html#las-virtudes-de-un-científico-de-datos"><i class="fa fa-check"></i><b>1.5</b> Las virtudes de un científico de datos</a></li>
+<li class="chapter" data-level="1.6" data-path="index.html"><a href="index.html#el-uso-de-la-ia-en-el-análisis-de-datos"><i class="fa fa-check"></i><b>1.6</b> El uso de la IA en el análisis de datos</a></li>
+<li class="chapter" data-level="1.7" data-path="index.html"><a href="index.html#ética-y-responsabilidad-en-el-análisis-de-datos"><i class="fa fa-check"></i><b>1.7</b> Ética y responsabilidad en el análisis de datos</a></li>
+<li class="chapter" data-level="1.8" data-path="index.html"><a href="index.html#la-trampa-del-pensamiento-binario-y-la-simplificación-de-la-realidad"><i class="fa fa-check"></i><b>1.8</b> La trampa del pensamiento binario y la simplificación de la realidad</a></li>
+<li class="chapter" data-level="1.9" data-path="index.html"><a href="index.html#el-principio-de-pareto-para-simplificar-los-datos"><i class="fa fa-check"></i><b>1.9</b> El principio de Pareto para simplificar los datos</a></li>
+<li class="chapter" data-level="1.10" data-path="index.html"><a href="index.html#la-tiranía-de-las-métricas"><i class="fa fa-check"></i><b>1.10</b> La tiranía de las métricas</a>
+<ul>
+<li class="chapter" data-level="1.10.1" data-path="index.html"><a href="index.html#el-ámbito-educativo-aprobar-no-es-aprender"><i class="fa fa-check"></i><b>1.10.1</b> El ámbito educativo: aprobar no es aprender</a></li>
+<li class="chapter" data-level="1.10.2" data-path="index.html"><a href="index.html#el-ámbito-de-la-gestión-pública-indicadores-de-empleo-y-de-sanidad"><i class="fa fa-check"></i><b>1.10.2</b> El ámbito de la gestión pública: indicadores de empleo y de sanidad</a></li>
+<li class="chapter" data-level="1.10.3" data-path="index.html"><a href="index.html#cómo-mitigar-la-tiranía-de-las-métricas"><i class="fa fa-check"></i><b>1.10.3</b> Cómo mitigar la tiranía de las métricas</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#referencias"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html"><i class="fa fa-check"></i><b>2</b> Aspectos básicos de <code>R</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#instalación-y-carga-de-librerías"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="2.1" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#tipos-y-estructuras-de-datos"><i class="fa fa-check"></i><b>2.1</b> Tipos y estructuras de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#tipos-de-datos"><i class="fa fa-check"></i>Tipos de datos</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#manipulación-de-strings"><i class="fa fa-check"></i>Manipulación de strings</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#manejo-de-fechas"><i class="fa fa-check"></i>Manejo de fechas</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#vectores"><i class="fa fa-check"></i>Vectores</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#dataframes-y-tibbles"><i class="fa fa-check"></i><code>Dataframes</code> y <code>Tibbles</code></a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#listas"><i class="fa fa-check"></i>Listas</a></li>
+</ul></li>
+<li class="chapter" data-level="2.2" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#funciones-en-r"><i class="fa fa-check"></i><b>2.2</b> Funciones en <code>R</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#argumentos-con-nombre-y-valores-por-defecto"><i class="fa fa-check"></i>Argumentos con nombre y valores por defecto</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#estructuras-de-control"><i class="fa fa-check"></i>Estructuras de control</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#operadores-lógicos"><i class="fa fa-check"></i>Operadores lógicos</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#ejemplos-de-funciones"><i class="fa fa-check"></i>Ejemplos de funciones</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#el-ámbito-de-las-funciones"><i class="fa fa-check"></i>El ámbito de las funciones</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#la-familia-de-funciones-apply"><i class="fa fa-check"></i>La familia de funciones apply</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#el-operador-de-pila-pipe-y"><i class="fa fa-check"></i>El operador de pila (pipe) <code>|&gt;</code> y <code>%&gt;%</code></a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#errores-comunes-de-principiante"><i class="fa fa-check"></i><b>2.3</b> Errores comunes de principiante</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#referencias-1"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="datos.html"><a href="datos.html"><i class="fa fa-check"></i><b>3</b> Procesado de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#instalación-y-carga-de-librerías-1"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="3.1" data-path="datos.html"><a href="datos.html#bases-de-datos"><i class="fa fa-check"></i><b>3.1</b> Bases de datos</a></li>
+<li class="chapter" data-level="3.2" data-path="datos.html"><a href="datos.html#formatos-de-ficheros-de-datos"><i class="fa fa-check"></i><b>3.2</b> Formatos de ficheros de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-csv"><i class="fa fa-check"></i>Formato CSV</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-tsv"><i class="fa fa-check"></i>Formato TSV</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-excel"><i class="fa fa-check"></i>Formato EXCEL</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-pc-axis"><i class="fa fa-check"></i>Formato PC-Axis</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-rds"><i class="fa fa-check"></i>Formato RDS</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-parquet"><i class="fa fa-check"></i>Formato Parquet</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-json"><i class="fa fa-check"></i>Formato JSON</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#texto-sin-formato"><i class="fa fa-check"></i>Texto sin formato</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="datos.html"><a href="datos.html#transformación-de-datos"><i class="fa fa-check"></i><b>3.3</b> Transformación de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#el-paquete-dplyr"><i class="fa fa-check"></i>El paquete <code>dplyr</code></a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#combinando-datos-de-varias-tablas"><i class="fa fa-check"></i>Combinando datos de varias tablas</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-largo-formato-ancho-y-tidy-data"><i class="fa fa-check"></i>Formato largo, formato ancho y <em>tidy data</em></a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#hacer-un-join-usando-una-tabla-auxiliar-pivote"><i class="fa fa-check"></i>Hacer un join usando una tabla auxiliar pivote</a></li>
+</ul></li>
+<li class="chapter" data-level="3.4" data-path="datos.html"><a href="datos.html#calidad-datos"><i class="fa fa-check"></i><b>3.4</b> Calidad de los datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#valores-faltantes-na"><i class="fa fa-check"></i>Valores faltantes (<code>NA</code>)</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#valores-duplicados"><i class="fa fa-check"></i>Valores duplicados</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#valores-atípicos-outliers"><i class="fa fa-check"></i>Valores atípicos (outliers)</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#consistencia-de-tipos"><i class="fa fa-check"></i>Consistencia de tipos</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#diagnóstico-rápido-skimr-janitor-y-naniar"><i class="fa fa-check"></i>Diagnóstico rápido: <code>skimr</code>, <code>janitor</code> y <code>naniar</code></a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#diagnóstico-en-formato-largo"><i class="fa fa-check"></i>Diagnóstico en formato largo</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#exportación-de-datos"><i class="fa fa-check"></i>Exportación de datos</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="datos.html"><a href="datos.html#análisis-exploratorio-inicial"><i class="fa fa-check"></i><b>3.5</b> Análisis exploratorio inicial</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#equivalencias-entre-r-base-y-tidyverse"><i class="fa fa-check"></i>Equivalencias entre R base y tidyverse</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#referencias-2"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html"><i class="fa fa-check"></i><b>4</b> Visualización estática de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#instalación-y-carga-de-librerías-2"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="4.1" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#la-gramática-de-los-gráficos"><i class="fa fa-check"></i><b>4.1</b> La gramática de los gráficos</a></li>
+<li class="chapter" data-level="4.2" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#anatomia-ggplot"><i class="fa fa-check"></i><b>4.2</b> Anatomía de un <code>ggplot</code>: construcción por capas</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#escala-logaritmica"><i class="fa fa-check"></i>La escala logarítmica</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#diagramas-de-barras"><i class="fa fa-check"></i><b>4.3</b> Diagramas de barras</a></li>
+<li class="chapter" data-level="4.4" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom-bar-agrupadas"><i class="fa fa-check"></i><b>4.4</b> Diagramas de barras agrupadas</a></li>
+<li class="chapter" data-level="4.5" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#gráficos-circulares"><i class="fa fa-check"></i><b>4.5</b> Gráficos circulares</a></li>
+<li class="chapter" data-level="4.6" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#gráficos-de-donuts"><i class="fa fa-check"></i><b>4.6</b> Gráficos de donuts</a></li>
+<li class="chapter" data-level="4.7" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#histogramas"><i class="fa fa-check"></i><b>4.7</b> Histogramas</a></li>
+<li class="chapter" data-level="4.8" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom-box"><i class="fa fa-check"></i><b>4.8</b> Diagramas de cajas (box-plots)</a></li>
+<li class="chapter" data-level="4.9" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom-point"><i class="fa fa-check"></i><b>4.9</b> Diagramas de dispersión (scatterplot)</a></li>
+<li class="chapter" data-level="4.10" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#ggpairs-para-comparar-variables"><i class="fa fa-check"></i><b>4.10</b> <code>ggpairs</code> para comparar variables</a></li>
+<li class="chapter" data-level="4.11" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom-line"><i class="fa fa-check"></i><b>4.11</b> Gráficos de líneas</a></li>
+<li class="chapter" data-level="4.12" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#gráficos-de-área"><i class="fa fa-check"></i><b>4.12</b> Gráficos de área</a></li>
+<li class="chapter" data-level="4.13" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#doble-eje-vertical"><i class="fa fa-check"></i><b>4.13</b> Doble eje vertical</a></li>
+<li class="chapter" data-level="4.14" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#anotaciones-y-etiquetas-en-los-gráficos"><i class="fa fa-check"></i><b>4.14</b> Anotaciones y etiquetas en los gráficos</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#annotate-para-añadir-texto-y-flechas"><i class="fa fa-check"></i><code>annotate</code> para añadir texto y flechas</a></li>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom_text-y-geom_label-para-etiquetar-puntos"><i class="fa fa-check"></i><code>geom_text</code> y <code>geom_label</code> para etiquetar puntos</a></li>
+</ul></li>
+<li class="chapter" data-level="4.15" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#combinando-gráficos"><i class="fa fa-check"></i><b>4.15</b> Combinando gráficos</a></li>
+<li class="chapter" data-level="4.16" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#heatmap"><i class="fa fa-check"></i><b>4.16</b> Mapas de calor</a></li>
+<li class="chapter" data-level="4.17" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#wordcloud"><i class="fa fa-check"></i><b>4.17</b> Wordcloud</a></li>
+<li class="chapter" data-level="4.18" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#colores"><i class="fa fa-check"></i><b>4.18</b> Colores</a></li>
+<li class="chapter" data-level="4.19" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#themes"><i class="fa fa-check"></i><b>4.19</b> <code>Themes</code></a>
+<ul>
+<li class="chapter" data-level="4.19.1" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#diseño-títulos-y-ejes"><i class="fa fa-check"></i><b>4.19.1</b> Diseño títulos y ejes</a></li>
+</ul></li>
+<li class="chapter" data-level="4.20" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#un-gráfico-pulido-de-referencia"><i class="fa fa-check"></i><b>4.20</b> Un gráfico pulido de referencia</a></li>
+<li class="chapter" data-level="4.21" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#una-tabla-pulida-de-referencia-gt"><i class="fa fa-check"></i><b>4.21</b> Una tabla pulida de referencia: <code>gt</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#color-condicional-en-gt-la-filosofía-de-capas"><i class="fa fa-check"></i>Color condicional en <code>gt</code>: la filosofía de capas</a></li>
+</ul></li>
+<li class="chapter" data-level="4.22" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#exportar-gráficos-con-ggsave"><i class="fa fa-check"></i><b>4.22</b> Exportar gráficos con <code>ggsave</code></a></li>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#referencias-3"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="series-temporales.html"><a href="series-temporales.html"><i class="fa fa-check"></i><b>5</b> Series temporales</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#instalación-y-carga-de-librerías-3"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="5.1" data-path="series-temporales.html"><a href="series-temporales.html#los-objetos-tsibble"><i class="fa fa-check"></i><b>5.1</b> Los objetos <code>tsibble</code></a></li>
+<li class="chapter" data-level="5.2" data-path="series-temporales.html"><a href="series-temporales.html#tsibble"><i class="fa fa-check"></i><b>5.2</b> Visualización</a></li>
+<li class="chapter" data-level="5.3" data-path="series-temporales.html"><a href="series-temporales.html#estacionalidad"><i class="fa fa-check"></i><b>5.3</b> Estacionalidad</a></li>
+<li class="chapter" data-level="5.4" data-path="series-temporales.html"><a href="series-temporales.html#correlacion"><i class="fa fa-check"></i><b>5.4</b> Correlación</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#definición"><i class="fa fa-check"></i>Definición</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#de-la-correlación-a-la-autocorrelación"><i class="fa fa-check"></i>De la correlación a la autocorrelación</a></li>
+</ul></li>
+<li class="chapter" data-level="5.5" data-path="series-temporales.html"><a href="series-temporales.html#acf"><i class="fa fa-check"></i><b>5.5</b> Función de autocorrelación (ACF)</a></li>
+<li class="chapter" data-level="5.6" data-path="series-temporales.html"><a href="series-temporales.html#descomposicion"><i class="fa fa-check"></i><b>5.6</b> Descomposición de una serie temporal</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#el-método-stl-cómo-se-calcula-la-descomposición"><i class="fa fa-check"></i>El método STL: cómo se calcula la descomposición</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#diagnóstico-de-residuos-de-la-descomposición-stl"><i class="fa fa-check"></i>Diagnóstico de residuos de la descomposición STL</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#doble-estacionalidad-preview"><i class="fa fa-check"></i>Doble estacionalidad</a></li>
+</ul></li>
+<li class="chapter" data-level="5.7" data-path="series-temporales.html"><a href="series-temporales.html#predicción"><i class="fa fa-check"></i><b>5.7</b> Predicción</a></li>
+<li class="chapter" data-level="5.8" data-path="series-temporales.html"><a href="series-temporales.html#suavizado-exponencial-ets"><i class="fa fa-check"></i><b>5.8</b> Suavizado exponencial ETS</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#promediado"><i class="fa fa-check"></i>Promediado ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#suavizado-y-tendencia"><i class="fa fa-check"></i>Suavizado y tendencia ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#modelo-amortiguado"><i class="fa fa-check"></i>Modelo amortiguado ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estacionalidad-1"><i class="fa fa-check"></i>Estacionalidad ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#intervalos-teoricos"><i class="fa fa-check"></i>Estimación óptima</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#diagnóstico-de-residuos-del-modelo-ets"><i class="fa fa-check"></i>Diagnóstico de residuos del modelo ETS</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="series-temporales.html"><a href="series-temporales.html#el-modelo-arima"><i class="fa fa-check"></i><b>5.9</b> El modelo ARIMA</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#modelo-autorregresivo-ar"><i class="fa fa-check"></i>Modelo autorregresivo (AR) ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estacionariedad"><i class="fa fa-check"></i>Derivadas y estacionariedad ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#arimapdq"><i class="fa fa-check"></i>ARIMA(p,d,q) ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#arimapdqpdq_m"><i class="fa fa-check"></i>ARIMA(p,d,q)(P,D,Q)<span class="math inline">\(_m\)</span> ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#predicción-con-arima"><i class="fa fa-check"></i>Predicción con ARIMA ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estimacion-optima-arima"><i class="fa fa-check"></i>Estimación óptima</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#diagnóstico-de-residuos-del-modelo-arima"><i class="fa fa-check"></i>Diagnóstico de residuos del modelo ARIMA</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#transformación-de-la-serie-el-uso-de-log"><i class="fa fa-check"></i>Transformación de la serie: el uso de <code>log()</code></a></li>
+</ul></li>
+<li class="chapter" data-level="5.10" data-path="series-temporales.html"><a href="series-temporales.html#doble-estacionalidad"><i class="fa fa-check"></i><b>5.10</b> Gestión de la doble estacionalidad</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estrategia-1-descomposición-stl"><i class="fa fa-check"></i>Estrategia 1: descomposición STL</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estrategia-2-regresión-armónica-dinámica-series-de-fourier"><i class="fa fa-check"></i>Estrategia 2: regresión armónica dinámica (series de Fourier)</a></li>
+</ul></li>
+<li class="chapter" data-level="5.11" data-path="series-temporales.html"><a href="series-temporales.html#stl-arima"><i class="fa fa-check"></i><b>5.11</b> Predicción combinando STL y ARIMA</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#una-serie-sin-estacionalidad-el-pib-de-china"><i class="fa fa-check"></i>Una serie sin estacionalidad: el PIB de China</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#una-serie-estacional-la-llegada-de-pasajeros"><i class="fa fa-check"></i>Una serie estacional: la llegada de pasajeros</a></li>
+</ul></li>
+<li class="chapter" data-level="5.12" data-path="series-temporales.html"><a href="series-temporales.html#comparacion-modelos"><i class="fa fa-check"></i><b>5.12</b> Comparación de modelos</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#el-aicc-compara-modelos-de-la-misma-clase"><i class="fa fa-check"></i>El AICc compara modelos de la misma clase</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#comparar-entre-métodos-la-desviación-típica-de-los-residuos"><i class="fa fa-check"></i>Comparar entre métodos: la desviación típica de los residuos</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#residuos-ajuste"><i class="fa fa-check"></i>Los residuos del ajuste: <code>aedv_residuos()</code></a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#métricas-del-ajuste-del-arima-rmse-mae-y-mase"><i class="fa fa-check"></i>Métricas del ajuste del ARIMA: RMSE, MAE y MASE</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#tabla-comparativa-de-los-tres-métodos"><i class="fa fa-check"></i>Tabla comparativa de los tres métodos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.13" data-path="series-temporales.html"><a href="series-temporales.html#cv-temporal"><i class="fa fa-check"></i><b>5.13</b> Validación cruzada temporal</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#pib-de-china-validación-cruzada-con-arima-y-stl-arima"><i class="fa fa-check"></i>PIB de China: validación cruzada con ARIMA y STL + ARIMA</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#llegada-de-pasajeros-validación-cruzada-con-arima-y-stl-arima"><i class="fa fa-check"></i>Llegada de pasajeros: validación cruzada con ARIMA y STL + ARIMA</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#métricas-por-horizonte-de-predicción"><i class="fa fa-check"></i>Métricas por horizonte de predicción</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#intervalos-no-parametricos"><i class="fa fa-check"></i>Predicción a partir de la validación cruzada temporal con intervalos de confianza no paramétricos por horizonte</a></li>
+</ul></li>
+<li class="chapter" data-level="5.14" data-path="series-temporales.html"><a href="series-temporales.html#rellenar-huecos"><i class="fa fa-check"></i><b>5.14</b> Rellenar huecos en una serie temporal y sustituir datos anómalos</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#cambiar-la-frecuencia-de-una-serie"><i class="fa fa-check"></i>Cambiar la frecuencia de una serie</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#interpolación-de-un-hueco-con-estacionalidad-semanal-y-calendario"><i class="fa fa-check"></i>Interpolación de un hueco con estacionalidad semanal y calendario ⚠️</a></li>
+</ul></li>
+<li class="chapter" data-level="5.15" data-path="series-temporales.html"><a href="series-temporales.html#guia-practica"><i class="fa fa-check"></i><b>5.15</b> Guía práctica: cómo abordar una serie temporal</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#referencias-4"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html"><i class="fa fa-check"></i><b>6</b> Visualización dinámica</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#instalación-y-carga-de-librerías-4"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="6.1" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#diagramas-de-barras-interactivos"><i class="fa fa-check"></i><b>6.1</b> Diagramas de barras interactivos</a></li>
+<li class="chapter" data-level="6.2" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-circulares-interactivos"><i class="fa fa-check"></i><b>6.2</b> Gráficos circulares interactivos</a></li>
+<li class="chapter" data-level="6.3" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-de-donuts-interactivos"><i class="fa fa-check"></i><b>6.3</b> Gráficos de donuts interactivos</a></li>
+<li class="chapter" data-level="6.4" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#diagramas-de-cajas-interactivos"><i class="fa fa-check"></i><b>6.4</b> Diagramas de cajas interactivos</a></li>
+<li class="chapter" data-level="6.5" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#diagramas-de-dispersión-interactivos"><i class="fa fa-check"></i><b>6.5</b> Diagramas de dispersión interactivos</a></li>
+<li class="chapter" data-level="6.6" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#combinando-gráficos-interactivos-con-subplot"><i class="fa fa-check"></i><b>6.6</b> Combinando gráficos interactivos con <code>subplot</code></a></li>
+<li class="chapter" data-level="6.7" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-interactivos-con-highcharter"><i class="fa fa-check"></i><b>6.7</b> Gráficos interactivos con <code>highcharter</code></a></li>
+<li class="chapter" data-level="6.8" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-de-línea-interactivos"><i class="fa fa-check"></i><b>6.8</b> Gráficos de línea interactivos</a></li>
+<li class="chapter" data-level="6.9" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapas-de-calor-interactivo"><i class="fa fa-check"></i><b>6.9</b> Mapas de calor interactivo</a></li>
+<li class="chapter" data-level="6.10" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#series-temporales-interactivas-y-gráficos-de-área"><i class="fa fa-check"></i><b>6.10</b> Series temporales interactivas y gráficos de área</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#representación-interactiva-de-una-predicción"><i class="fa fa-check"></i>Representación interactiva de una predicción</a></li>
+</ul></li>
+<li class="chapter" data-level="6.11" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapas-interactivos-con-leaflet"><i class="fa fa-check"></i><b>6.11</b> Mapas interactivos con <code>leaflet</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#países-del-mundo"><i class="fa fa-check"></i>Países del mundo</a></li>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#datos-de-canarias"><i class="fa fa-check"></i>Datos de Canarias</a></li>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#datos-de-españa"><i class="fa fa-check"></i>Datos de España</a></li>
+</ul></li>
+<li class="chapter" data-level="6.12" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapas-con-openstreetmap"><i class="fa fa-check"></i><b>6.12</b> Mapas con OpenStreetMap</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#control-de-capas-en-mapas"><i class="fa fa-check"></i>Control de capas en mapas</a></li>
+</ul></li>
+<li class="chapter" data-level="6.13" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapas-coropléticos"><i class="fa fa-check"></i><b>6.13</b> Mapas coropléticos</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapa-coroplético-de-españa-por-comunidades-autónomas"><i class="fa fa-check"></i>Mapa coroplético de España por comunidades autónomas</a></li>
+</ul></li>
+<li class="chapter" data-level="6.14" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-animados"><i class="fa fa-check"></i><b>6.14</b> Gráficos animados</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#otras-transiciones-de-gganimate"><i class="fa fa-check"></i>Otras transiciones de <code>gganimate</code></a></li>
+</ul></li>
+<li class="chapter" data-level="6.15" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#visualización-dinámica-de-tablas"><i class="fa fa-check"></i><b>6.15</b> Visualización dinámica de tablas</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#formato-condicional-en-tablas"><i class="fa fa-check"></i>Formato condicional en tablas</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#referencias-5"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html"><i class="fa fa-check"></i><b>7</b> Cuadros de mando (dashboards)</a>
+<ul>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#instalación-y-carga-de-librerías-5"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="7.1" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#principios-de-diseño-de-cuadros-de-mando"><i class="fa fa-check"></i><b>7.1</b> Principios de diseño de cuadros de mando</a></li>
+<li class="chapter" data-level="7.2" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#la-estructura-de-un-cuadro-de-mando"><i class="fa fa-check"></i><b>7.2</b> La estructura de un cuadro de mando</a></li>
+<li class="chapter" data-level="7.3" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#ejemplo-básico"><i class="fa fa-check"></i><b>7.3</b> Ejemplo básico</a></li>
+<li class="chapter" data-level="7.4" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#funciones-reactivas-y-procesado-de-datos"><i class="fa fa-check"></i><b>7.4</b> Funciones reactivas y procesado de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#funciones-de-renderizado"><i class="fa fa-check"></i>Funciones de renderizado</a></li>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#valuebox-para-indicadores-clave"><i class="fa fa-check"></i><code>valueBox</code> para indicadores clave</a></li>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#tablas-interactivas-con-dtrenderdatatable"><i class="fa fa-check"></i>Tablas interactivas con <code>DT::renderDataTable</code></a></li>
+</ul></li>
+<li class="chapter" data-level="7.5" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#ejemplo-organización-cuadro-de-mandos-completo"><i class="fa fa-check"></i><b>7.5</b> Ejemplo organización cuadro de mandos completo</a></li>
+<li class="chapter" data-level="7.6" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#cuadro-de-mandos-con-hchart"><i class="fa fa-check"></i><b>7.6</b> Cuadro de mandos con <code>hchart</code></a></li>
+<li class="chapter" data-level="7.7" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#cuadro-de-mandos-con-leaflet"><i class="fa fa-check"></i><b>7.7</b> Cuadro de mandos con <code>Leaflet</code></a></li>
+<li class="chapter" data-level="7.8" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#opciones-de-configuración"><i class="fa fa-check"></i><b>7.8</b> Opciones de configuración</a></li>
+<li class="chapter" data-level="7.9" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#exploración-de-datos-multidimensionales"><i class="fa fa-check"></i><b>7.9</b> Exploración de datos multidimensionales</a>
+<ul>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#interfaz-que-depende-de-la-propia-interfaz"><i class="fa fa-check"></i>Interfaz que depende de la propia interfaz</a></li>
+</ul></li>
+<li class="chapter" data-level="7.10" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#predicción-de-series-temporales"><i class="fa fa-check"></i><b>7.10</b> Predicción de series temporales</a></li>
+<li class="chapter" data-level="7.11" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#rendimiento-de-los-cuadros-de-mando"><i class="fa fa-check"></i><b>7.11</b> Rendimiento de los cuadros de mando</a></li>
+<li class="chapter" data-level="7.12" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#publicar-un-cuadro-de-mando"><i class="fa fa-check"></i><b>7.12</b> Publicar un cuadro de mando</a></li>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#referencias-6"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="analisis-atributos.html"><a href="analisis-atributos.html"><i class="fa fa-check"></i><b>8</b> Análisis de atributos</a>
+<ul>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#instalación-y-carga-de-librerías-6"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="8.1" data-path="analisis-atributos.html"><a href="analisis-atributos.html#introducción-1"><i class="fa fa-check"></i><b>8.1</b> Introducción</a></li>
+<li class="chapter" data-level="8.2" data-path="analisis-atributos.html"><a href="analisis-atributos.html#eleccion-atributos"><i class="fa fa-check"></i><b>8.2</b> La elección de los atributos en datos multidimensionales</a></li>
+<li class="chapter" data-level="8.3" data-path="analisis-atributos.html"><a href="analisis-atributos.html#relación-entre-dos-variables"><i class="fa fa-check"></i><b>8.3</b> Relación entre dos variables</a>
+<ul>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#correlación"><i class="fa fa-check"></i>Correlación</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#recta-de-regresión"><i class="fa fa-check"></i>Recta de regresión</a></li>
+</ul></li>
+<li class="chapter" data-level="8.4" data-path="analisis-atributos.html"><a href="analisis-atributos.html#yeo-johnson-color"><i class="fa fa-check"></i><b>8.4</b> La transformada Yeo-Johnson</a></li>
+<li class="chapter" data-level="8.5" data-path="analisis-atributos.html"><a href="analisis-atributos.html#la-matriz-de-correlación"><i class="fa fa-check"></i><b>8.5</b> La matriz de correlación</a>
+<ul>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#matriz-de-correlación-tras-normalizar-con-yeo-johnson"><i class="fa fa-check"></i>Matriz de correlación tras normalizar con Yeo-Johnson</a></li>
+</ul></li>
+<li class="chapter" data-level="8.6" data-path="analisis-atributos.html"><a href="analisis-atributos.html#análisis-de-componentes-principales-pca"><i class="fa fa-check"></i><b>8.6</b> Análisis de componentes principales (PCA)</a>
+<ul>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#fundamento-teórico"><i class="fa fa-check"></i>Fundamento teórico ⚠️</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#cálculo-pca-con-prcomp"><i class="fa fa-check"></i>Cálculo PCA con <code>prcomp</code></a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#visualización-pca"><i class="fa fa-check"></i>Visualización PCA</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#criterios-para-elegir-el-número-de-componentes"><i class="fa fa-check"></i>Criterios para elegir el número de componentes</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#interpretación-de-los-loadings"><i class="fa fa-check"></i>Interpretación de los loadings</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#biplot-del-pca-todos-los-indicadores"><i class="fa fa-check"></i>Biplot del PCA (todos los indicadores)</a></li>
+</ul></li>
+<li class="chapter" data-level="8.7" data-path="analisis-atributos.html"><a href="analisis-atributos.html#mas-alla-acp"><i class="fa fa-check"></i><b>8.7</b> Aplicación del PCA: agrupación con k-means</a></li>
+<li class="chapter" data-level="8.8" data-path="analisis-atributos.html"><a href="analisis-atributos.html#guia-practica-atributos"><i class="fa fa-check"></i><b>8.8</b> Guía práctica: cómo abordar un análisis de atributos</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#referencias-7"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html"><i class="fa fa-check"></i>Apéndice 1. Sintaxis de Markdown</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-de-texto-con-pandoc"><i class="fa fa-check"></i>Formato de texto con Pandoc</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-de-negritas-itálicas-y-código"><i class="fa fa-check"></i>Formato de <strong>negritas</strong>, <em>itálicas</em> y <code>código</code></a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-cabeceras-de-las-secciones-y-subsecciones"><i class="fa fa-check"></i>Formato cabeceras de las secciones y subsecciones</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-listas-numeradas"><i class="fa fa-check"></i>Formato listas numeradas</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-listas-con-puntos"><i class="fa fa-check"></i>Formato listas con puntos</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-listas-anidadas"><i class="fa fa-check"></i>Formato listas anidadas</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-línea-horizontal"><i class="fa fa-check"></i>Formato línea horizontal</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-tablas"><i class="fa fa-check"></i>Formato tablas</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-enlaces-web"><i class="fa fa-check"></i>Formato enlaces web</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-inserción-imagen"><i class="fa fa-check"></i>Formato inserción imagen</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#fórmulas-matemáticas-con-latex"><i class="fa fa-check"></i>Fórmulas matemáticas con LaTeX</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#fórmulas-inline"><i class="fa fa-check"></i>Fórmulas inline</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#fórmulas-en-bloque"><i class="fa fa-check"></i>Fórmulas en bloque</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#símbolos-y-operaciones-habituales"><i class="fa fa-check"></i>Símbolos y operaciones habituales</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#ejemplo-de-fórmula-compleja"><i class="fa fa-check"></i>Ejemplo de fórmula compleja</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#códigos-en-el-fichero-markdown"><i class="fa fa-check"></i>Códigos en el fichero Markdown</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#cabecera-del-fichero-markdown"><i class="fa fa-check"></i>Cabecera del fichero Markdown</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#fragmentos-de-código-chunks"><i class="fa fa-check"></i>Fragmentos de código (<code>chunks</code>)</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#código-r-inline"><i class="fa fa-check"></i>Código R inline</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#inclusión-de-ficheros-externos-con-child"><i class="fa fa-check"></i>Inclusión de ficheros externos con <code>child</code></a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#referencias-cruzadas-en-bookdown"><i class="fa fa-check"></i>Referencias cruzadas en bookdown</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#referencias-a-figuras"><i class="fa fa-check"></i>Referencias a figuras</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#referencias-a-tablas"><i class="fa fa-check"></i>Referencias a tablas</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#referencias-a-secciones"><i class="fa fa-check"></i>Referencias a secciones</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#bloques-destacados-callout-blocks"><i class="fa fa-check"></i>Bloques destacados (callout blocks)</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#el-modelo-de-memoria-del-proyecto"><i class="fa fa-check"></i>El modelo de memoria del proyecto</a></li>
+</ul></li>
+<li class="divider"></li>
+<li><a href="https://github.com/rstudio/bookdown" target="blank">Published with bookdown</a></li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Análisis Exploratorio de Datos y Visualización</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<script src="fuse/fuse.min.js"></script>
+<script src="search_index.js"></script>
+<div id="apendice-markdown" class="section level1 unnumbered hasAnchor">
+<h1>Apéndice 1. Sintaxis de Markdown<a href="apendice-markdown.html#apendice-markdown" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>Fecha de compilación: 2026-11-08</p>
+<p>Este apéndice recoge la sintaxis básica de <code>R Markdown</code> que se utiliza a lo largo del libro. Gran parte de esta referencia también está disponible en RStudio a través de la opción <code>Markdown quick reference</code> del menú de ayuda. Como referencia rápida puede consultarse también la <a href="https://rstudio.github.io/cheatsheets/translations/spanish/rmarkdown_es.pdf">ficha resumen de R Markdown</a>.</p>
+<blockquote>
+<p><strong>Nota sobre Quarto.</strong> <a href="https://quarto.org/">Quarto</a> (<code>.qmd</code>) es el sucesor de RMarkdown desarrollado por Posit (antes RStudio). Utiliza una sintaxis muy similar, pero incorpora mejoras como soporte nativo para múltiples lenguajes (R, Python, Julia, Observable), cuadros de mando, presentaciones y publicaciones web. La mayor parte de la sintaxis presentada en este apéndice es directamente compatible con Quarto. Para nuevos proyectos, se recomienda considerar Quarto como alternativa.</p>
+</blockquote>
+<div id="formato-de-texto-con-pandoc" class="section level2 unnumbered hasAnchor">
+<h2>Formato de texto con Pandoc<a href="apendice-markdown.html#formato-de-texto-con-pandoc" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="formato-de-negritas-itálicas-y-código" class="section level3 unnumbered hasAnchor">
+<h3>Formato de <strong>negritas</strong>, <em>itálicas</em> y <code>código</code><a href="apendice-markdown.html#formato-de-negritas-itálicas-y-código" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb799"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb799-1"><a href="apendice-markdown.html#cb799-1" tabindex="-1"></a>**negritas**, *itálicas* y `código`</span></code></pre></div>
+</div>
+<div id="formato-cabeceras-de-las-secciones-y-subsecciones" class="section level3 unnumbered hasAnchor">
+<h3>Formato cabeceras de las secciones y subsecciones<a href="apendice-markdown.html#formato-cabeceras-de-las-secciones-y-subsecciones" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb800"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb800-1"><a href="apendice-markdown.html#cb800-1" tabindex="-1"></a> # Título sección</span>
+<span id="cb800-2"><a href="apendice-markdown.html#cb800-2" tabindex="-1"></a> ## Título subsección</span>
+<span id="cb800-3"><a href="apendice-markdown.html#cb800-3" tabindex="-1"></a> ### Título subsubsección</span></code></pre></div>
+</div>
+<div id="formato-listas-numeradas" class="section level3 unnumbered hasAnchor">
+<h3>Formato listas numeradas<a href="apendice-markdown.html#formato-listas-numeradas" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb801"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb801-1"><a href="apendice-markdown.html#cb801-1" tabindex="-1"></a>1. item 1</span>
+<span id="cb801-2"><a href="apendice-markdown.html#cb801-2" tabindex="-1"></a>1. item 2</span></code></pre></div>
+<p>Resultado compilado:</p>
+<ol style="list-style-type: decimal">
+<li>item 1</li>
+<li>item 2</li>
+</ol>
+</div>
+<div id="formato-listas-con-puntos" class="section level3 unnumbered hasAnchor">
+<h3>Formato listas con puntos<a href="apendice-markdown.html#formato-listas-con-puntos" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb802"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb802-1"><a href="apendice-markdown.html#cb802-1" tabindex="-1"></a>+ item 1</span>
+<span id="cb802-2"><a href="apendice-markdown.html#cb802-2" tabindex="-1"></a>+ item 2</span></code></pre></div>
+<p>Resultado compilado:</p>
+<ul>
+<li>item 1</li>
+<li>item 2</li>
+</ul>
+</div>
+<div id="formato-listas-anidadas" class="section level3 unnumbered hasAnchor">
+<h3>Formato listas anidadas<a href="apendice-markdown.html#formato-listas-anidadas" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Los elementos de la sublista se escriben con 4 espacios en blanco como margen por la izquierda:</p>
+<div class="sourceCode" id="cb803"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb803-1"><a href="apendice-markdown.html#cb803-1" tabindex="-1"></a>1. item 1</span>
+<span id="cb803-2"><a href="apendice-markdown.html#cb803-2" tabindex="-1"></a>    + item 1.1</span>
+<span id="cb803-3"><a href="apendice-markdown.html#cb803-3" tabindex="-1"></a>    + item 1.2</span>
+<span id="cb803-4"><a href="apendice-markdown.html#cb803-4" tabindex="-1"></a>1. item 2</span></code></pre></div>
+<p>Resultado compilado:</p>
+<ol style="list-style-type: decimal">
+<li>item 1
+<ul>
+<li>item 1.1</li>
+<li>item 1.2</li>
+</ul></li>
+<li>item 2</li>
+</ol>
+</div>
+<div id="formato-línea-horizontal" class="section level3 unnumbered hasAnchor">
+<h3>Formato línea horizontal<a href="apendice-markdown.html#formato-línea-horizontal" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb804"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb804-1"><a href="apendice-markdown.html#cb804-1" tabindex="-1"></a>****</span></code></pre></div>
+<p>Resultado compilado:</p>
+<hr />
+</div>
+<div id="formato-tablas" class="section level3 unnumbered hasAnchor">
+<h3>Formato tablas<a href="apendice-markdown.html#formato-tablas" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb805"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb805-1"><a href="apendice-markdown.html#cb805-1" tabindex="-1"></a>+---------------+---------------+--------------------+</span>
+<span id="cb805-2"><a href="apendice-markdown.html#cb805-2" tabindex="-1"></a>| A             | B             | C                  |</span>
+<span id="cb805-3"><a href="apendice-markdown.html#cb805-3" tabindex="-1"></a>+===============+===============+====================+</span>
+<span id="cb805-4"><a href="apendice-markdown.html#cb805-4" tabindex="-1"></a>| A0            | B1            | - C10              |</span>
+<span id="cb805-5"><a href="apendice-markdown.html#cb805-5" tabindex="-1"></a>|               |               | - C11              |</span>
+<span id="cb805-6"><a href="apendice-markdown.html#cb805-6" tabindex="-1"></a>+---------------+---------------+--------------------+</span>
+<span id="cb805-7"><a href="apendice-markdown.html#cb805-7" tabindex="-1"></a>| A1            | B2            | - C20              |</span>
+<span id="cb805-8"><a href="apendice-markdown.html#cb805-8" tabindex="-1"></a>|               |               | - C21              |</span>
+<span id="cb805-9"><a href="apendice-markdown.html#cb805-9" tabindex="-1"></a>+---------------+---------------+--------------------+</span></code></pre></div>
+<p>Resultado compilado:</p>
+<table style="width:74%;">
+<colgroup>
+<col width="22%" />
+<col width="22%" />
+<col width="29%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>A</th>
+<th>B</th>
+<th>C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A0</td>
+<td>B1</td>
+<td><ul>
+<li>C10</li>
+<li>C11</li>
+</ul></td>
+</tr>
+<tr class="even">
+<td>A1</td>
+<td>B2</td>
+<td><ul>
+<li>C20</li>
+<li>C21</li>
+</ul></td>
+</tr>
+</tbody>
+</table>
+<p>Construcción de una tabla formateada a partir de un <code>tibble</code> mediante <code>knitr::kable</code>:</p>
+<div class="sourceCode" id="cb806"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb806-1"><a href="apendice-markdown.html#cb806-1" tabindex="-1"></a><span class="fu">tibble</span>( <span class="co"># tabla de ejemplo</span></span>
+<span id="cb806-2"><a href="apendice-markdown.html#cb806-2" tabindex="-1"></a>  año<span class="ot">=</span><span class="fu">c</span>(<span class="dv">1985</span>,<span class="dv">2000</span>,<span class="dv">2015</span>),</span>
+<span id="cb806-3"><a href="apendice-markdown.html#cb806-3" tabindex="-1"></a>  España<span class="ot">=</span><span class="fu">c</span>(<span class="fl">38.734</span>,<span class="fl">40.75</span>,<span class="fl">46.122</span>),</span>
+<span id="cb806-4"><a href="apendice-markdown.html#cb806-4" tabindex="-1"></a>  <span class="at">Francia=</span><span class="fu">c</span>(<span class="fl">55.38</span>,<span class="fl">59.387</span>,<span class="fl">64.395</span>),</span>
+<span id="cb806-5"><a href="apendice-markdown.html#cb806-5" tabindex="-1"></a>  <span class="at">Alemania=</span><span class="fu">c</span>(<span class="fl">77.57</span>,<span class="fl">81.896</span>,<span class="fl">80.689</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb806-6"><a href="apendice-markdown.html#cb806-6" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>( <span class="at">caption =</span> <span class="st">&quot;Población anual en millones&quot;</span>) <span class="co"># tabla formateada</span></span></code></pre></div>
+<table>
+<caption><span id="tab:unnamed-chunk-234">Table 8.4: </span>Población anual en millones</caption>
+<thead>
+<tr class="header">
+<th align="right">año</th>
+<th align="right">España</th>
+<th align="right">Francia</th>
+<th align="right">Alemania</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1985</td>
+<td align="right">38.734</td>
+<td align="right">55.380</td>
+<td align="right">77.570</td>
+</tr>
+<tr class="even">
+<td align="right">2000</td>
+<td align="right">40.750</td>
+<td align="right">59.387</td>
+<td align="right">81.896</td>
+</tr>
+<tr class="odd">
+<td align="right">2015</td>
+<td align="right">46.122</td>
+<td align="right">64.395</td>
+<td align="right">80.689</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="formato-enlaces-web" class="section level3 unnumbered hasAnchor">
+<h3>Formato enlaces web<a href="apendice-markdown.html#formato-enlaces-web" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb807"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb807-1"><a href="apendice-markdown.html#cb807-1" tabindex="-1"></a>[enlace web](https://www.google.es/)</span></code></pre></div>
+<p>Resultado compilado:</p>
+<p><a href="https://www.google.es/">enlace web</a></p>
+</div>
+<div id="formato-inserción-imagen" class="section level3 unnumbered hasAnchor">
+<h3>Formato inserción imagen<a href="apendice-markdown.html#formato-inserción-imagen" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb808"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb808-1"><a href="apendice-markdown.html#cb808-1" tabindex="-1"></a>![Título imagen](imagenes-externas/Delmond.png){ width=50% }</span></code></pre></div>
+<p>Resultado compilado:</p>
+<div class="float">
+<img src="imagenes-externas/Delmond.png" style="width:50.0%" alt="Título imagen" />
+<div class="figcaption">Título imagen</div>
+</div>
+</div>
+</div>
+<div id="fórmulas-matemáticas-con-latex" class="section level2 unnumbered hasAnchor">
+<h2>Fórmulas matemáticas con LaTeX<a href="apendice-markdown.html#fórmulas-matemáticas-con-latex" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>RMarkdown permite insertar fórmulas matemáticas usando la sintaxis de LaTeX. Las fórmulas pueden aparecer dentro del texto (<em>inline</em>) o en un bloque separado (<em>display</em>).</p>
+<div id="fórmulas-inline" class="section level3 unnumbered hasAnchor">
+<h3>Fórmulas inline<a href="apendice-markdown.html#fórmulas-inline" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Para insertar una fórmula dentro del texto se encierra entre signos de dólar simples:</p>
+<div class="sourceCode" id="cb809"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb809-1"><a href="apendice-markdown.html#cb809-1" tabindex="-1"></a>La famosa ecuación de Einstein es $E = mc^2$ y la identidad de Euler $e^{i\pi} + 1 = 0$.</span></code></pre></div>
+<p>Resultado compilado: La famosa ecuación de Einstein es <span class="math inline">\(E = mc^2\)</span> y la identidad de Euler <span class="math inline">\(e^{i\pi} + 1 = 0\)</span>.</p>
+</div>
+<div id="fórmulas-en-bloque" class="section level3 unnumbered hasAnchor">
+<h3>Fórmulas en bloque<a href="apendice-markdown.html#fórmulas-en-bloque" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Para fórmulas centradas en su propia línea se usan dobles signos de dólar:</p>
+<div class="sourceCode" id="cb810"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb810-1"><a href="apendice-markdown.html#cb810-1" tabindex="-1"></a>$$</span>
+<span id="cb810-2"><a href="apendice-markdown.html#cb810-2" tabindex="-1"></a>\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i</span>
+<span id="cb810-3"><a href="apendice-markdown.html#cb810-3" tabindex="-1"></a>$$</span></code></pre></div>
+<p>Resultado compilado:</p>
+<p><span class="math display">\[
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+\]</span></p>
+</div>
+<div id="símbolos-y-operaciones-habituales" class="section level3 unnumbered hasAnchor">
+<h3>Símbolos y operaciones habituales<a href="apendice-markdown.html#símbolos-y-operaciones-habituales" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>A continuación se muestran los códigos LaTeX más usados con su resultado:</p>
+<ul>
+<li>Fracción: <code>\frac{a}{b}</code> → <span class="math inline">\(\frac{a}{b}\)</span></li>
+<li>Subíndice: <code>x_{i}</code> → <span class="math inline">\(x_{i}\)</span></li>
+<li>Superíndice: <code>x^{2}</code> → <span class="math inline">\(x^{2}\)</span></li>
+<li>Raíz cuadrada: <code>\sqrt{x}</code> → <span class="math inline">\(\sqrt{x}\)</span></li>
+<li>Sumatorio: <code>\sum_{i=1}^{n} x_i</code> → <span class="math inline">\(\sum_{i=1}^{n} x_i\)</span></li>
+<li>Producto: <code>\prod_{i=1}^{n} x_i</code> → <span class="math inline">\(\prod_{i=1}^{n} x_i\)</span></li>
+<li>Integral: <code>\int_{a}^{b} f(x)\,dx</code> → <span class="math inline">\(\int_{a}^{b} f(x)\,dx\)</span></li>
+<li>Letras griegas: <code>\alpha, \beta, \gamma, \lambda, \sigma, \mu, \pi</code> → <span class="math inline">\(\alpha, \beta, \gamma, \lambda, \sigma, \mu, \pi\)</span></li>
+<li>Desigualdades: <code>\leq, \geq, \neq</code> → <span class="math inline">\(\leq, \geq, \neq\)</span></li>
+<li>Aproximación: <code>\approx</code> → <span class="math inline">\(\approx\)</span></li>
+<li>Pertenencia: <code>\in</code> → <span class="math inline">\(\in\)</span></li>
+<li>Infinito: <code>\infty</code> → <span class="math inline">\(\infty\)</span></li>
+<li>Puntos suspensivos: <code>\cdots, \ldots</code> → <span class="math inline">\(\cdots, \ldots\)</span></li>
+<li>Matriz: <code>\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}</code> → <span class="math inline">\(\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}\)</span></li>
+</ul>
+</div>
+<div id="ejemplo-de-fórmula-compleja" class="section level3 unnumbered hasAnchor">
+<h3>Ejemplo de fórmula compleja<a href="apendice-markdown.html#ejemplo-de-fórmula-compleja" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>La fórmula de la correlación que usamos en el curso se escribiría así:</p>
+<div class="sourceCode" id="cb811"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb811-1"><a href="apendice-markdown.html#cb811-1" tabindex="-1"></a>$$</span>
+<span id="cb811-2"><a href="apendice-markdown.html#cb811-2" tabindex="-1"></a>r = \frac{\sum_{k=1}^{m}(x_k - \bar{x})(y_k - \bar{y})}</span>
+<span id="cb811-3"><a href="apendice-markdown.html#cb811-3" tabindex="-1"></a>{\sqrt{\sum_{k=1}^{m}(x_k - \bar{x})^2 \sum_{k=1}^{m}(y_k - \bar{y})^2}}</span>
+<span id="cb811-4"><a href="apendice-markdown.html#cb811-4" tabindex="-1"></a>$$</span></code></pre></div>
+<p>Resultado compilado:</p>
+<p><span class="math display">\[
+r = \frac{\sum_{k=1}^{m}(x_k - \bar{x})(y_k - \bar{y})}
+{\sqrt{\sum_{k=1}^{m}(x_k - \bar{x})^2 \sum_{k=1}^{m}(y_k - \bar{y})^2}}
+\]</span></p>
+</div>
+</div>
+<div id="códigos-en-el-fichero-markdown" class="section level2 unnumbered hasAnchor">
+<h2>Códigos en el fichero Markdown<a href="apendice-markdown.html#códigos-en-el-fichero-markdown" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="cabecera-del-fichero-markdown" class="section level3 unnumbered hasAnchor">
+<h3>Cabecera del fichero Markdown<a href="apendice-markdown.html#cabecera-del-fichero-markdown" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<div class="sourceCode" id="cb812"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb812-1"><a href="apendice-markdown.html#cb812-1" tabindex="-1"></a>---</span>
+<span id="cb812-2"><a href="apendice-markdown.html#cb812-2" tabindex="-1"></a>title: &quot;Mi título del trabajo&quot;</span>
+<span id="cb812-3"><a href="apendice-markdown.html#cb812-3" tabindex="-1"></a>author: &quot;Mi nombre y apellidos&quot;</span>
+<span id="cb812-4"><a href="apendice-markdown.html#cb812-4" tabindex="-1"></a>date: &quot;`r Sys.Date()`&quot;</span>
+<span id="cb812-5"><a href="apendice-markdown.html#cb812-5" tabindex="-1"></a>output: html_document</span>
+<span id="cb812-6"><a href="apendice-markdown.html#cb812-6" tabindex="-1"></a>---</span></code></pre></div>
+</div>
+<div id="fragmentos-de-código-chunks" class="section level3 unnumbered hasAnchor">
+<h3>Fragmentos de código (<code>chunks</code>)<a href="apendice-markdown.html#fragmentos-de-código-chunks" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>La sintaxis de los <code>chunks</code> es la siguiente:</p>
+<div class="sourceCode" id="cb813"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb813-1"><a href="apendice-markdown.html#cb813-1" tabindex="-1"></a>```{r, opciones de knitr separadas por comas} </span>
+<span id="cb813-2"><a href="apendice-markdown.html#cb813-2" tabindex="-1"></a>   código </span>
+<span id="cb813-3"><a href="apendice-markdown.html#cb813-3" tabindex="-1"></a>``` </span></code></pre></div>
+<div class="metodo">
+<p><strong class="bloque-titulo">Opciones más útiles de los chunks de R Markdown</strong></p>
+<p>Las opciones más habituales de los <code>chunks</code> son:</p>
+<ul>
+<li><p><code>include = FALSE</code> — ni el código ni los resultados aparecen en el documento compilado, pero el código sí se ejecuta y sus resultados quedan disponibles para otros chunks.</p></li>
+<li><p><code>echo = FALSE</code> — los resultados se muestran en el documento pero el código fuente no. Útil para informes dirigidos a un público no técnico.</p></li>
+<li><p><code>eval = FALSE</code> — el código se muestra en el documento pero no se ejecuta. Útil para mostrar ejemplos de código sin ejecutarlos.</p></li>
+<li><p><code>message = FALSE</code> — suprime los mensajes informativos generados por las funciones (por ejemplo, los avisos al cargar librerías).</p></li>
+<li><p><code>warning = FALSE</code> — suprime los avisos (<em>warnings</em>) generados durante la ejecución.</p></li>
+<li><p><code>cache = TRUE</code> — guarda el resultado del chunk y no lo vuelve a ejecutar mientras no se modifique <strong>su código</strong>. Muy útil para acelerar la compilación cuando hay operaciones costosas como cargas de datos o modelos. Pero hay que tener cuidado: la caché <strong>no detecta</strong> cambios fuera del chunk, como que se actualice el fichero de datos que lee, que cambie una función que usa (por ejemplo, de un fichero cargado con <code>source()</code>) o que cambie un chunk anterior del que depende. En esos casos el documento sigue mostrando el resultado antiguo sin ningún aviso, y hay que borrar la caché (la carpeta <code>*_cache</code> que hay junto al documento) para forzar que se vuelva a calcular.</p></li>
+<li><p><code>results = 'hide'</code> — ejecuta el código pero oculta la salida textual. Útil cuando solo interesan los efectos secundarios (asignaciones, gráficos).</p></li>
+<li><p><code>fig.cap = "..."</code> — añade una leyenda numerada a los resultados gráficos, necesaria para las referencias cruzadas con <code>\@ref(fig:label)</code>.</p></li>
+<li><p><code>out.width='60%'</code> — establece el ancho de la figura como porcentaje del ancho de la zona de texto.</p></li>
+<li><p><code>fig.asp=1.2</code> — establece la proporción alto/ancho de la figura.</p></li>
+<li><p><code>fig.align='center'</code> — centra la figura en la página.</p></li>
+</ul>
+</div>
+<p>Además, es posible asociar una <strong>etiqueta</strong> (<em>label</em>) a cada chunk escribiéndola al principio, justo después de <code>```{r</code>. Esta etiqueta es imprescindible para poder referenciar figuras y tablas en el texto. El siguiente ejemplo muestra un chunk con etiqueta y sus principales opciones gráficas:</p>
+<div class="sourceCode" id="cb814"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb814-1"><a href="apendice-markdown.html#cb814-1" tabindex="-1"></a>```{r chunk-label,fig.cap = &quot;Leyenda figura&quot;,out.width=&#39;50%&#39;,fig.asp=0.8,fig.align=&#39;center&#39;,cache=TRUE} </span>
+<span id="cb814-2"><a href="apendice-markdown.html#cb814-2" tabindex="-1"></a>tibble(var=c(&quot;A&quot;,&quot;B&quot;,&quot;C&quot;),value=1:3) |&gt;</span>
+<span id="cb814-3"><a href="apendice-markdown.html#cb814-3" tabindex="-1"></a>  ggplot(aes(x=var,y=value,fill=var)) +</span>
+<span id="cb814-4"><a href="apendice-markdown.html#cb814-4" tabindex="-1"></a>    geom_col()</span>
+<span id="cb814-5"><a href="apendice-markdown.html#cb814-5" tabindex="-1"></a>``` </span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:chunk-label"></span>
+<img src="AEDV_book_files/figure-html/chunk-label-1.png" alt="Leyenda figura" width="50%" />
+<p class="caption">
+Figure 8.18: Leyenda figura
+</p>
+</div>
+<p>Para establecer opciones por defecto que apliquen a <strong>todos</strong> los chunks del documento, se incluye al principio el siguiente bloque de configuración. Esto es especialmente útil para generar informes limpios sin código <code>R</code> visible:</p>
+<div class="sourceCode" id="cb815"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb815-1"><a href="apendice-markdown.html#cb815-1" tabindex="-1"></a>```{r setup, include=FALSE}</span>
+<span id="cb815-2"><a href="apendice-markdown.html#cb815-2" tabindex="-1"></a>knitr::opts_chunk$set(echo = FALSE)</span>
+<span id="cb815-3"><a href="apendice-markdown.html#cb815-3" tabindex="-1"></a>```</span></code></pre></div>
+</div>
+<div id="código-r-inline" class="section level3 unnumbered hasAnchor">
+<h3>Código R inline<a href="apendice-markdown.html#código-r-inline" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Además de los chunks, podemos insertar el resultado de una expresión de R directamente dentro del texto. La sintaxis consiste en escribir, dentro de un par de acentos graves, la letra <code>r</code> seguida de la expresión R que se quiere evaluar:</p>
+<div class="sourceCode" id="cb816"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb816-1"><a href="apendice-markdown.html#cb816-1" tabindex="-1"></a>`r expresión`</span></code></pre></div>
+<p>Esto es muy útil para generar informes donde los valores se actualizan automáticamente al cambiar los datos. Por ejemplo, al escribir en el texto:</p>
+<div class="sourceCode" id="cb817"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb817-1"><a href="apendice-markdown.html#cb817-1" tabindex="-1"></a>La tabla tiene `r nrow(owid_country)` países y `r ncol(owid_country)` variables.</span></code></pre></div>
+<p>Al compilar, el texto anterior produce: “La tabla tiene 237 países y 17 variables.” (con los valores reales calculados en el momento de compilación; esta misma frase de este libro está escrita así). Esta funcionalidad se usa frecuentemente para incluir en el texto resultados de cálculos, fechas actualizadas o valores estadísticos sin necesidad de mantenerlos manualmente.</p>
+</div>
+<div id="inclusión-de-ficheros-externos-con-child" class="section level3 unnumbered hasAnchor">
+<h3>Inclusión de ficheros externos con <code>child</code><a href="apendice-markdown.html#inclusión-de-ficheros-externos-con-child" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Cuando un documento es muy largo, se puede dividir en varios ficheros <code>.Rmd</code> e incluirlos desde un fichero principal usando la opción <code>child</code>:</p>
+<div class="sourceCode" id="cb818"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb818-1"><a href="apendice-markdown.html#cb818-1" tabindex="-1"></a>```{r, child=&quot;capitulo2.Rmd&quot;}</span>
+<span id="cb818-2"><a href="apendice-markdown.html#cb818-2" tabindex="-1"></a>```</span></code></pre></div>
+<p><code>bookdown</code>, que es la herramienta con la que está hecho este libro, resuelve el mismo problema de otra manera: no usa <code>child</code>, sino que <strong>une</strong> los ficheros <code>.Rmd</code> de los capítulos en un único documento y lo compila de una vez (<em>merge and knit</em>). Cada capítulo se escribe en un fichero <code>.Rmd</code> independiente, y el orden de los capítulos se puede fijar con la opción <code>rmd_files</code> del fichero de configuración <code>_bookdown.yml</code> o, como en este libro, con el prefijo numérico de los nombres de los ficheros (<code>01-R.Rmd</code>, <code>02-datos.Rmd</code>…), que <code>bookdown</code> usa por defecto para ordenarlos.</p>
+</div>
+</div>
+<div id="referencias-cruzadas-en-bookdown" class="section level2 unnumbered hasAnchor">
+<h2>Referencias cruzadas en bookdown<a href="apendice-markdown.html#referencias-cruzadas-en-bookdown" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Cuando se usa <code>bookdown</code> (como en este libro), se dispone de un sistema de referencias cruzadas que permite enlazar figuras, tablas y secciones dentro del documento. Esto es especialmente útil en documentos largos donde el lector necesita navegar entre secciones relacionadas.</p>
+<div id="referencias-a-figuras" class="section level3 unnumbered hasAnchor">
+<h3>Referencias a figuras<a href="apendice-markdown.html#referencias-a-figuras" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Para que una figura sea referenciable, su chunk debe tener una etiqueta (label) y un <code>fig.cap</code>:</p>
+<div class="sourceCode" id="cb819"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb819-1"><a href="apendice-markdown.html#cb819-1" tabindex="-1"></a>```{r mi-figura, fig.cap=&quot;Descripción de la figura&quot;}</span>
+<span id="cb819-2"><a href="apendice-markdown.html#cb819-2" tabindex="-1"></a>plot(1:10)</span>
+<span id="cb819-3"><a href="apendice-markdown.html#cb819-3" tabindex="-1"></a>```</span>
+<span id="cb819-4"><a href="apendice-markdown.html#cb819-4" tabindex="-1"></a></span>
+<span id="cb819-5"><a href="apendice-markdown.html#cb819-5" tabindex="-1"></a>Como se puede observar en la Figura \@ref(fig:mi-figura), los valores crecen linealmente.</span></code></pre></div>
+<p>La referencia <code>\@ref(fig:...)</code> se reemplaza automáticamente por el número de la figura al compilar. Es importante que la etiqueta del chunk no contenga guiones bajos (<code>_</code>), solo guiones normales (<code>-</code>).</p>
+</div>
+<div id="referencias-a-tablas" class="section level3 unnumbered hasAnchor">
+<h3>Referencias a tablas<a href="apendice-markdown.html#referencias-a-tablas" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Para tablas generadas con <code>knitr::kable</code>, la referencia se genera a partir del <code>caption</code>:</p>
+<div class="sourceCode" id="cb820"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb820-1"><a href="apendice-markdown.html#cb820-1" tabindex="-1"></a>```{r mi-tabla}</span>
+<span id="cb820-2"><a href="apendice-markdown.html#cb820-2" tabindex="-1"></a>knitr::kable(head(mtcars, 3), caption = &quot;Primeras filas de mtcars&quot;)</span>
+<span id="cb820-3"><a href="apendice-markdown.html#cb820-3" tabindex="-1"></a>```</span>
+<span id="cb820-4"><a href="apendice-markdown.html#cb820-4" tabindex="-1"></a></span>
+<span id="cb820-5"><a href="apendice-markdown.html#cb820-5" tabindex="-1"></a>Los datos se muestran en la Tabla \@ref(tab:mi-tabla).</span></code></pre></div>
+</div>
+<div id="referencias-a-secciones" class="section level3 unnumbered hasAnchor">
+<h3>Referencias a secciones<a href="apendice-markdown.html#referencias-a-secciones" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Las secciones se pueden referenciar si tienen un identificador. El identificador se asigna automáticamente a partir del título o se puede especificar manualmente:</p>
+<div class="sourceCode" id="cb821"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb821-1"><a href="apendice-markdown.html#cb821-1" tabindex="-1"></a>## Mi sección importante {#mi-seccion}</span>
+<span id="cb821-2"><a href="apendice-markdown.html#cb821-2" tabindex="-1"></a></span>
+<span id="cb821-3"><a href="apendice-markdown.html#cb821-3" tabindex="-1"></a>...</span>
+<span id="cb821-4"><a href="apendice-markdown.html#cb821-4" tabindex="-1"></a></span>
+<span id="cb821-5"><a href="apendice-markdown.html#cb821-5" tabindex="-1"></a>Como vimos en la Sección \@ref(mi-seccion), ...</span></code></pre></div>
+<p>Este sistema de referencias es una de las principales ventajas de <code>bookdown</code> sobre RMarkdown estándar, ya que permite que los números de figuras, tablas y secciones se actualicen automáticamente al añadir o reordenar contenido.</p>
+</div>
+</div>
+<div id="bloques-destacados-callout-blocks" class="section level2 unnumbered hasAnchor">
+<h2>Bloques destacados (callout blocks)<a href="apendice-markdown.html#bloques-destacados-callout-blocks" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>En material docente es habitual usar bloques visuales para resaltar notas, avisos o información importante. En <code>bookdown</code> se pueden crear usando bloques <code>div</code> con clases CSS personalizadas cuya definición se encuentra habitualmente en un fichero de estilos <code>estilos.css</code>. Por ejemplo el código</p>
+<div class="sourceCode" id="cb822"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb822-1"><a href="apendice-markdown.html#cb822-1" tabindex="-1"></a>&lt;div class=&quot;nota&quot;&gt;</span>
+<span id="cb822-2"><a href="apendice-markdown.html#cb822-2" tabindex="-1"></a>&lt;strong class=&quot;bloque-titulo&quot;&gt;Atajos de teclado útiles en RStudio&lt;/strong&gt;</span>
+<span id="cb822-3"><a href="apendice-markdown.html#cb822-3" tabindex="-1"></a></span>
+<span id="cb822-4"><a href="apendice-markdown.html#cb822-4" tabindex="-1"></a>* **Ejecutar una línea:** `Ctrl+Enter` (Windows/Linux) o `Cmd+Enter` (Mac).</span>
+<span id="cb822-5"><a href="apendice-markdown.html#cb822-5" tabindex="-1"></a>* **Ejecutar varias líneas:** seleccionarlas con el ratón y usar el mismo atajo.</span>
+<span id="cb822-6"><a href="apendice-markdown.html#cb822-6" tabindex="-1"></a>* **Ejecutar un chunk completo:** `Alt+Ctrl+C` (Windows) o `Alt+Cmd+Enter` (Mac), con el cursor en cualquier punto del chunk.</span>
+<span id="cb822-7"><a href="apendice-markdown.html#cb822-7" tabindex="-1"></a>* **Maximizar ventana de edición:** `Mayúsculas+Ctrl+1` — alterna entre mostrar y ocultar los paneles secundarios de RStudio.</span>
+<span id="cb822-8"><a href="apendice-markdown.html#cb822-8" tabindex="-1"></a>&lt;/div&gt;</span></code></pre></div>
+<p>genera la siguiente salida al compilar:</p>
+<div class="nota">
+<p><strong class="bloque-titulo">Atajos de teclado útiles en RStudio</strong></p>
+<ul>
+<li><strong>Ejecutar una línea:</strong> <code>Ctrl+Enter</code> (Windows/Linux) o <code>Cmd+Enter</code> (Mac).</li>
+<li><strong>Ejecutar varias líneas:</strong> seleccionarlas con el ratón y usar el mismo atajo.</li>
+<li><strong>Ejecutar un chunk completo:</strong> <code>Alt+Ctrl+C</code> (Windows) o <code>Alt+Cmd+Enter</code> (Mac), con el cursor en cualquier punto del chunk.</li>
+<li><strong>Maximizar ventana de edición:</strong> <code>Mayúsculas+Ctrl+1</code> — alterna entre mostrar y ocultar los paneles secundarios de RStudio.</li>
+</ul>
+</div>
+<p>También se puede usar la sintaxis de Pandoc:</p>
+<div class="sourceCode" id="cb823"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb823-1"><a href="apendice-markdown.html#cb823-1" tabindex="-1"></a>&gt; **Nota:** Este es un texto destacado usando la sintaxis de bloque de cita </span>
+<span id="cb823-2"><a href="apendice-markdown.html#cb823-2" tabindex="-1"></a>&gt; de Markdown. Es la forma más sencilla y compatible de crear una nota visual.</span></code></pre></div>
+<p>Resultado compilado:</p>
+<blockquote>
+<p><strong>Nota:</strong> Este es un texto destacado usando la sintaxis de bloque de cita de Markdown. Es la forma más sencilla y compatible de crear una nota visual.</p>
+</blockquote>
+</div>
+<div id="el-modelo-de-memoria-del-proyecto" class="section level2 unnumbered hasAnchor">
+<h2>El modelo de memoria del proyecto<a href="apendice-markdown.html#el-modelo-de-memoria-del-proyecto" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Como cierre práctico del apéndice, conviene saber que el proyecto personal de la asignatura no parte de un documento en blanco: el <a href="https://lalvarezmat.github.io/AEDV-proyecto-personal/ModeloMemoriaProyectoPersonalAEDV.html">modelo de memoria</a> es un fichero <code>.Rmd</code> que integra todos los elementos vistos en este apéndice (cabecera YAML, chunk de configuración con las opciones por defecto de los chunks, carga de librerías y de las funciones del curso, figuras con <code>fig.cap</code> y código R <em>inline</em>) y organiza la memoria según las fases de la metodología CRISP-DM, relacionadas con las fases del análisis exploratorio de datos en la introducción del libro. Cada apartado incluye, en comentarios, las instrucciones de lo que hay que escribir en él.</p>
+
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="analisis-atributos.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+"sharing": {
+"github": false,
+"facebook": true,
+"twitter": true,
+"linkedin": false,
+"weibo": false,
+"instapaper": false,
+"vk": false,
+"whatsapp": false,
+"all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+},
+"fontsettings": {
+"theme": "white",
+"family": "sans",
+"size": 2
+},
+"edit": {
+"link": null,
+"text": null
+},
+"history": {
+"link": null,
+"text": null
+},
+"view": {
+"link": null,
+"text": null
+},
+"download": null,
+"search": {
+"engine": "fuse",
+"options": null
+},
+"toc": {
+"collapse": "subsection"
+}
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "mathjax/es5/tex-mml-svg.js";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

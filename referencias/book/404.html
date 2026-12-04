@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Page not found | Análisis Exploratorio de Datos y Visualización</title>
+  <meta name="description" content="En este libro se estudia el análisis exploratorio de datos y su visualización en el contexto de un grado universitario en Ciencias de Datos" />
+  <meta name="generator" content="bookdown 0.46 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="Page not found | Análisis Exploratorio de Datos y Visualización" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="En este libro se estudia el análisis exploratorio de datos y su visualización en el contexto de un grado universitario en Ciencias de Datos" />
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Page not found | Análisis Exploratorio de Datos y Visualización" />
+  
+  <meta name="twitter:description" content="En este libro se estudia el análisis exploratorio de datos y su visualización en el contexto de un grado universitario en Ciencias de Datos" />
+  
+
+<meta name="author" content="Luis Alvarez" />
+
+
+<meta name="date" content="2026-11-08" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<link href="libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="libs/plotly-binding-4.11.0/plotly.js"></script>
+<script src="libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="libs/crosstalk-1.2.1/css/crosstalk.min.css" rel="stylesheet" />
+<script src="libs/crosstalk-1.2.1/js/crosstalk.min.js"></script>
+<link href="libs/plotly-htmlwidgets-css-2.11.1/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="libs/plotly-main-2.11.1/plotly-latest.min.js"></script>
+<script src="libs/proj4js-2.3.15/proj4.js"></script>
+<link href="libs/highcharts-9.3.1/css/motion.css" rel="stylesheet" />
+<script src="libs/highcharts-9.3.1/highcharts.js"></script>
+<script src="libs/highcharts-9.3.1/highcharts-3d.js"></script>
+<script src="libs/highcharts-9.3.1/highcharts-more.js"></script>
+<script src="libs/highcharts-9.3.1/modules/stock.js"></script>
+<script src="libs/highcharts-9.3.1/modules/map.js"></script>
+<script src="libs/highcharts-9.3.1/modules/data.js"></script>
+<script src="libs/highcharts-9.3.1/modules/exporting.js"></script>
+<script src="libs/highcharts-9.3.1/modules/offline-exporting.js"></script>
+<script src="libs/highcharts-9.3.1/modules/drilldown.js"></script>
+<script src="libs/highcharts-9.3.1/modules/item-series.js"></script>
+<script src="libs/highcharts-9.3.1/modules/overlapping-datalabels.js"></script>
+<script src="libs/highcharts-9.3.1/modules/annotations.js"></script>
+<script src="libs/highcharts-9.3.1/modules/export-data.js"></script>
+<script src="libs/highcharts-9.3.1/modules/funnel.js"></script>
+<script src="libs/highcharts-9.3.1/modules/heatmap.js"></script>
+<script src="libs/highcharts-9.3.1/modules/treemap.js"></script>
+<script src="libs/highcharts-9.3.1/modules/sankey.js"></script>
+<script src="libs/highcharts-9.3.1/modules/dependency-wheel.js"></script>
+<script src="libs/highcharts-9.3.1/modules/organization.js"></script>
+<script src="libs/highcharts-9.3.1/modules/solid-gauge.js"></script>
+<script src="libs/highcharts-9.3.1/modules/streamgraph.js"></script>
+<script src="libs/highcharts-9.3.1/modules/sunburst.js"></script>
+<script src="libs/highcharts-9.3.1/modules/vector.js"></script>
+<script src="libs/highcharts-9.3.1/modules/wordcloud.js"></script>
+<script src="libs/highcharts-9.3.1/modules/xrange.js"></script>
+<script src="libs/highcharts-9.3.1/modules/tilemap.js"></script>
+<script src="libs/highcharts-9.3.1/modules/venn.js"></script>
+<script src="libs/highcharts-9.3.1/modules/gantt.js"></script>
+<script src="libs/highcharts-9.3.1/modules/timeline.js"></script>
+<script src="libs/highcharts-9.3.1/modules/parallel-coordinates.js"></script>
+<script src="libs/highcharts-9.3.1/modules/bullet.js"></script>
+<script src="libs/highcharts-9.3.1/modules/coloraxis.js"></script>
+<script src="libs/highcharts-9.3.1/modules/dumbbell.js"></script>
+<script src="libs/highcharts-9.3.1/modules/lollipop.js"></script>
+<script src="libs/highcharts-9.3.1/modules/series-label.js"></script>
+<script src="libs/highcharts-9.3.1/plugins/motion.js"></script>
+<script src="libs/highcharts-9.3.1/custom/reset.js"></script>
+<script src="libs/highcharts-9.3.1/modules/boost.js"></script>
+<script src="libs/highchart-binding-0.9.4/highchart.js"></script>
+<link href="libs/leaflet-1.3.1/leaflet.css" rel="stylesheet" />
+<script src="libs/leaflet-1.3.1/leaflet.js"></script>
+<link href="libs/leafletfix-1.0.0/leafletfix.css" rel="stylesheet" />
+<script src="libs/proj4-2.6.2/proj4.min.js"></script>
+<script src="libs/Proj4Leaflet-1.0.1/proj4leaflet.js"></script>
+<link href="libs/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet" />
+<script src="libs/leaflet-binding-2.2.2/leaflet.js"></script>
+<link href="libs/leaflet-markercluster-1.0.5/MarkerCluster.css" rel="stylesheet" />
+<link href="libs/leaflet-markercluster-1.0.5/MarkerCluster.Default.css" rel="stylesheet" />
+<script src="libs/leaflet-markercluster-1.0.5/leaflet.markercluster.js"></script>
+<script src="libs/leaflet-markercluster-1.0.5/leaflet.markercluster.freezable.js"></script>
+<script src="libs/leaflet-markercluster-1.0.5/leaflet.markercluster.layersupport.js"></script>
+<link href="libs/leaflet-minimap-3.3.1/Control.MiniMap.min.css" rel="stylesheet" />
+<script src="libs/leaflet-minimap-3.3.1/Control.MiniMap.min.js"></script>
+<script src="libs/leaflet-minimap-3.3.1/Minimap-binding.js"></script>
+<link href="libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+<script src="libs/datatables-binding-0.33/datatables.js"></script>
+<link href="libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
+<link href="libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet" />
+<script src="libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="libs/dt-ext-fixedcolumns-1.13.6/css/fixedColumns.dataTables.min.css" rel="stylesheet" />
+<script src="libs/dt-ext-fixedcolumns-1.13.6/js/dataTables.fixedColumns.min.js"></script>
+
+
+<style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+<link rel="stylesheet" href="estilos.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./">Análisis Exploratorio de Datos y Visualización</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="1" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i><b>1</b> Introducción</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="index.html"><a href="index.html#fases-de-un-análisis-exploratorio-de-datos"><i class="fa fa-check"></i><b>1.1</b> Fases de un análisis exploratorio de datos</a></li>
+<li class="chapter" data-level="1.2" data-path="index.html"><a href="index.html#contenido-del-curso"><i class="fa fa-check"></i><b>1.2</b> Contenido del curso</a></li>
+<li class="chapter" data-level="1.3" data-path="index.html"><a href="index.html#cómo-buscar-dentro-del-libro"><i class="fa fa-check"></i><b>1.3</b> Cómo buscar dentro del libro</a></li>
+<li class="chapter" data-level="1.4" data-path="index.html"><a href="index.html#la-elección-de-r"><i class="fa fa-check"></i><b>1.4</b> La elección de <code>R</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#librerías-de-r-utilizadas-en-el-curso"><i class="fa fa-check"></i>Librerías de <code>R</code> utilizadas en el curso</a></li>
+</ul></li>
+<li class="chapter" data-level="1.5" data-path="index.html"><a href="index.html#las-virtudes-de-un-científico-de-datos"><i class="fa fa-check"></i><b>1.5</b> Las virtudes de un científico de datos</a></li>
+<li class="chapter" data-level="1.6" data-path="index.html"><a href="index.html#el-uso-de-la-ia-en-el-análisis-de-datos"><i class="fa fa-check"></i><b>1.6</b> El uso de la IA en el análisis de datos</a></li>
+<li class="chapter" data-level="1.7" data-path="index.html"><a href="index.html#ética-y-responsabilidad-en-el-análisis-de-datos"><i class="fa fa-check"></i><b>1.7</b> Ética y responsabilidad en el análisis de datos</a></li>
+<li class="chapter" data-level="1.8" data-path="index.html"><a href="index.html#la-trampa-del-pensamiento-binario-y-la-simplificación-de-la-realidad"><i class="fa fa-check"></i><b>1.8</b> La trampa del pensamiento binario y la simplificación de la realidad</a></li>
+<li class="chapter" data-level="1.9" data-path="index.html"><a href="index.html#el-principio-de-pareto-para-simplificar-los-datos"><i class="fa fa-check"></i><b>1.9</b> El principio de Pareto para simplificar los datos</a></li>
+<li class="chapter" data-level="1.10" data-path="index.html"><a href="index.html#la-tiranía-de-las-métricas"><i class="fa fa-check"></i><b>1.10</b> La tiranía de las métricas</a>
+<ul>
+<li class="chapter" data-level="1.10.1" data-path="index.html"><a href="index.html#el-ámbito-educativo-aprobar-no-es-aprender"><i class="fa fa-check"></i><b>1.10.1</b> El ámbito educativo: aprobar no es aprender</a></li>
+<li class="chapter" data-level="1.10.2" data-path="index.html"><a href="index.html#el-ámbito-de-la-gestión-pública-indicadores-de-empleo-y-de-sanidad"><i class="fa fa-check"></i><b>1.10.2</b> El ámbito de la gestión pública: indicadores de empleo y de sanidad</a></li>
+<li class="chapter" data-level="1.10.3" data-path="index.html"><a href="index.html#cómo-mitigar-la-tiranía-de-las-métricas"><i class="fa fa-check"></i><b>1.10.3</b> Cómo mitigar la tiranía de las métricas</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#referencias"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html"><i class="fa fa-check"></i><b>2</b> Aspectos básicos de <code>R</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#instalación-y-carga-de-librerías"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="2.1" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#tipos-y-estructuras-de-datos"><i class="fa fa-check"></i><b>2.1</b> Tipos y estructuras de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#tipos-de-datos"><i class="fa fa-check"></i>Tipos de datos</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#manipulación-de-strings"><i class="fa fa-check"></i>Manipulación de strings</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#manejo-de-fechas"><i class="fa fa-check"></i>Manejo de fechas</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#vectores"><i class="fa fa-check"></i>Vectores</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#dataframes-y-tibbles"><i class="fa fa-check"></i><code>Dataframes</code> y <code>Tibbles</code></a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#listas"><i class="fa fa-check"></i>Listas</a></li>
+</ul></li>
+<li class="chapter" data-level="2.2" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#funciones-en-r"><i class="fa fa-check"></i><b>2.2</b> Funciones en <code>R</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#argumentos-con-nombre-y-valores-por-defecto"><i class="fa fa-check"></i>Argumentos con nombre y valores por defecto</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#estructuras-de-control"><i class="fa fa-check"></i>Estructuras de control</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#operadores-lógicos"><i class="fa fa-check"></i>Operadores lógicos</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#ejemplos-de-funciones"><i class="fa fa-check"></i>Ejemplos de funciones</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#el-ámbito-de-las-funciones"><i class="fa fa-check"></i>El ámbito de las funciones</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#la-familia-de-funciones-apply"><i class="fa fa-check"></i>La familia de funciones apply</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#el-operador-de-pila-pipe-y"><i class="fa fa-check"></i>El operador de pila (pipe) <code>|&gt;</code> y <code>%&gt;%</code></a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#errores-comunes-de-principiante"><i class="fa fa-check"></i><b>2.3</b> Errores comunes de principiante</a></li>
+<li class="chapter" data-level="" data-path="aspectos-basicos-r.html"><a href="aspectos-basicos-r.html#referencias-1"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="datos.html"><a href="datos.html"><i class="fa fa-check"></i><b>3</b> Procesado de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#instalación-y-carga-de-librerías-1"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="3.1" data-path="datos.html"><a href="datos.html#bases-de-datos"><i class="fa fa-check"></i><b>3.1</b> Bases de datos</a></li>
+<li class="chapter" data-level="3.2" data-path="datos.html"><a href="datos.html#formatos-de-ficheros-de-datos"><i class="fa fa-check"></i><b>3.2</b> Formatos de ficheros de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-csv"><i class="fa fa-check"></i>Formato CSV</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-tsv"><i class="fa fa-check"></i>Formato TSV</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-excel"><i class="fa fa-check"></i>Formato EXCEL</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-pc-axis"><i class="fa fa-check"></i>Formato PC-Axis</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-rds"><i class="fa fa-check"></i>Formato RDS</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-parquet"><i class="fa fa-check"></i>Formato Parquet</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-json"><i class="fa fa-check"></i>Formato JSON</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#texto-sin-formato"><i class="fa fa-check"></i>Texto sin formato</a></li>
+</ul></li>
+<li class="chapter" data-level="3.3" data-path="datos.html"><a href="datos.html#transformación-de-datos"><i class="fa fa-check"></i><b>3.3</b> Transformación de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#el-paquete-dplyr"><i class="fa fa-check"></i>El paquete <code>dplyr</code></a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#combinando-datos-de-varias-tablas"><i class="fa fa-check"></i>Combinando datos de varias tablas</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#formato-largo-formato-ancho-y-tidy-data"><i class="fa fa-check"></i>Formato largo, formato ancho y <em>tidy data</em></a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#hacer-un-join-usando-una-tabla-auxiliar-pivote"><i class="fa fa-check"></i>Hacer un join usando una tabla auxiliar pivote</a></li>
+</ul></li>
+<li class="chapter" data-level="3.4" data-path="datos.html"><a href="datos.html#calidad-datos"><i class="fa fa-check"></i><b>3.4</b> Calidad de los datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#valores-faltantes-na"><i class="fa fa-check"></i>Valores faltantes (<code>NA</code>)</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#valores-duplicados"><i class="fa fa-check"></i>Valores duplicados</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#valores-atípicos-outliers"><i class="fa fa-check"></i>Valores atípicos (outliers)</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#consistencia-de-tipos"><i class="fa fa-check"></i>Consistencia de tipos</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#diagnóstico-rápido-skimr-janitor-y-naniar"><i class="fa fa-check"></i>Diagnóstico rápido: <code>skimr</code>, <code>janitor</code> y <code>naniar</code></a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#diagnóstico-en-formato-largo"><i class="fa fa-check"></i>Diagnóstico en formato largo</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#exportación-de-datos"><i class="fa fa-check"></i>Exportación de datos</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="datos.html"><a href="datos.html#análisis-exploratorio-inicial"><i class="fa fa-check"></i><b>3.5</b> Análisis exploratorio inicial</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#equivalencias-entre-r-base-y-tidyverse"><i class="fa fa-check"></i>Equivalencias entre R base y tidyverse</a></li>
+<li class="chapter" data-level="" data-path="datos.html"><a href="datos.html#referencias-2"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html"><i class="fa fa-check"></i><b>4</b> Visualización estática de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#instalación-y-carga-de-librerías-2"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="4.1" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#la-gramática-de-los-gráficos"><i class="fa fa-check"></i><b>4.1</b> La gramática de los gráficos</a></li>
+<li class="chapter" data-level="4.2" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#anatomia-ggplot"><i class="fa fa-check"></i><b>4.2</b> Anatomía de un <code>ggplot</code>: construcción por capas</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#escala-logaritmica"><i class="fa fa-check"></i>La escala logarítmica</a></li>
+</ul></li>
+<li class="chapter" data-level="4.3" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#diagramas-de-barras"><i class="fa fa-check"></i><b>4.3</b> Diagramas de barras</a></li>
+<li class="chapter" data-level="4.4" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom-bar-agrupadas"><i class="fa fa-check"></i><b>4.4</b> Diagramas de barras agrupadas</a></li>
+<li class="chapter" data-level="4.5" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#gráficos-circulares"><i class="fa fa-check"></i><b>4.5</b> Gráficos circulares</a></li>
+<li class="chapter" data-level="4.6" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#gráficos-de-donuts"><i class="fa fa-check"></i><b>4.6</b> Gráficos de donuts</a></li>
+<li class="chapter" data-level="4.7" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#histogramas"><i class="fa fa-check"></i><b>4.7</b> Histogramas</a></li>
+<li class="chapter" data-level="4.8" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom-box"><i class="fa fa-check"></i><b>4.8</b> Diagramas de cajas (box-plots)</a></li>
+<li class="chapter" data-level="4.9" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom-point"><i class="fa fa-check"></i><b>4.9</b> Diagramas de dispersión (scatterplot)</a></li>
+<li class="chapter" data-level="4.10" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#ggpairs-para-comparar-variables"><i class="fa fa-check"></i><b>4.10</b> <code>ggpairs</code> para comparar variables</a></li>
+<li class="chapter" data-level="4.11" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom-line"><i class="fa fa-check"></i><b>4.11</b> Gráficos de líneas</a></li>
+<li class="chapter" data-level="4.12" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#gráficos-de-área"><i class="fa fa-check"></i><b>4.12</b> Gráficos de área</a></li>
+<li class="chapter" data-level="4.13" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#doble-eje-vertical"><i class="fa fa-check"></i><b>4.13</b> Doble eje vertical</a></li>
+<li class="chapter" data-level="4.14" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#anotaciones-y-etiquetas-en-los-gráficos"><i class="fa fa-check"></i><b>4.14</b> Anotaciones y etiquetas en los gráficos</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#annotate-para-añadir-texto-y-flechas"><i class="fa fa-check"></i><code>annotate</code> para añadir texto y flechas</a></li>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#geom_text-y-geom_label-para-etiquetar-puntos"><i class="fa fa-check"></i><code>geom_text</code> y <code>geom_label</code> para etiquetar puntos</a></li>
+</ul></li>
+<li class="chapter" data-level="4.15" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#combinando-gráficos"><i class="fa fa-check"></i><b>4.15</b> Combinando gráficos</a></li>
+<li class="chapter" data-level="4.16" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#heatmap"><i class="fa fa-check"></i><b>4.16</b> Mapas de calor</a></li>
+<li class="chapter" data-level="4.17" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#wordcloud"><i class="fa fa-check"></i><b>4.17</b> Wordcloud</a></li>
+<li class="chapter" data-level="4.18" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#colores"><i class="fa fa-check"></i><b>4.18</b> Colores</a></li>
+<li class="chapter" data-level="4.19" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#themes"><i class="fa fa-check"></i><b>4.19</b> <code>Themes</code></a>
+<ul>
+<li class="chapter" data-level="4.19.1" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#diseño-títulos-y-ejes"><i class="fa fa-check"></i><b>4.19.1</b> Diseño títulos y ejes</a></li>
+</ul></li>
+<li class="chapter" data-level="4.20" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#un-gráfico-pulido-de-referencia"><i class="fa fa-check"></i><b>4.20</b> Un gráfico pulido de referencia</a></li>
+<li class="chapter" data-level="4.21" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#una-tabla-pulida-de-referencia-gt"><i class="fa fa-check"></i><b>4.21</b> Una tabla pulida de referencia: <code>gt</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#color-condicional-en-gt-la-filosofía-de-capas"><i class="fa fa-check"></i>Color condicional en <code>gt</code>: la filosofía de capas</a></li>
+</ul></li>
+<li class="chapter" data-level="4.22" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#exportar-gráficos-con-ggsave"><i class="fa fa-check"></i><b>4.22</b> Exportar gráficos con <code>ggsave</code></a></li>
+<li class="chapter" data-level="" data-path="visualizacion-estatica.html"><a href="visualizacion-estatica.html#referencias-3"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="series-temporales.html"><a href="series-temporales.html"><i class="fa fa-check"></i><b>5</b> Series temporales</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#instalación-y-carga-de-librerías-3"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="5.1" data-path="series-temporales.html"><a href="series-temporales.html#los-objetos-tsibble"><i class="fa fa-check"></i><b>5.1</b> Los objetos <code>tsibble</code></a></li>
+<li class="chapter" data-level="5.2" data-path="series-temporales.html"><a href="series-temporales.html#tsibble"><i class="fa fa-check"></i><b>5.2</b> Visualización</a></li>
+<li class="chapter" data-level="5.3" data-path="series-temporales.html"><a href="series-temporales.html#estacionalidad"><i class="fa fa-check"></i><b>5.3</b> Estacionalidad</a></li>
+<li class="chapter" data-level="5.4" data-path="series-temporales.html"><a href="series-temporales.html#correlacion"><i class="fa fa-check"></i><b>5.4</b> Correlación</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#definición"><i class="fa fa-check"></i>Definición</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#de-la-correlación-a-la-autocorrelación"><i class="fa fa-check"></i>De la correlación a la autocorrelación</a></li>
+</ul></li>
+<li class="chapter" data-level="5.5" data-path="series-temporales.html"><a href="series-temporales.html#acf"><i class="fa fa-check"></i><b>5.5</b> Función de autocorrelación (ACF)</a></li>
+<li class="chapter" data-level="5.6" data-path="series-temporales.html"><a href="series-temporales.html#descomposicion"><i class="fa fa-check"></i><b>5.6</b> Descomposición de una serie temporal</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#el-método-stl-cómo-se-calcula-la-descomposición"><i class="fa fa-check"></i>El método STL: cómo se calcula la descomposición</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#diagnóstico-de-residuos-de-la-descomposición-stl"><i class="fa fa-check"></i>Diagnóstico de residuos de la descomposición STL</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#doble-estacionalidad-preview"><i class="fa fa-check"></i>Doble estacionalidad</a></li>
+</ul></li>
+<li class="chapter" data-level="5.7" data-path="series-temporales.html"><a href="series-temporales.html#predicción"><i class="fa fa-check"></i><b>5.7</b> Predicción</a></li>
+<li class="chapter" data-level="5.8" data-path="series-temporales.html"><a href="series-temporales.html#suavizado-exponencial-ets"><i class="fa fa-check"></i><b>5.8</b> Suavizado exponencial ETS</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#promediado"><i class="fa fa-check"></i>Promediado ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#suavizado-y-tendencia"><i class="fa fa-check"></i>Suavizado y tendencia ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#modelo-amortiguado"><i class="fa fa-check"></i>Modelo amortiguado ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estacionalidad-1"><i class="fa fa-check"></i>Estacionalidad ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#intervalos-teoricos"><i class="fa fa-check"></i>Estimación óptima</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#diagnóstico-de-residuos-del-modelo-ets"><i class="fa fa-check"></i>Diagnóstico de residuos del modelo ETS</a></li>
+</ul></li>
+<li class="chapter" data-level="5.9" data-path="series-temporales.html"><a href="series-temporales.html#el-modelo-arima"><i class="fa fa-check"></i><b>5.9</b> El modelo ARIMA</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#modelo-autorregresivo-ar"><i class="fa fa-check"></i>Modelo autorregresivo (AR) ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estacionariedad"><i class="fa fa-check"></i>Derivadas y estacionariedad ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#arimapdq"><i class="fa fa-check"></i>ARIMA(p,d,q) ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#arimapdqpdq_m"><i class="fa fa-check"></i>ARIMA(p,d,q)(P,D,Q)<span class="math inline">\(_m\)</span> ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#predicción-con-arima"><i class="fa fa-check"></i>Predicción con ARIMA ⚠️</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estimacion-optima-arima"><i class="fa fa-check"></i>Estimación óptima</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#diagnóstico-de-residuos-del-modelo-arima"><i class="fa fa-check"></i>Diagnóstico de residuos del modelo ARIMA</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#transformación-de-la-serie-el-uso-de-log"><i class="fa fa-check"></i>Transformación de la serie: el uso de <code>log()</code></a></li>
+</ul></li>
+<li class="chapter" data-level="5.10" data-path="series-temporales.html"><a href="series-temporales.html#doble-estacionalidad"><i class="fa fa-check"></i><b>5.10</b> Gestión de la doble estacionalidad</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estrategia-1-descomposición-stl"><i class="fa fa-check"></i>Estrategia 1: descomposición STL</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#estrategia-2-regresión-armónica-dinámica-series-de-fourier"><i class="fa fa-check"></i>Estrategia 2: regresión armónica dinámica (series de Fourier)</a></li>
+</ul></li>
+<li class="chapter" data-level="5.11" data-path="series-temporales.html"><a href="series-temporales.html#stl-arima"><i class="fa fa-check"></i><b>5.11</b> Predicción combinando STL y ARIMA</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#una-serie-sin-estacionalidad-el-pib-de-china"><i class="fa fa-check"></i>Una serie sin estacionalidad: el PIB de China</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#una-serie-estacional-la-llegada-de-pasajeros"><i class="fa fa-check"></i>Una serie estacional: la llegada de pasajeros</a></li>
+</ul></li>
+<li class="chapter" data-level="5.12" data-path="series-temporales.html"><a href="series-temporales.html#comparacion-modelos"><i class="fa fa-check"></i><b>5.12</b> Comparación de modelos</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#el-aicc-compara-modelos-de-la-misma-clase"><i class="fa fa-check"></i>El AICc compara modelos de la misma clase</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#comparar-entre-métodos-la-desviación-típica-de-los-residuos"><i class="fa fa-check"></i>Comparar entre métodos: la desviación típica de los residuos</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#residuos-ajuste"><i class="fa fa-check"></i>Los residuos del ajuste: <code>aedv_residuos()</code></a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#métricas-del-ajuste-del-arima-rmse-mae-y-mase"><i class="fa fa-check"></i>Métricas del ajuste del ARIMA: RMSE, MAE y MASE</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#tabla-comparativa-de-los-tres-métodos"><i class="fa fa-check"></i>Tabla comparativa de los tres métodos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.13" data-path="series-temporales.html"><a href="series-temporales.html#cv-temporal"><i class="fa fa-check"></i><b>5.13</b> Validación cruzada temporal</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#pib-de-china-validación-cruzada-con-arima-y-stl-arima"><i class="fa fa-check"></i>PIB de China: validación cruzada con ARIMA y STL + ARIMA</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#llegada-de-pasajeros-validación-cruzada-con-arima-y-stl-arima"><i class="fa fa-check"></i>Llegada de pasajeros: validación cruzada con ARIMA y STL + ARIMA</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#métricas-por-horizonte-de-predicción"><i class="fa fa-check"></i>Métricas por horizonte de predicción</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#intervalos-no-parametricos"><i class="fa fa-check"></i>Predicción a partir de la validación cruzada temporal con intervalos de confianza no paramétricos por horizonte</a></li>
+</ul></li>
+<li class="chapter" data-level="5.14" data-path="series-temporales.html"><a href="series-temporales.html#rellenar-huecos"><i class="fa fa-check"></i><b>5.14</b> Rellenar huecos en una serie temporal y sustituir datos anómalos</a>
+<ul>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#cambiar-la-frecuencia-de-una-serie"><i class="fa fa-check"></i>Cambiar la frecuencia de una serie</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#interpolación-de-un-hueco-con-estacionalidad-semanal-y-calendario"><i class="fa fa-check"></i>Interpolación de un hueco con estacionalidad semanal y calendario ⚠️</a></li>
+</ul></li>
+<li class="chapter" data-level="5.15" data-path="series-temporales.html"><a href="series-temporales.html#guia-practica"><i class="fa fa-check"></i><b>5.15</b> Guía práctica: cómo abordar una serie temporal</a></li>
+<li class="chapter" data-level="" data-path="series-temporales.html"><a href="series-temporales.html#referencias-4"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html"><i class="fa fa-check"></i><b>6</b> Visualización dinámica</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#instalación-y-carga-de-librerías-4"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="6.1" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#diagramas-de-barras-interactivos"><i class="fa fa-check"></i><b>6.1</b> Diagramas de barras interactivos</a></li>
+<li class="chapter" data-level="6.2" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-circulares-interactivos"><i class="fa fa-check"></i><b>6.2</b> Gráficos circulares interactivos</a></li>
+<li class="chapter" data-level="6.3" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-de-donuts-interactivos"><i class="fa fa-check"></i><b>6.3</b> Gráficos de donuts interactivos</a></li>
+<li class="chapter" data-level="6.4" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#diagramas-de-cajas-interactivos"><i class="fa fa-check"></i><b>6.4</b> Diagramas de cajas interactivos</a></li>
+<li class="chapter" data-level="6.5" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#diagramas-de-dispersión-interactivos"><i class="fa fa-check"></i><b>6.5</b> Diagramas de dispersión interactivos</a></li>
+<li class="chapter" data-level="6.6" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#combinando-gráficos-interactivos-con-subplot"><i class="fa fa-check"></i><b>6.6</b> Combinando gráficos interactivos con <code>subplot</code></a></li>
+<li class="chapter" data-level="6.7" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-interactivos-con-highcharter"><i class="fa fa-check"></i><b>6.7</b> Gráficos interactivos con <code>highcharter</code></a></li>
+<li class="chapter" data-level="6.8" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-de-línea-interactivos"><i class="fa fa-check"></i><b>6.8</b> Gráficos de línea interactivos</a></li>
+<li class="chapter" data-level="6.9" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapas-de-calor-interactivo"><i class="fa fa-check"></i><b>6.9</b> Mapas de calor interactivo</a></li>
+<li class="chapter" data-level="6.10" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#series-temporales-interactivas-y-gráficos-de-área"><i class="fa fa-check"></i><b>6.10</b> Series temporales interactivas y gráficos de área</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#representación-interactiva-de-una-predicción"><i class="fa fa-check"></i>Representación interactiva de una predicción</a></li>
+</ul></li>
+<li class="chapter" data-level="6.11" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapas-interactivos-con-leaflet"><i class="fa fa-check"></i><b>6.11</b> Mapas interactivos con <code>leaflet</code></a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#países-del-mundo"><i class="fa fa-check"></i>Países del mundo</a></li>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#datos-de-canarias"><i class="fa fa-check"></i>Datos de Canarias</a></li>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#datos-de-españa"><i class="fa fa-check"></i>Datos de España</a></li>
+</ul></li>
+<li class="chapter" data-level="6.12" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapas-con-openstreetmap"><i class="fa fa-check"></i><b>6.12</b> Mapas con OpenStreetMap</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#control-de-capas-en-mapas"><i class="fa fa-check"></i>Control de capas en mapas</a></li>
+</ul></li>
+<li class="chapter" data-level="6.13" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapas-coropléticos"><i class="fa fa-check"></i><b>6.13</b> Mapas coropléticos</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#mapa-coroplético-de-españa-por-comunidades-autónomas"><i class="fa fa-check"></i>Mapa coroplético de España por comunidades autónomas</a></li>
+</ul></li>
+<li class="chapter" data-level="6.14" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#gráficos-animados"><i class="fa fa-check"></i><b>6.14</b> Gráficos animados</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#otras-transiciones-de-gganimate"><i class="fa fa-check"></i>Otras transiciones de <code>gganimate</code></a></li>
+</ul></li>
+<li class="chapter" data-level="6.15" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#visualización-dinámica-de-tablas"><i class="fa fa-check"></i><b>6.15</b> Visualización dinámica de tablas</a>
+<ul>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#formato-condicional-en-tablas"><i class="fa fa-check"></i>Formato condicional en tablas</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="visualizacion-dinamica.html"><a href="visualizacion-dinamica.html#referencias-5"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html"><i class="fa fa-check"></i><b>7</b> Cuadros de mando (dashboards)</a>
+<ul>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#instalación-y-carga-de-librerías-5"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="7.1" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#principios-de-diseño-de-cuadros-de-mando"><i class="fa fa-check"></i><b>7.1</b> Principios de diseño de cuadros de mando</a></li>
+<li class="chapter" data-level="7.2" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#la-estructura-de-un-cuadro-de-mando"><i class="fa fa-check"></i><b>7.2</b> La estructura de un cuadro de mando</a></li>
+<li class="chapter" data-level="7.3" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#ejemplo-básico"><i class="fa fa-check"></i><b>7.3</b> Ejemplo básico</a></li>
+<li class="chapter" data-level="7.4" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#funciones-reactivas-y-procesado-de-datos"><i class="fa fa-check"></i><b>7.4</b> Funciones reactivas y procesado de datos</a>
+<ul>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#funciones-de-renderizado"><i class="fa fa-check"></i>Funciones de renderizado</a></li>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#valuebox-para-indicadores-clave"><i class="fa fa-check"></i><code>valueBox</code> para indicadores clave</a></li>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#tablas-interactivas-con-dtrenderdatatable"><i class="fa fa-check"></i>Tablas interactivas con <code>DT::renderDataTable</code></a></li>
+</ul></li>
+<li class="chapter" data-level="7.5" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#ejemplo-organización-cuadro-de-mandos-completo"><i class="fa fa-check"></i><b>7.5</b> Ejemplo organización cuadro de mandos completo</a></li>
+<li class="chapter" data-level="7.6" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#cuadro-de-mandos-con-hchart"><i class="fa fa-check"></i><b>7.6</b> Cuadro de mandos con <code>hchart</code></a></li>
+<li class="chapter" data-level="7.7" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#cuadro-de-mandos-con-leaflet"><i class="fa fa-check"></i><b>7.7</b> Cuadro de mandos con <code>Leaflet</code></a></li>
+<li class="chapter" data-level="7.8" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#opciones-de-configuración"><i class="fa fa-check"></i><b>7.8</b> Opciones de configuración</a></li>
+<li class="chapter" data-level="7.9" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#exploración-de-datos-multidimensionales"><i class="fa fa-check"></i><b>7.9</b> Exploración de datos multidimensionales</a>
+<ul>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#interfaz-que-depende-de-la-propia-interfaz"><i class="fa fa-check"></i>Interfaz que depende de la propia interfaz</a></li>
+</ul></li>
+<li class="chapter" data-level="7.10" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#predicción-de-series-temporales"><i class="fa fa-check"></i><b>7.10</b> Predicción de series temporales</a></li>
+<li class="chapter" data-level="7.11" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#rendimiento-de-los-cuadros-de-mando"><i class="fa fa-check"></i><b>7.11</b> Rendimiento de los cuadros de mando</a></li>
+<li class="chapter" data-level="7.12" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#publicar-un-cuadro-de-mando"><i class="fa fa-check"></i><b>7.12</b> Publicar un cuadro de mando</a></li>
+<li class="chapter" data-level="" data-path="cuadros-de-mando-dashboards.html"><a href="cuadros-de-mando-dashboards.html#referencias-6"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="analisis-atributos.html"><a href="analisis-atributos.html"><i class="fa fa-check"></i><b>8</b> Análisis de atributos</a>
+<ul>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#instalación-y-carga-de-librerías-6"><i class="fa fa-check"></i>Instalación y carga de librerías</a></li>
+<li class="chapter" data-level="8.1" data-path="analisis-atributos.html"><a href="analisis-atributos.html#introducción-1"><i class="fa fa-check"></i><b>8.1</b> Introducción</a></li>
+<li class="chapter" data-level="8.2" data-path="analisis-atributos.html"><a href="analisis-atributos.html#eleccion-atributos"><i class="fa fa-check"></i><b>8.2</b> La elección de los atributos en datos multidimensionales</a></li>
+<li class="chapter" data-level="8.3" data-path="analisis-atributos.html"><a href="analisis-atributos.html#relación-entre-dos-variables"><i class="fa fa-check"></i><b>8.3</b> Relación entre dos variables</a>
+<ul>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#correlación"><i class="fa fa-check"></i>Correlación</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#recta-de-regresión"><i class="fa fa-check"></i>Recta de regresión</a></li>
+</ul></li>
+<li class="chapter" data-level="8.4" data-path="analisis-atributos.html"><a href="analisis-atributos.html#yeo-johnson-color"><i class="fa fa-check"></i><b>8.4</b> La transformada Yeo-Johnson</a></li>
+<li class="chapter" data-level="8.5" data-path="analisis-atributos.html"><a href="analisis-atributos.html#la-matriz-de-correlación"><i class="fa fa-check"></i><b>8.5</b> La matriz de correlación</a>
+<ul>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#matriz-de-correlación-tras-normalizar-con-yeo-johnson"><i class="fa fa-check"></i>Matriz de correlación tras normalizar con Yeo-Johnson</a></li>
+</ul></li>
+<li class="chapter" data-level="8.6" data-path="analisis-atributos.html"><a href="analisis-atributos.html#análisis-de-componentes-principales-pca"><i class="fa fa-check"></i><b>8.6</b> Análisis de componentes principales (PCA)</a>
+<ul>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#fundamento-teórico"><i class="fa fa-check"></i>Fundamento teórico ⚠️</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#cálculo-pca-con-prcomp"><i class="fa fa-check"></i>Cálculo PCA con <code>prcomp</code></a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#visualización-pca"><i class="fa fa-check"></i>Visualización PCA</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#criterios-para-elegir-el-número-de-componentes"><i class="fa fa-check"></i>Criterios para elegir el número de componentes</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#interpretación-de-los-loadings"><i class="fa fa-check"></i>Interpretación de los loadings</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#biplot-del-pca-todos-los-indicadores"><i class="fa fa-check"></i>Biplot del PCA (todos los indicadores)</a></li>
+</ul></li>
+<li class="chapter" data-level="8.7" data-path="analisis-atributos.html"><a href="analisis-atributos.html#mas-alla-acp"><i class="fa fa-check"></i><b>8.7</b> Aplicación del PCA: agrupación con k-means</a></li>
+<li class="chapter" data-level="8.8" data-path="analisis-atributos.html"><a href="analisis-atributos.html#guia-practica-atributos"><i class="fa fa-check"></i><b>8.8</b> Guía práctica: cómo abordar un análisis de atributos</a></li>
+<li class="chapter" data-level="" data-path="analisis-atributos.html"><a href="analisis-atributos.html#referencias-7"><i class="fa fa-check"></i>Referencias</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html"><i class="fa fa-check"></i>Apéndice 1. Sintaxis de Markdown</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-de-texto-con-pandoc"><i class="fa fa-check"></i>Formato de texto con Pandoc</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-de-negritas-itálicas-y-código"><i class="fa fa-check"></i>Formato de <strong>negritas</strong>, <em>itálicas</em> y <code>código</code></a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-cabeceras-de-las-secciones-y-subsecciones"><i class="fa fa-check"></i>Formato cabeceras de las secciones y subsecciones</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-listas-numeradas"><i class="fa fa-check"></i>Formato listas numeradas</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-listas-con-puntos"><i class="fa fa-check"></i>Formato listas con puntos</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-listas-anidadas"><i class="fa fa-check"></i>Formato listas anidadas</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-línea-horizontal"><i class="fa fa-check"></i>Formato línea horizontal</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-tablas"><i class="fa fa-check"></i>Formato tablas</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-enlaces-web"><i class="fa fa-check"></i>Formato enlaces web</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#formato-inserción-imagen"><i class="fa fa-check"></i>Formato inserción imagen</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#fórmulas-matemáticas-con-latex"><i class="fa fa-check"></i>Fórmulas matemáticas con LaTeX</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#fórmulas-inline"><i class="fa fa-check"></i>Fórmulas inline</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#fórmulas-en-bloque"><i class="fa fa-check"></i>Fórmulas en bloque</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#símbolos-y-operaciones-habituales"><i class="fa fa-check"></i>Símbolos y operaciones habituales</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#ejemplo-de-fórmula-compleja"><i class="fa fa-check"></i>Ejemplo de fórmula compleja</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#códigos-en-el-fichero-markdown"><i class="fa fa-check"></i>Códigos en el fichero Markdown</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#cabecera-del-fichero-markdown"><i class="fa fa-check"></i>Cabecera del fichero Markdown</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#fragmentos-de-código-chunks"><i class="fa fa-check"></i>Fragmentos de código (<code>chunks</code>)</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#código-r-inline"><i class="fa fa-check"></i>Código R inline</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#inclusión-de-ficheros-externos-con-child"><i class="fa fa-check"></i>Inclusión de ficheros externos con <code>child</code></a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#referencias-cruzadas-en-bookdown"><i class="fa fa-check"></i>Referencias cruzadas en bookdown</a>
+<ul>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#referencias-a-figuras"><i class="fa fa-check"></i>Referencias a figuras</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#referencias-a-tablas"><i class="fa fa-check"></i>Referencias a tablas</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#referencias-a-secciones"><i class="fa fa-check"></i>Referencias a secciones</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#bloques-destacados-callout-blocks"><i class="fa fa-check"></i>Bloques destacados (callout blocks)</a></li>
+<li class="chapter" data-level="" data-path="apendice-markdown.html"><a href="apendice-markdown.html#el-modelo-de-memoria-del-proyecto"><i class="fa fa-check"></i>El modelo de memoria del proyecto</a></li>
+</ul></li>
+<li class="divider"></li>
+<li><a href="https://github.com/rstudio/bookdown" target="blank">Published with bookdown</a></li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Análisis Exploratorio de Datos y Visualización</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<script src="fuse/fuse.min.js"></script>
+<script src="search_index.js"></script>
+<div id="page-not-found" class="section level1">
+<h1>Page not found</h1>
+<p>The page you requested cannot be found (perhaps it was moved or renamed).</p>
+<p>You may want to try searching to find the page's new location, or use
+the table of contents to find the page you are looking for.</p>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+"sharing": {
+"github": false,
+"facebook": true,
+"twitter": true,
+"linkedin": false,
+"weibo": false,
+"instapaper": false,
+"vk": false,
+"whatsapp": false,
+"all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+},
+"fontsettings": {
+"theme": "white",
+"family": "sans",
+"size": 2
+},
+"edit": {
+"link": null,
+"text": null
+},
+"history": {
+"link": null,
+"text": null
+},
+"view": {
+"link": null,
+"text": null
+},
+"download": null,
+"search": {
+"engine": "fuse",
+"options": null
+},
+"toc": {
+"collapse": "subsection"
+}
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "mathjax/es5/tex-mml-svg.js";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

@@ -1,0 +1,17 @@
+Según se vaya corrigiendo la entrega final del proyecto, en la propia entrega se indicará al alumno el resultado inicial de la evaluación. A aquellos alumnos que resulten con "APTO PROVISIONAL" se le indicará el día que tendrán que hacer la presentación. 
+
+La presentación del proyecto personal se debe organizar de la siguiente manera : 
+
+Explicar la motivación: ¿Por qué este proyecto?
+Usando el dashboard como referencia:
+Explicar con claridad los datos usados y su organización para el dashboard. 
+Recorrer cada página y comentar el resultado obtenido. Se deben fijar en el cuadro de mandos valores por defecto en los controles que directamente den el resultado que se quiere comentar 
+Explicar el entorno de IA utilizado y dificultades/ventajas encontradas
+Explicar las conclusiones del proyecto (de forma breve)
+La presentación debe durar un máximo de 8 minutos. Si se superan el profesor dirá que se pase directamente a las conclusiones (en ese caso la duración máxima de las conclusiones será de 1 minuto) . 
+
+A continuación el profesor hará algunas preguntas sobre el proyecto y la memoria. El alumno debe entender y ser capaz de explicar con claridad cualquier cosa que se ponga en la memoria/dashboard 
+
+A las presentaciones puede asistir cualquier alumno pero solo están obligados los que presenten en esa sesión. Todos los que presenten deben estar al principio de la sesión. Se pasará el control de asistencias, pero estas asistencias no cuentan para la evaluación continua. 
+
+Última modificación: viernes, 4 de diciembre de 2026, 10:34
