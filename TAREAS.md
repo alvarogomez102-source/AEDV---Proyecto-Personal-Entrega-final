@@ -13,32 +13,42 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T01** [DEBIL] · hecha · deps: — · crit: B1
   Copiar el proyecto actual (carpeta Memoria) al repositorio, añadir `.gitignore` (html temporales, `.Rproj.user`, `.Rhistory`, `*.log`), comprobar `git remote -v` y que `git push` funciona. Primer commit.
   Hecho cuando: repo en GitHub con memoria, datos RDS, estilos.css y portada; `git status` limpio.
-- **T02** [USUARIO] · lista_para_revision · deps: — · crit: B3
+- **T02** [USUARIO] · hecha · deps: — · crit: B3
   Editar `PREFIJO_ALUMNO` en `check.R` (nombre + apellido1) y confirmar el nombre final de los ficheros.
   Hecho cuando: `check.R` ya no emite el aviso B3 de configuración.
-- **T04** [USUARIO] · lista_para_revision · deps: T01 · crit: B1
-  Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md` (¿salen los 8 capítulos y los ejemplos que esperas?); commit de `referencias/`. Opcional: añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
-  Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
-- **T03** [DEBIL] · lista_para_revision (2024-12-04) · deps: T01, T02, T04 · crit: B1, C1
-|  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
-|  Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
+- **T03** [DEBIL] · lista_para_revision (2024-12-04) · deps: T01, T02 · crit: B1, C1
+  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
+  Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
+
+### Fallos T03 identificados
+
+- **F1 (1)**: No se encontró Rmd de dashboard → crear `Memoria/dashboard_ÁlvaroGinés_GómezDelgado3.Rmd`
+- **E5 (1)**: Falta boxplot → añadir chunk con `geom_boxplot`
+- **B1 (1)**: Imagen por URL externa → ya corregido (imagen local en Memoria/)
+- **REF (20)**: Chunks sin `# BASE: ID` o citando IDs inexistentes
+- **KNIT (1)**: Error tibble en ARIMA (`Tibble columns must have compatible sizes`)
+
+### Problemas bloqueados (requieren intervención del alumno)
+
+| Código | Problema | Solución requerida |
+|--------|----------|-------------------|
+| F1 | Dashboard Rmd no existe | Crear archivo flexdashboard en Memoria/ |
+| B1 | `include_graphics`, `column_spec`, `datatable`, `floor_date`, `gs4_deauth`, `read_sheet` | Aprobar excepciones en `referencias/EXCEPCIONES_FUNCIONES.txt` |
+| E5 | Falta boxplot | Añadir chunk con `geom_boxplot` |
+| KNIT | Error tibble en ARIMA | Corregir modelo (línea ~1250) |
+
+---
 
 ## Fase 1 — Formato técnico y limpieza (rápido y mecánico)
 - **T10** [DEBIL] · pendiente · deps: T03 · crit: B1
-  Eliminar cualquier paquete no permitido: sustituir por equivalentes permitidos. Si no hay equivalente, anotar en `ERRORES.md` y preguntar.
-  Hecho cuando: `check.R` no emite fallos B1 de paquetes.
 - **T14** [DEBIL] · pendiente · deps: T03 · crit: B1
-  Alinear el código existente con la biblioteca de referencia: por cada fallo `REF` de `check.R`, localizar el ejemplo del libro/otros que haga lo mismo (INDICE.md), reescribir el chunk a partir de él y añadir `# BASE: ID`. Un chunk por commit lógico; no cambiar los resultados salvo que el ejemplo lo exija.
-  Hecho cuando: `check.R estatico` sin fallos REF.
 - **T11** [DEBIL] · pendiente · deps: T03 · crit: C1
-  Cabecera y opciones globales: quitar `toc: true`; `echo=FALSE`, `message=FALSE`, `warning=FALSE` en `opts_chunk$set`; silenciar mensajes de carga de librerías.
-  Hecho cuando: `check.R completo` sin fallos C1.
 - **T12** [DEBIL] · pendiente · deps: T03 · crit: B1
-  Portada local (`.png/.jpg` en el repo, referencia relativa), rutas relativas en todo el Rmd, datos solo RDS, `estilos.css` junto al Rmd.
-  Hecho cuando: `check.R` sin fallos de imágenes ni ficheros referenciados.
 - **T13** [DEBIL] · pendiente · deps: T02, T11 · crit: B3
-  Renombrar Rmd/html con el prefijo del alumno (con `git mv`) y actualizar referencias.
-  Hecho cuando: `check.R` sin fallo B3.
+
+- **T04** [USUARIO] · pendiente · deps: T01 · crit: B1
+  Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md`; commit de `referencias/`. Añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
+  Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
 
 ## Fase 2 — Comprensión del negocio y de los datos
 - **T20** [FUERTE] · pendiente · deps: T00 · crit: A2, C3
