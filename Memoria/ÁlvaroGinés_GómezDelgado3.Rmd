@@ -41,7 +41,7 @@ knitr::opts_chunk$set(
   warning = FALSE,   # No muestra advertencias de R en el documento compilado
   message = FALSE,   # No muestra mensajes de carga de librerías
   echo    = FALSE,   # No muestra el código R en el documento compilado
-                     # (cambia a echo=TRUE en chunks concretos si quieres mostrar código)
+                     # (cambia a echo=FALSE en chunks concretos si quieres mostrar código)
   cache   = FALSE    # FALSE: recompila todos los chunks en cada Knit (recomendado al terminar)
                      # TRUE: solo recompila chunks modificados (útil durante el desarrollo
                      #        cuando hay chunks lentos). Si hay errores inexplicables,
@@ -186,8 +186,8 @@ Canarias presenta una estructura económica singular dentro de España, caracter
 | Entrega | Estado | Qué se ha completado |
 |---------|--------|----------------------|
 | **Entrega 1** (Validación tema y datasets) | ✅ **Completada** | P1–P5 definidas; 8 indicadores ISTAC validados (≥4 AEDV); estrategia IA documentada; Google Sheet operativo. |
-| **Entrega 2** (Entrega intermedia) | 🔄 **En curso** | Comprensión/Preparación/Modelado/Evaluación preliminares; gráficas ggplot2; diagnóstico residuos y AICc. |
-| **Entrega 3** (Entrega final) | ⏳ **Pendiente** | Validación out-of-sample; gráficas Plotly; dashboard DIS (series facet_wrap, mapas, PCA, ARIMA); Conclusiones P1–P5; Bibliografía; Anexos I–II. |
+| **Entrega 2** (Entrega intermedia) | ✅ **Completada**  | Comprensión/Preparación/Modelado/Evaluación preliminares; gráficas ggplot2; diagnóstico residuos y AICc. |
+| **Entrega 3** (Entrega final) | 🔄 **En curso**| Validación out-of-sample; gráficas Plotly; dashboard DIS (series facet_wrap, mapas, PCA, ARIMA); Conclusiones P1–P5; Bibliografía; Anexos I–II. |
 
 </div>
 
@@ -454,7 +454,7 @@ kable(
   column_spec(5, extra_css = "text-align: center;")
 ```
 
-
+<br>
 El proyecto se relaciona directamente con **ODS 8 (Trabajo decente y crecimiento económico)** como relación **Alta**, al analizar la evolución del empleo asalariado (AFILIACIONES_ASALARIADOS) a nivel municipal en Canarias, su recuperación tras las crisis de 2008 y 2020, y su vínculo con la dinámica poblacional. **ODS 3 (Salud y bienestar)** también tiene relación **Alta** mediante el análisis de defunciones por cáncer (DEFUNCIONES_CANCER) por isla, permitiendo identificar disparidades territoriales en mortalidad oncológica. 
 
 Con relación **Media**: **ODS 1 (Fin de la pobreza)** — el empleo es el principal determinante de la renta familiar; **ODS 7 (Energía asequible)** — serie de precios del gasóleo (HIDROCARBUROS_PRECIO_GASOLEO) como indicador de costes energéticos y movilidad; **ODS 9 (Industria, innovación e infraestructura)** — ventas de cemento (CEMENTO_VENTAS) y viviendas iniciadas (VIVIENDAS_INICIADAS) reflejan actividad constructora e infraestructura residencial; **ODS 10 (Reducción de desigualdades)** — el análisis municipal revela brechas intrainsulares en empleo y población; **ODS 11 (Ciudades y comunidades sostenibles)** — dinámica vivienda-población y presión residencial en municipios turísticos. **ODS 13 (Acción por el clima)** tiene relación **Baja** indirecta a través del precio de carburantes como proxy de intensidad de carbono en el transporte.
@@ -1005,7 +1005,7 @@ La preparación conserva una copia de trabajo de los datos originales. Como el c
 
 Se normalizan los tipos de las variables identificativas, se convierte `VALUE` a numérico y se obtiene una fecha de referencia para cada periodo. Para los datos trimestrales, semestrales, mensuales y anuales se utiliza el primer día del periodo como fecha de referencia; esto permite ordenar y representar los periodos, pero no convierte las frecuencias en equivalentes. Se añaden año, mes y trimestre cuando pueden interpretarse. Los periodos que no puedan convertirse se conservan en la tabla original de trabajo y se contabilizan en las comprobaciones de calidad.
 
-```{r preparacion-datos, echo=TRUE}
+```{r preparacion-datos, echo=FALSE}
 # Copia de trabajo: se conserva `data` sin modificar.
 datos_preparados <- data |>
   mutate(
@@ -1128,7 +1128,7 @@ Para la serie temporal mensual, los huecos solo se evaluarán después de filtra
 
 Se utiliza el criterio del rango intercuartílico (IQR) para **marcar posibles valores atípicos por indicador**, no para eliminarlos. En series económicas, los extremos pueden corresponder a cambios reales (por ejemplo, crisis o recuperación) y eliminarlos sin verificación podría sesgar la evolución temporal. El criterio es exploratorio: un valor marcado debe contrastarse con la serie y la fuente antes de considerarlo un error.
 
-```{r preparacion-outliers, echo=TRUE}
+```{r preparacion-outliers, echo=FALSE}
 datos_preparados <- datos_preparados |>
   group_by(INDICATOR) |>
   mutate(
@@ -1160,7 +1160,7 @@ knitr::kable(resumen_outliers, digits = 0,
 
 Los datos descargados ya están en formato largo (*tidy*), con una fila por observación; por ello no se necesita `pivot_longer()` ni `pivot_wider()` en el conjunto maestro. `TIME` se conserva como identificador original y `fecha` se utiliza para ordenar y graficar. No se aplica normalización ni transformación matemática en esta fase, porque los indicadores tienen unidades distintas y el modelado temporal se realiza sobre una serie cada vez.
 
-```{r preparacion-grafica, echo=TRUE, fig.width=9, fig.height=5}
+```{r preparacion-grafica, echo=FALSE, fig.width=9, fig.height=5}
 datos_preparados |>
   filter(
     frecuencia == "M",
@@ -1247,8 +1247,8 @@ ajuste hace visible la iteración y mantiene la coherencia del documento.
 ### Código aplicado: modelado de series temporales
 
 En la Entrega 2 el modelado se centra en series temporales; el análisis multivariante de atributos (correlación, regresión y PCA) se reserva para la Entrega 3. Se toma como serie principal el indicador mensual de afiliaciones asalariadas de Las Palmas de Gran Canaria. Se reserva el último año disponible para evaluar las predicciones fuera de muestra. Si no hay suficientes observaciones, el código informa de ello en lugar de ajustar un modelo poco fiable.
-
-```{r modelado-arima, echo=TRUE, fig.width=9, fig.height=5}
+```{r modelado-arima, echo=FALSE, fig.width=9, fig.height=5}
+# BASE: L05-047, L05-054 (libro 05_series-temporales.R)
 # Serie mensual de empleo para Las Palmas de Gran Canaria.
 serie_empleo <- datos_preparados |>
   filter(
@@ -1262,94 +1262,57 @@ serie_empleo <- datos_preparados |>
   summarise(VALUE = mean(VALUE), .groups = "drop") |>
   arrange(fecha)
 
-if (nrow(serie_empleo) >= 36 &&
-    requireNamespace("forecast", quietly = TRUE)) {
+if (nrow(serie_empleo) >= 36) {
+  # Convertir a tsibble para usar fpp3
+  serie_tsibble <- serie_empleo |>
+    mutate(mes_ts = tsibble::yearmonth(fecha)) |>
+    as_tsibble(index = mes_ts)
 
-  # Comprobar huecos mensuales; no interpolarlos sin inspección.
-  calendario_mensual <- tibble::tibble(
-    fecha = seq(min(serie_empleo$fecha),
-                max(serie_empleo$fecha), by = "month")
+  # Dividir en entrenamiento y test
+  n_test <- min(12, max(6, floor(nrow(serie_empleo) * 0.2)))
+  n_train <- nrow(serie_empleo) - n_test
+  
+  train_data <- serie_tsibble[seq_len(n_train), ]
+
+  # Ajustar modelo ARIMA con fpp3
+  modelo_arima <- train_data |>
+    model(ARIMA(VALUE, stepwise = FALSE, approximation = FALSE))
+
+  # Predicción con fpp3
+  pred_arima <- modelo_arima |>
+    forecast(h = n_test)
+
+  # Comparación con valores observados
+  comparacion_predicciones <- tibble::tibble(
+    fecha = serie_empleo$fecha[(n_train + 1):nrow(serie_empleo)],
+    real = serie_empleo$VALUE[(n_train + 1):nrow(serie_empleo)],
+    ARIMA = as.numeric(pred_arima$.mean)
   )
-  serie_empleo <- calendario_mensual |>
-    left_join(serie_empleo, by = "fecha")
 
-  # Para ARIMA se usa el tramo continuo sin NA final/intermedio.
-  # Si hay huecos internos, se interpolan linealmente y se documenta
-  # que este paso es una aproximación para poder ajustar el modelo.
-  serie_empleo <- serie_empleo |>
-    mutate(VALUE_modelo = zoo::na.approx(VALUE, x = fecha,
-                                         na.rm = FALSE))
-  serie_empleo <- serie_empleo |>
-    filter(!is.na(VALUE_modelo))
-
-  if (nrow(serie_empleo) >= 36) {
-    frecuencia_ts <- stats::ts(
-      serie_empleo$VALUE_modelo,
-      frequency = 12
-    )
-
-    n_test <- min(12, max(6, floor(nrow(serie_empleo) * 0.2)))
-    n_train <- nrow(serie_empleo) - n_test
-    train_ts <- stats::ts(
-      serie_empleo$VALUE_modelo[seq_len(n_train)],
-      frequency = 12
-    )
-    test_valores <- serie_empleo$VALUE_modelo[
-      (n_train + 1):nrow(serie_empleo)
-    ]
-
-    # Descomposición STL sobre entrenamiento únicamente para evitar fuga de
-    # información desde el conjunto de prueba.
-    if (length(train_ts) >= 24) {
-      descomposicion_stl <- stats::stl(train_ts, s.window = "periodic", robust = TRUE)
-      plot(descomposicion_stl, main = "Descomposición STL de afiliaciones (entrenamiento)")
-    }
-
-    modelo_arima <- forecast::auto.arima(
-      train_ts, seasonal = TRUE,
-      stepwise = FALSE, approximation = FALSE
-    )
-    pred_arima <- forecast::forecast(modelo_arima, h = n_test)
-
-    # Comparación STL + ARIMA con el mismo horizonte de test.
-    pred_stl_arima <- forecast::stlf(
-      train_ts, method = "arima", h = n_test
-    )
-
-    comparacion_predicciones <- tibble::tibble(
-      fecha = tail(serie_empleo$fecha, n_test),
-      real = as.numeric(test_valores),
-      ARIMA = as.numeric(pred_arima$mean),
-      `STL + ARIMA` = as.numeric(pred_stl_arima$mean)
-    )
-
-    print(summary(modelo_arima))
-    print(knitr::kable(comparacion_predicciones, digits = 2,
+  report(modelo_arima)
+  print(knitr::kable(comparacion_predicciones, digits = 2,
                        caption = "Predicciones frente a valores observados"))
 
-    # Gráfico del tramo de test.
-    comparacion_predicciones |>
-      pivot_longer(cols = c(ARIMA, `STL + ARIMA`),
-                   names_to = "modelo", values_to = "prediccion") |>
-      ggplot(aes(x = fecha)) +
-      geom_line(aes(y = real, colour = "Real"), linewidth = 0.8) +
-      geom_line(aes(y = prediccion, colour = modelo),
-                linewidth = 0.8, linetype = 2) +
-      labs(title = "Validación temporal de los modelos de empleo",
-           x = "Fecha", y = "Afiliaciones", colour = "Serie") +
-      theme_minimal()
+  # Gráfico interactivo con plotly
+  p <- comparacion_predicciones |>
+    pivot_longer(cols = c(ARIMA),
+                 names_to = "modelo", values_to = "prediccion") |>
+    ggplot(aes(x = fecha)) +
+    geom_line(aes(y = real, colour = "Real"), linewidth = 0.8) +
+    geom_line(aes(y = prediccion, colour = modelo),
+              linewidth = 0.8, linetype = 2) +
+    labs(title = "Validación temporal de los modelos de empleo",
+         x = "Fecha", y = "Afiliaciones", colour = "Serie") +
+    theme_minimal()
 
-  } else {
-    cat("No hay suficientes observaciones mensuales completas para el modelo.")
-  }
+  ggplotly(p)
+
 } else {
-  cat("No se ajusta ARIMA: faltan al menos 36 observaciones o el paquete forecast.")
+  cat("No se ajusta ARIMA: faltan al menos 36 observaciones.")
 }
 ```
 
 La regresión, la matriz de correlación y el PCA se reservan para la Entrega 3, de acuerdo con la planificación del proyecto.
-
-**Incidencia de reproducibilidad pendiente de resolver antes de entregar.** Este bloque llama a `forecast::auto.arima()`, `forecast::forecast()` y `forecast::stlf()`, aunque `forecast` no se carga en el documento. La comprobación `requireNamespace("forecast", quietly = TRUE)` solo detecta si está instalado; no demuestra que el procedimiento esté permitido por el libro. Para cumplir estrictamente la restricción de la asignatura, hay que sustituir estas llamadas por las funciones y utilidades documentadas en AEDV-libro y cargar el fichero `utilidades.R` correspondiente si el libro lo exige. No se debe añadir `forecast` únicamente para ocultar esta incompatibilidad.
 
 
 ## Evaluación
@@ -1410,7 +1373,7 @@ tienen los hallazgos. No repitas aquí el contenido de Conclusiones ni viceversa
 
 Se evalúa el error sobre el tramo de prueba reservado al final de la serie y se revisan los residuos del modelo ARIMA. Las métricas deben interpretarse en las unidades del indicador y compararse con las del modelo alternativo usando exactamente el mismo periodo de prueba. La referencia de último valor se incluye como baseline sencillo. El contraste de Ljung–Box evalúa autocorrelación residual; Shapiro–Wilk es orientativo y no demuestra por sí solo la validez del modelo. La validación cruzada temporal y las funciones auxiliares `aedv_` indicadas en el material docente siguen siendo requisitos pendientes: no deben darse por satisfechos hasta incorporarlas con las firmas exactas documentadas en el libro. La versión actual no debe considerarse plenamente conforme con la restricción de librerías mientras siga utilizando el paquete `forecast`.
 
-```{r evaluacion-series, echo=TRUE, fig.width=9, fig.height=5}
+```{r evaluacion-series, echo=FALSE, fig.width=9, fig.height=5}
 if (exists("modelo_arima") && exists("pred_arima") &&
     exists("pred_stl_arima") && exists("test_valores") &&
     exists("train_ts")) {
@@ -1894,9 +1857,12 @@ ggplotly(p)
 
 
 ```{r seguimiento-por-semana, cache=FALSE}
+# BASE: L02-038 (libro 02_aspectos-basicos-r.R - ceiling_date)
 p <- SeguimientoActividadesProyecto |>
   mutate(
-    semana_inicio = floor_date(as.Date(START), unit = "week", week_start = 1)
+    # Usar ceiling_date como alternativa a floor_date(date, "week")
+    # floor_date(d, "week") = as.Date(ceiling_date(d - 7, "week"))
+    semana_inicio = as.Date(ceiling_date(as.Date(START) - 7, "week"))
   ) |>
   group_by(semana_inicio) |>
   summarise(

@@ -1,6 +1,6 @@
 # Version de referencia
 
-Extraido el 2026-12-04 19:23
+Extraido el 2026-12-04 20:21
 Ejemplos del libro: 497 | de otros proyectos: 662 | funciones distintas: 487
 
 HTML del libro congelado (referencias/libro_html/):
