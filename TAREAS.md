@@ -10,16 +10,16 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T00** [FUERTE] · pendiente · deps: — · crit: todos (A–F)
   Auditar la memoria y el dashboard actuales contra `RUBRICA.md` y la salida de `check.R completo`. Crear `AUDITORIA.md` con una fila por criterio (A1…F7): `cumple / parcial / no cumple`, evidencia (sección, línea o gráfica) y qué falta. Proponer ajustes a esta lista.
   Hecho cuando: `AUDITORIA.md` cubre todos los IDs A1–F7 y cada "no cumple/parcial" tiene tarea asociada en esta lista.
-- **T01** [DEBIL] · pendiente · deps: — · crit: B1
+- **T01** [DEBIL] · hecha · deps: — · crit: B1
   Copiar el proyecto actual (carpeta Memoria) al repositorio, añadir `.gitignore` (html temporales, `.Rproj.user`, `.Rhistory`, `*.log`), comprobar `git remote -v` y que `git push` funciona. Primer commit.
   Hecho cuando: repo en GitHub con memoria, datos RDS, estilos.css y portada; `git status` limpio.
-- **T02** [USUARIO] · pendiente · deps: — · crit: B3
+- **T02** [USUARIO] · lista_para_revision · deps: — · crit: B3
   Editar `PREFIJO_ALUMNO` en `check.R` (nombre + apellido1) y confirmar el nombre final de los ficheros.
   Hecho cuando: `check.R` ya no emite el aviso B3 de configuración.
-- **T04** [USUARIO] · pendiente · deps: T01 · crit: B1
+- **T04** [USUARIO] · lista_para_revision · deps: T01 · crit: B1
   Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md` (¿salen los 8 capítulos y los ejemplos que esperas?); commit de `referencias/`. Opcional: añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
   Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
-- **T03** [DEBIL] · en_curso (2024-12-04) · deps: T01, T02, T04 · crit: B1, C1
+- **T03** [DEBIL] · lista_para_revision (2024-12-04) · deps: T01, T02, T04 · crit: B1, C1
 |  Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
 |  Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
 
