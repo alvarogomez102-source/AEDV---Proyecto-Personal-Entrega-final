@@ -1,0 +1,27 @@
+---
+title: "Ejemplo código básico de organización de un cuadro de mandos"
+output: flexdashboard::flex_dashboard
+runtime: shiny
+---
+
+Column {.sidebar data-width=230}
+--------------------------------------------------
+```{r}
+shiny::selectInput(
+  "continente",
+  label = "Selección de continente",
+  choices = c("Africa","Asia","Europe"),
+  selected = "Europe"
+)
+```
+
+Column
+-----------------------------------------------------------------------
+### Segunda columna del cuadro de mandos
+
+
+```{r}
+shiny::renderText({
+  paste("El continente elegido por el usuario es : ",input$continente)
+})
+```
