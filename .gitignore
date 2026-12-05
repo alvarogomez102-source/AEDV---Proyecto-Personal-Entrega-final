@@ -25,3 +25,4 @@ nul
 
 # Estado del agente (planes, no contenido del proyecto)
 .hermes/
+tmp/t53_diff.txt
