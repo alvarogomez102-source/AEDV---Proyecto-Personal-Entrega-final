@@ -1,0 +1,729 @@
+---
+title: "Cuadro de mandos del examen parcial 2 (prueba, resuelto)"
+output:
+  flexdashboard::flex_dashboard:
+    orientation: columns
+runtime: shiny
+---
+
+<!--
+
+  CUADRO DE MANDOS DEL EXAMEN PARCIAL 2 DE PRUEBA (Temas 6, 7 y 8), esqueleto del alumno.
+  Sus páginas salen de los cuadros de mandos de referencia:
+  1. Predicción (islas): P2Dashboard_otros.Rmd, página 1
+  2. Comparación de atributos (CCAA): P2Dashboard_atributos.Rmd, página 3
+  3. Análisis de atributos (islas): como la página 2 de P2Dashboard_atributos.Rmd,
+     con los 3 sectores de las islas y su incremento porcentual desde 2000 (6 atributos)
+  4. Evolución con índice 100 (ejercicio final sin ayuda): P2Dashboard_sin_ayuda.Rmd, página 4
+  Datos: VAB por sector de actividad de Eurostat, 2000-2024 (2024 provisional;
+  las islas, hasta 2023). Metadatos en eurostat_VAB_metadatos.xlsx.
+  Cada # ???? marca un sitio donde hay que poner código: el de los ejercicios de
+  EnunciadoP2P.Rmd, cambiando input. por input$.
+  La página 4 (ejercicio final) no aparece: hay que añadirla entera.
+
+-->
+
+```{r setup, include=FALSE}
+# opciones de los chunks (en un chunk aparte: el chunk global no se repite
+# al abrir el cuadro de mandos otro usuario, y estas opciones sí hacen falta)
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, echo = FALSE)
+```
+
+```{r global, include=FALSE}
+# chunk "global": se ejecuta una sola vez en el servidor y lo comparten todos
+# los usuarios (librerías, funciones y datos no se vuelven a cargar con cada uno)
+library(flexdashboard) # Estructura del cuadro de mandos
+library(shiny)         # Controles y reactividad
+library(lmtest)        # Test de Breusch-Pagan (aedv_lm_analisis)
+library(plotly)        # Gráficas dinámicas
+library(urca)          # Contrastes de raíz unitaria, los usa ARIMA() para elegir el nº de derivadas
+library(fpp3)          # Series temporales: tsibble, feasts (STL) y fable (ARIMA)
+library(tidyverse)     # Manipulación de datos y ggplot2 (el último, para que
+                       # dplyr::filter() no quede tapado por plotly)
+
+# theme por defecto para las gráficas
+theme_set(theme_bw(base_size = 12))
+
+# funciones aedv_ del curso
+source("utilidades.R")
+
+# lectura de los datos
+DATOS <- readRDS("eurostat_VAB_sector.rds") %>%
+  as_tibble() %>%
+  mutate(año = year(time), # el año de la fecha (siempre 1 de enero)
+         geo = str_remove(geo, paste0("^", code, " ")), # quitamos el código que algunos nombres llevan delante
+         geo = case_when(code == "ES" ~ "España", # nombre de España en español
+                         code == "EU27_2020" ~ "UE-27", # nombre corto del agregado europeo
+                         .default = geo)) %>% # el resto de nombres no cambia
+  select(nuts, code, geo, año, sector, vab, population, vab_per_capita)
+
+# páginas 1, 3 y 4: la UE-27, España, Canarias (ES70) y las islas (NUTS 3 que empiezan por ES70)
+ISLAS <- DATOS %>%
+  filter(code %in% c("EU27_2020", "ES", "ES70") | (nuts == 3 & substr(code, 1, 4) == "ES70"))
+
+# página 2: las comunidades autónomas (NUTS 2 de España), España y la UE-27
+CCAA <- DATOS %>%
+  filter((nuts == 2 & substr(code, 1, 2) == "ES") | code %in% c("ES", "EU27_2020"))
+
+# indicadores (sin population, que vale lo mismo en todos los sectores de un territorio)
+INDICADORES <- c("vab_per_capita", "vab")
+
+# atributos que se comparan en la página 2: los sectores sin el Total, que es su suma
+ATRIBUTOS <- setdiff(sort(unique(DATOS$sector)), "Total")
+
+# años, del más reciente al más antiguo (2024 es provisional)
+ANIOS <- sort(unique(DATOS$año), decreasing = TRUE)
+
+# regiones: primero la UE-27, España y Canarias, y después las islas por orden alfabético
+REGIONES <- c("UE-27", "España", "Canarias")
+REGIONES <- c(REGIONES, setdiff(sort(unique(ISLAS$geo)), REGIONES))
+
+# sectores que existen para las islas, con el Total el último
+SECTORES_ISLAS <- DATOS %>%
+  filter(nuts == 3, substr(code, 1, 4) == "ES70") %>%
+  distinct(sector) %>%
+  pull(sector)
+SECTORES_ISLAS <- c(setdiff(sort(SECTORES_ISLAS), "Total"), "Total")
+
+# años de las islas (hasta 2023)
+ANIOS_ISLAS <- 2000:2023
+
+# métodos de predicción
+METODOS <- c("ARIMA", "STL + ARIMA")
+
+# territorios que se resaltan en rojo (dispersión) o con un círculo (biplot y k-means)
+RESALTAR <- c("Canarias", "España", "UE-27")
+
+# página 3: valor de los sectores de las islas (sin el Total) hasta 2023, el último
+# año de las islas, para que el periodo sea el mismo en todos los territorios
+SECTORES_PAGINA_3 <- ISLAS %>%
+  filter(sector %in% SECTORES_ISLAS, sector != "Total", año <= 2023) %>%
+  select(geo, año, sector, vab, vab_per_capita)
+
+# valor de cada territorio y sector en 2000, el primer año
+VALOR_2000 <- SECTORES_PAGINA_3 %>%
+  filter(año == 2000) %>%
+  select(geo, sector, vab_2000 = vab, vab_per_capita_2000 = vab_per_capita)
+
+# incremento porcentual de cada sector desde 2000 hasta cada año
+INCREMENTOS_PAGINA_3 <- SECTORES_PAGINA_3 %>%
+  left_join(VALOR_2000, by = c("geo", "sector")) %>%
+  mutate(vab = 100 * (vab - vab_2000) / vab_2000,
+         vab_per_capita = 100 * (vab_per_capita - vab_per_capita_2000) / vab_per_capita_2000,
+         sector = paste("Incremento", sector)) %>% # nombre del atributo
+  select(geo, año, sector, vab, vab_per_capita)
+
+# tabla larga de atributos de la página 3: el valor de cada sector y su incremento
+# desde 2000 (6 atributos), una fila por territorio, año y atributo; sin 2000, en el
+# que los tres incrementos valen 0 en todos los territorios
+ATRIBUTOS_ISLAS <- bind_rows(SECTORES_PAGINA_3, INCREMENTOS_PAGINA_3) %>%
+  rename(atributo = sector) %>%
+  filter(año > 2000)
+
+# años de la página 3, del más reciente al más antiguo
+ANIOS_ATRIBUTOS_ISLAS <- sort(unique(ATRIBUTOS_ISLAS$año), decreasing = TRUE)
+```
+
+```{css}
+/* Tablas de la barra lateral: letra algo más pequeña y celdas con menos relleno
+   (flexdashboard les pone 12 px por lado), para que los números quepan en su
+   anchura sin desbordar el panel */
+.sidebar table {
+  font-size: 90%;
+}
+.sidebar table th, .sidebar table td {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+
+/* Tablas de tests de las páginas 1 y 2: con la ventana baja el panel se desplaza,
+   en vez de cortar las últimas filas sin que se pueda llegar a ellas */
+.chart-stage .shiny-html-output {
+  height: 100%;
+  overflow-y: auto;
+}
+```
+
+## Cabecera, chunk global y estilos
+
+Ya vienen dados en el esqueleto; no hay que escribir nada.
+
+---
+
+## Página 1: Predicción (islas)
+
+### Column {.sidebar data-width=250}
+
+```{r}
+# región cuya serie se predice
+selectInput("region_1",
+            "Región:",
+            choices = REGIONES,
+            selected = "Canarias")
+
+# indicador que se predice
+selectInput("indicador_1",
+            "Indicador:",
+            choices = INDICADORES,
+            selected = "vab_per_capita")
+
+# sector (atributo) que se predice
+selectInput("sector_1",
+            "Sector:",
+            choices = SECTORES_ISLAS,
+            selected = "Total")
+
+# método de predicción
+selectInput("metodo_1",
+            "Método:",
+            choices = METODOS,
+            selected = "ARIMA")
+
+# número de años que se predicen
+selectInput("h_1",
+            "Años de predicción:",
+            choices = 1:10,
+            selected = 5)
+```
+
+```{r}
+# serie de la región, el sector y el indicador elegidos y su predicción con el método elegido
+procesado_page_1 <- reactive({
+  # tsibble anual con la región, el sector y el indicador elegidos
+  serie <- ISLAS %>%
+    filter(geo == input$region_1, sector == input$sector_1) %>%
+    select(año, valor = input$indicador_1) %>% # indicador elegido
+    filter(!is.na(valor)) %>%
+    as_tsibble(index = año)
+
+  # predicción con el método elegido
+  if (input$metodo_1 == "ARIMA") {
+    aedv_prediccion_arima(serie, h = as.numeric(input$h_1))
+  } else {
+    aedv_prediccion_stl_arima(serie, h = as.numeric(input$h_1))
+  }
+})
+```
+
+```{r}
+# título "Métricas de ajuste ARIMA" en negrita, solo con el método ARIMA
+renderUI({
+  if (input$metodo_1 == "ARIMA") {
+    tags$strong("Métricas de ajuste ARIMA")
+  }
+})
+```
+
+```{r}
+# métricas del ajuste (RMSE, MAE y MASE), solo con el método ARIMA
+renderTable({
+  if (input$metodo_1 == "ARIMA") {
+    aedv_arima_accuracy(procesado_page_1())
+  }
+}, digits = 2)
+```
+
+### Column
+
+#### Predicción {data-height=400}
+
+```{r}
+# gráfico de la serie, el ajuste y la predicción con su intervalo
+renderPlotly({
+  resultado <- procesado_page_1()
+
+  # título con el método, el indicador, el sector y la región
+  titulo <- paste0("Predicción ", input$metodo_1, " de ", input$indicador_1,
+                   " (", input$sector_1, ") en ", input$region_1)
+
+  if (input$metodo_1 == "ARIMA") {
+    aedv_dibujar_arima_dinamico(resultado, titulo = titulo, y_lab = input$indicador_1)
+  } else {
+    aedv_dibujar_stl_arima_dinamico(resultado, titulo = titulo, y_lab = input$indicador_1)
+  }
+})
+```
+
+#### Error del ajuste (ARIMA) o remainder de la descomposición STL (STL + ARIMA) {data-height=250}
+
+```{r}
+# gráfico del error del ajuste (ARIMA) o del remainder de la descomposición STL (STL + ARIMA)
+renderPlotly({
+  # error del ajuste (ARIMA) o remainder de la descomposición STL (STL + ARIMA)
+  error <- aedv_residuos(procesado_page_1())
+
+  # solo el ARIMA tiene error del ajuste
+  if (input$metodo_1 == "ARIMA") {
+    titulo <- paste("Error del ajuste ARIMA en", input$region_1)
+    y_lab  <- "error"
+  } else {
+    titulo <- paste("Remainder descomposición STL en", input$region_1)
+    y_lab  <- "remainder"
+  }
+
+  p <- error %>%
+    ggplot(aes(x = año, y = residuo)) +
+    geom_hline(yintercept = 0, linetype = "dashed", colour = "steelblue") + # el cero
+    geom_line(colour = "grey45") +
+    labs(x = "", y = y_lab, title = titulo) +
+    theme(plot.title = element_text(size = 12)) # título más pequeño, para que no desborde
+
+  ggplotly(p)
+})
+```
+
+#### Tests de ruido blanco {data-height=250}
+
+```{r}
+# tabla de los tests de ruido blanco del error del ajuste o del remainder
+renderUI({
+  # error del ajuste (ARIMA) o remainder de la descomposición STL (STL + ARIMA)
+  error <- aedv_residuos(procesado_page_1())
+
+  # solo el ARIMA tiene error del ajuste
+  if (input$metodo_1 == "ARIMA") {
+    titulo <- paste("Tests de ruido blanco del error del ajuste ARIMA en", input$region_1)
+  } else {
+    titulo <- paste("Tests de ruido blanco del remainder descomposición STL en", input$region_1)
+  }
+
+  aedv_tests_residuos(error$residuo, error$año) %>% # los 4 tests de una vez
+    aedv_tabla_tests(titulo = titulo) # p-valor en verde si se supera y en rojo si no
+})
+```
+
+---
+
+## Página 2: Comparación de atributos (CCAA)
+
+### Column {.sidebar data-width=250}
+
+```{r}
+# indicador que se compara
+selectInput("indicador_2",
+            "Indicador:",
+            choices = INDICADORES,
+            selected = "vab_per_capita")
+
+# año, o el último disponible de cada territorio (opción por defecto)
+selectInput("anio_2",
+            "Año:",
+            choices = c("Último año disponible", ANIOS),
+            selected = "Último año disponible")
+
+# sector del eje x
+selectInput("sector_x_2",
+            "Sector eje x:",
+            choices = ATRIBUTOS,
+            selected = "Construccion")
+
+# sector del eje y
+selectInput("sector_y_2",
+            "Sector eje y:",
+            choices = ATRIBUTOS,
+            selected = "Comercio y turismo")
+```
+
+**Yeo-Johnson**
+
+```{r}
+# normalizar x e y por separado, cada una con el lambda que la acerca más a una normal
+checkboxInput("normalizar_2",
+              "Normalizar cada variable por separado",
+              value = FALSE)
+
+# transformar y con el lambda que hace máximo el R2 de la recta
+checkboxInput("ajuste_yj_2",
+              "Ajuste lineal (transforma y)",
+              value = FALSE)
+```
+
+```{r}
+# datos comunes a las cuatro salidas de la página: lista con la tabla (una fila por comunidad, con los dos
+# sectores elegidos en las columnas x e y, transformados según las casillas) y los lambda usados
+procesado_page_2 <- reactive({
+  # inicializamos a NA los lambda de Yeo-Johnson (se quedan así si no se usan)
+  lambda_norm_x <- NA
+  lambda_norm_y <- NA
+  lambda_ajuste <- NA
+
+  # una fila por comunidad y año y el valor de cada sector en una columna
+  tabla <- CCAA %>%
+    filter(sector %in% c(input$sector_x_2, input$sector_y_2)) %>% # sectores elegidos
+    select(geo, año, sector, valor = input$indicador_2) %>% # indicador elegido
+    pivot_wider(names_from = sector, values_from = valor) %>% # una columna por sector
+    select(geo, año, x = input$sector_x_2, y = input$sector_y_2) %>% # columnas x e y
+    drop_na() # años sin dato en alguno de los dos sectores
+
+  # año elegido, o el último con dato de cada comunidad
+  if (input$anio_2 == "Último año disponible") {
+    tabla <- tabla %>%
+      group_by(geo) %>%
+      slice_max(año, n = 1) %>%
+      ungroup()
+  } else {
+    tabla <- tabla %>%
+      filter(año == input$anio_2)
+  }
+
+  # 1. normalización: x e y por separado, cada una con SU lambda de normalidad
+  if (input$normalizar_2) {
+    lambda_norm_x <- aedv_yeojohnson_lambda(tabla$x)
+    lambda_norm_y <- aedv_yeojohnson_lambda(tabla$y)
+    tabla <- tabla %>%
+      mutate(x = aedv_yeo_johnson(x, lambda_norm_x),
+             y = aedv_yeo_johnson(y, lambda_norm_y))
+  }
+
+  # 2. ajuste lineal: y con el lambda que hace máximo el R2 de la recta
+  if (input$ajuste_yj_2) {
+    lambda_ajuste <- aedv_lambda_optimo(tabla$x, tabla$y)
+    tabla <- tabla %>%
+      mutate(y = aedv_yeo_johnson(y, lambda_ajuste))
+  }
+
+  list(tabla = tabla,
+       lambda_norm_x = lambda_norm_x, lambda_norm_y = lambda_norm_y,
+       lambda_ajuste = lambda_ajuste)
+})
+```
+
+**Resumen resultados**
+
+```{r}
+# tabla con el nº de comunidades, la correlación y los lambda usados
+renderTable({
+  resultado <- procesado_page_2() # la tabla y los lambda
+  tabla <- resultado$tabla
+
+  # valores como texto: si no, renderTable() daría a todos los mismos decimales
+  resumen <- tibble(medida = c("nº comunidades", "correlación"),
+                    valor = c(as.character(nrow(tabla)), as.character(round(cor(tabla$x, tabla$y), 4))))
+
+  if (input$normalizar_2) {
+    resumen <- resumen %>%
+      add_row(medida = "lambda x", valor = as.character(round(resultado$lambda_norm_x, 4))) %>%
+      add_row(medida = "lambda y", valor = as.character(round(resultado$lambda_norm_y, 4)))
+  }
+
+  if (input$ajuste_yj_2) {
+    resumen <- resumen %>% add_row(medida = "lambda ajuste y", valor = as.character(round(resultado$lambda_ajuste, 4)))
+  }
+
+  resumen
+})
+```
+
+### Column
+
+#### Diagrama de dispersión y recta de regresión {data-height=400}
+
+```{r}
+# diagrama de dispersión de los dos sectores elegidos, un punto por comunidad, con la
+# recta de regresión y Canarias, España y la UE-27 en rojo
+renderPlotly({
+  tabla <- procesado_page_2()$tabla
+
+  # un punto por comunidad y la recta de regresión
+  p <- tabla %>%
+    ggplot(aes(x, y)) +
+    geom_point(aes(text = paste0(geo, " (", año, ")<br>", # comunidad, año y valor de cada eje en el cuadro emergente
+                                 input$sector_x_2, ": ", round(x, 2), "<br>",
+                                 input$sector_y_2, ": ", round(y, 2)),
+                   colour = (geo %in% RESALTAR)), # Canarias, España y la UE-27 en rojo
+               size = 2) + # el texto y el color solo en los puntos: en el aes() general, geom_smooth haría una recta por comunidad
+    scale_colour_manual(values = c("FALSE" = "black", "TRUE" = "red")) + # negro, y rojo para los resaltados
+    geom_smooth(method = lm, se = FALSE, color = "steelblue") + # recta de regresión
+    labs(title = paste0(input$indicador_2, " (", input$anio_2, "): ",
+                        input$sector_y_2, " frente a ", input$sector_x_2),
+         x = input$sector_x_2, y = input$sector_y_2) +
+    theme(legend.position = "none", # sin leyenda
+          plot.title = element_text(size = 12)) # título más pequeño, para que no desborde
+
+  ggplotly(p, tooltip = "text") # solo el texto construido arriba
+})
+```
+
+#### Error de la recta de regresión {data-height=250}
+
+```{r}
+# gráfico del error de la recta frente a la variable x
+renderPlotly({
+  tabla <- procesado_page_2()$tabla
+
+  # error de la recta (a x + b - y) frente a x, con la comunidad en el cuadro emergente
+  aedv_lm_error_grafico(tabla$x, tabla$y, nombres = tabla$geo,
+                        titulo = NULL, # sin título: ya está en el encabezado del panel
+                        x_lab = input$sector_x_2, dinamico = TRUE)
+})
+```
+
+#### Análisis del ajuste por la recta de regresión {data-height=250}
+
+```{r}
+# tabla con la recta, el R2, sigma y los tests de los residuos
+renderUI({
+  tabla <- procesado_page_2()$tabla
+
+  aedv_lm_analisis(tabla$x, tabla$y) %>% # recta, R2, sigma y tests de los residuos
+    aedv_tabla_lm(titulo = "") # sin título: ya está en el encabezado del panel
+})
+```
+
+---
+
+## Página 3: Análisis de atributos (islas)
+
+### Column {.sidebar data-width=250}
+
+```{r}
+# indicador con el que se llena la tabla de atributos
+selectInput("indicador_3",
+            "Indicador:",
+            choices = INDICADORES,
+            selected = "vab_per_capita")
+
+# año, o el último disponible de cada territorio (opción por defecto)
+selectInput("anio_3",
+            "Año:",
+            choices = c("Último año disponible", ANIOS_ATRIBUTOS_ISLAS),
+            selected = "Último año disponible")
+
+# número de grupos del k-means
+selectInput("k_3",
+            "Nº de grupos del k-means:",
+            choices = 2:8,
+            selected = 2)
+
+# normalizar cada atributo con Yeo-Johnson (cada uno con su lambda) antes de tipificar
+checkboxInput("yeo_johnson_3",
+              "Normalizar con Yeo-Johnson antes de tipificar",
+              value = TRUE)
+```
+
+```{r}
+# tabla de atributos: una fila por territorio (nombre de fila) y una columna por atributo (los 6 de ATRIBUTOS_ISLAS)
+procesado_atributos_page_3 <- reactive({
+  tabla <- ATRIBUTOS_ISLAS %>%
+    select(geo, año, atributo, valor = input$indicador_3) %>% # indicador elegido
+    pivot_wider(names_from = atributo, values_from = valor) %>% # una fila por territorio y año, una columna por atributo
+    drop_na() # años sin todos los atributos
+
+  # año elegido, o el último con todos los atributos de cada territorio
+  if (input$anio_3 == "Último año disponible") {
+    tabla <- tabla %>%
+      group_by(geo) %>%
+      slice_max(año, n = 1) %>%
+      ungroup()
+  } else {
+    tabla <- tabla %>%
+      filter(año == input$anio_3)
+  }
+
+  tabla %>%
+    select(-año) %>% # el año ya no hace falta
+    column_to_rownames(var = "geo") # el territorio como nombre de fila
+})
+
+# tabla de atributos normalizada con Yeo-Johnson (si se marca la casilla)
+procesado_normalizada_page_3 <- reactive({
+  if (input$yeo_johnson_3) {
+    procesado_atributos_page_3() %>%
+      mutate(across(everything(), \(v) aedv_yeo_johnson(v, aedv_yeojohnson_lambda(v)))) # cada atributo con SU lambda
+  } else {
+    procesado_atributos_page_3()
+  }
+})
+
+# PCA de la tabla normalizada, con el signo de cada componente fijado
+procesado_pca_page_3 <- reactive({
+  pca <- prcomp(procesado_normalizada_page_3(), scale = TRUE) # tipifica y calcula el PCA
+  signo <- apply(pca$rotation, 2, \(u) sign(u[which.max(abs(u))])) # signo del loading de mayor valor absoluto
+  pca$rotation <- sweep(pca$rotation, 2, signo, `*`) # ese loading pasa a ser positivo...
+  pca$x <- sweep(pca$x, 2, signo, `*`) # ...y cambiamos igual el signo de las componentes de cada territorio
+  pca
+})
+```
+
+### Column {.tabset}
+
+#### Originales
+
+```{r}
+# tabla de atributos con el territorio como nombre de fila (el panel pone el scroll)
+renderTable({
+  procesado_atributos_page_3() %>%
+    round(2) # dos decimales
+}, rownames = TRUE)
+```
+
+#### Tipificados
+
+```{r}
+# tabla de atributos normalizada y tipificada, con el territorio como nombre de fila
+renderTable({
+  procesado_normalizada_page_3() %>%
+    scale() %>% # así entra en el PCA
+    round(2) # dos decimales
+}, rownames = TRUE)
+```
+
+#### Correlación
+
+```{r}
+# matriz de correlación de todos los pares de atributos
+renderPlotly({
+  procesado_normalizada_page_3() %>%
+    cor() %>%
+    aedv_matriz_correlacion(show_values = TRUE,
+                            title = paste0("Matriz de correlación: ", input$indicador_3, " (", input$anio_3, ")"))
+})
+```
+
+#### PC's
+
+```{r}
+# componentes principales de cada territorio, con el territorio como nombre de fila
+renderTable({
+  procesado_pca_page_3()$x %>% # componentes principales de cada territorio
+    round(2) # dos decimales
+}, rownames = TRUE)
+```
+
+#### Loadings
+
+```{r}
+# contribución de cada atributo a PC1 y PC2, una debajo de la otra
+renderPlotly({
+  p1 <- aedv_pca_loadings_grafico(procesado_pca_page_3(), 1)
+  p2 <- aedv_pca_loadings_grafico(procesado_pca_page_3(), 2)
+  subplot(p1, p2, nrows = 2, shareX = TRUE, shareY = TRUE, margin = 0.05)
+})
+```
+
+#### Varianza
+
+```{r}
+# porcentaje de varianza explicada por cada componente
+renderPlotly({
+  aedv_pca_varianza_grafico(procesado_pca_page_3(),
+                            titulo = paste0("Varianza explicada: ", input$indicador_3, " (", input$anio_3, ")")) %>%
+    ggplotly()
+})
+```
+
+#### Biplot
+
+```{r}
+# biplot de las dos primeras componentes, con Canarias, España y la UE-27 resaltadas
+renderPlotly({
+  aedv_pca_biplot(procesado_pca_page_3(),
+                  titulo = paste0("Biplot PCA: ", input$indicador_3, " (", input$anio_3, ")"),
+                  resaltar = intersect(RESALTAR, rownames(procesado_pca_page_3()$x)), # Canarias, España y la UE-27 con un círculo
+                  dinamico = TRUE) # versión interactiva
+})
+```
+
+#### k-means
+
+```{r}
+# k-means con el número de grupos elegido y su gráfico, con Canarias, España y la UE-27 resaltadas
+renderPlotly({
+  # k-means sobre las componentes que acumulan el 85 % de la varianza
+  clusters <- aedv_kmeans(procesado_pca_page_3(), k = as.numeric(input$k_3))
+
+  aedv_kmeans_grafico(clusters,
+                      titulo = paste0("k-means (k = ", input$k_3, "): ", input$indicador_3, " (", input$anio_3, ")"),
+                      resaltar = intersect(RESALTAR, rownames(procesado_pca_page_3()$x)), # Canarias, España y la UE-27 con un círculo
+                      dinamico = TRUE) # versión interactiva
+})
+```
+
+---
+
+## Página 4: Evolución con índice 100 (ejercicio final)
+
+### Column {.sidebar data-width=300}
+
+```{r}
+# regiones que se representan (selección múltiple)
+selectInput("regiones_4",
+            "Regiones:",
+            choices = REGIONES,
+            selected = setdiff(REGIONES, c("UE-27", "España")),
+            multiple = TRUE)
+
+# indicador
+selectInput("indicador_4",
+            "Indicador:",
+            choices = INDICADORES,
+            selected = "vab_per_capita")
+
+# sector (solo los que existen para las islas)
+selectInput("sector_4",
+            "Sector:",
+            choices = SECTORES_ISLAS,
+            selected = "Total")
+
+# año base, o el primero disponible de cada región (opción por defecto)
+selectInput("anio_base_4",
+            "Año base:",
+            choices = c("Primer año disponible", ANIOS_ISLAS),
+            selected = "Primer año disponible")
+```
+
+```{r}
+# evolución de cada región dividida por su valor en el año base (x 100)
+procesado_page_4 <- reactive({
+  tabla <- ISLAS %>%
+    filter(geo %in% input$regiones_4, sector == input$sector_4) %>% # regiones y sector elegidos
+    select(geo, año, valor = input$indicador_4) # indicador elegido
+
+  tabla <- tabla %>%
+    group_by(geo) # un grupo por región
+
+  # valor del año base de cada región, en todas sus filas
+  if (input$anio_base_4 == "Primer año disponible") {
+    tabla <- tabla %>% mutate(base = valor[año == min(año)]) # el primer año de la región
+  } else {
+    tabla <- tabla %>% mutate(base = valor[año == input$anio_base_4]) # el año base elegido
+  }
+
+  tabla %>%
+    ungroup() %>%
+    mutate(indice = 100 * valor / base) # índice: 100 en el año base
+})
+```
+
+**Índice del último año de cada región**
+
+```{r}
+renderTable({
+  procesado_page_4() %>%
+    group_by(geo) %>%
+    slice_max(año, n = 1) %>%
+    ungroup() %>%
+    mutate(año = as.integer(año)) %>% # año como número entero
+    select(geo, año, indice) %>%
+    arrange(desc(indice))
+}, digits = 1)
+```
+
+### Column
+
+#### Evolución con índice 100 en el año base
+
+```{r}
+renderPlotly({
+  # una línea por región y la referencia del 100
+  p <- procesado_page_4() %>%
+    ggplot(aes(año, indice, color = geo)) +
+    geom_hline(yintercept = 100, linetype = "dashed") +
+    geom_line() +
+    geom_point() +
+    labs(title = paste0("Evolución de ", input$indicador_4, " (", input$sector_4, "), índice 100 en el año base"),
+         x = "", y = "índice", color = "")
+
+  ggplotly(p)
+})
+```
