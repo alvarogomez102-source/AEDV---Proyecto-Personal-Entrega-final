@@ -95,8 +95,9 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T52** [DEBIL] · lista_para_revision (2026-12-04) · deps: T50 · crit: F3
   Modelo ARIMA con parámetros elegidos por Inputs (serie, horizonte, etc.).
   ✅ F3: check.R estatico T52 ya no reporta fallo F3 (modelo ARIMA detectado).
-- **T53** [DEBIL] · pendiente · deps: T50 · crit: F4
+- **T53** [DEBIL] · lista_para_revision · deps: T50 · crit: F4
   Mapa coroplético (leaflet/mapSpain) con variable y año por Input.
+  ✅ F4: check.R estatico T53 ya no reporta fallo F4 (mapa coroplético detectado).
 - **T54** [DEBIL] · pendiente · deps: T50 · crit: F5
   Comparación de atributos incluyendo transformada Yeo-Johnson (activable por Input).
 - **T55** [DEBIL] · pendiente · deps: T50 · crit: F6

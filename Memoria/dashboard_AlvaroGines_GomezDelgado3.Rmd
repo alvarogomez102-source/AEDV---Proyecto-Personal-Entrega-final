@@ -28,21 +28,29 @@ Análisis de indicadores
 ==================================================
 
 ```{r, include=FALSE}
+# BASE: O05-001
 library(tidyverse)
 library(flexdashboard)
 library(shiny)
 library(plotly)
 library(fpp3)   # tsibble + feasts + fable: series temporales y modelos ARIMA
+library(leaflet)
+library(sf)
 
 # Cargar datos
 DATOS <- readRDS("ISTAC_Selected.rds")
 
 # Funciones auxiliares del curso (aedv_prediccion_arima, aedv_dibujar_arima_dinamico, ...)
 # Si otra página ya las ha cargado, no se vuelven a descargar.
-if (!exists("aedv_prediccion_arima")) source("../referencias/utilidades.R")
+if (!exists("aedv_prediccion_arima")) source("./referencias/utilidades.R")
 
 # Preparar datos - filtrar por indicador
 indicador_seleccionado <- "POBLACION"  # Valor por defecto
+
+# Cargar datos de islas (solo islas canarias: ES703-ES709)
+islas <- sf::st_read("../referencias/examenes/ExamenParcial2PruebaConSoluciones/islas.geojson", quiet = TRUE)
+islas_canarias <- islas |> 
+  filter(NUTS_ID %in% c("ES703", "ES704", "ES705", "ES706", "ES707", "ES708", "ES709"))
 
 # Verificar estructura
 # cat("Número de observaciones:", sum(!is.na(DATOS$VALUE)), "\n")
@@ -52,7 +60,7 @@ Column {.sidebar data-width=250}
 --------------------------------------------------
 
 ```{r, echo=FALSE}
-# BASE: Dashboard_exploracion_series.Rmd
+# BASE: O06-008
 selectInput(
   "indicador_seleccionado",
   label = "Selecciona un indicador:",
@@ -77,7 +85,7 @@ Column
 ### Histograma interactivo
 
 ```{r, echo=FALSE}
-# BASE: Dashboard_exploracion_series.Rmd
+# BASE: O06-016
 renderPlotly({
   req(input$indicador_seleccionado)
   
@@ -110,7 +118,7 @@ Column
 ### Estadísticas descriptivas
 
 ```{r, echo=FALSE}
-# BASE: Dashboard_exploracion_series.Rmd
+# BASE: O06-005
 renderUI({
   req(input$indicador_seleccionado)
   
@@ -138,7 +146,7 @@ Predicción de valores
 ===================================================
 
 ```{r, echo=FALSE}
-# BASE: Dashboard_exploracion_series.Rmd
+# BASE: O06-004
 # Modelo de predicción simple por indicador
 modelos <- list()
 
@@ -171,7 +179,7 @@ Column
 ### Predicción por indicador
 
 ```{r, echo=FALSE}
-# BASE: Dashboard_exploracion_series.Rmd
+# BASE: O09-004
 renderTable({
   # Tabla con predicciones (media por indicador)
   predicciones <- tibble(
@@ -187,7 +195,7 @@ renderTable({
 ### Boxplot de indicadores
 
 ```{r, echo=FALSE}
-# BASE: Dashboard_exploracion_series.Rmd
+# BASE: O06-007
 renderPlotly({
   p <- DATOS |>
     ggplot(aes(y = VALUE, x = INDICATOR)) +
@@ -224,7 +232,7 @@ Column
 ### Series temporales con facet_wrap
 
 ```{r, echo=FALSE}
-# BASE: Dashboard_exploracion_series.Rmd
+# BASE: O06-016
 renderPlotly({
   req(input$indicador_seleccionado)
   
@@ -414,4 +422,601 @@ local({
     )
   })
 })
+```
+Mapa coroplético de Canarias
+===================================================
+
+<!--
+  PÁGINA DE MAPA COROPECÁTICO (TAREA T53, CRITERIO F4): mapa interactivo de
+  Canarias con variable seleccionada por año.
+
+  DATOS: ISTAC_Selected.rds con valores por isla (ES703-ES709) y periodo.
+
+  Código base: referencias/DashboardEjemplos/Dashboard_mapa_coropletico.Rmd
+  (usa addPolygons + sf / mapSpain, id O10-004)
+-->
+
+Column {.sidebar data-width=250}
+--------------------------------------------------
+
+```{r}
+local({
+  # BASE: O25-019
+  # Controles: indicador y año. El cálculo se hace al pulsar "Calcular".
+  
+  mapa_calculo <<- eventReactive(input$mapa_calcular, {
+    req(input$mapa_indicador, input$mapa_ano)
+    
+    # Filtrar datos por indicador y año (solo valores anuales)
+    datos_filtrados <- DATOS |>
+      filter(INDICATOR == input$mapa_indicador, 
+             TIME == input$mapa_ano,
+             GEOGRAPHICAL %in% c("ES703", "ES704", "ES705", "ES706", "ES707", "ES708", "ES709"))
+    
+    # Unir con geometrías de islas
+    mapa_datos <- islas_canarias |>
+      left_join(datos_filtrados, by = c("NUTS_ID" = "GEOGRAPHICAL"))
+    
+    list(
+      mapa = mapa_datos,
+      indicador = input$mapa_indicador,
+      ano = input$mapa_ano
+    )
+  })
+  
+  selectInput(
+    "mapa_indicador",
+    label = "Indicador:",
+    choices = unique(DATOS$INDICATOR),
+    selected = "POBLACION"
+  )
+  
+  # Extraer años únicos de datos anuales (formato "2000")
+    anos_disponibles <- sort(unique(DATOS$TIME[grepl("^\\d{4}$", DATOS$TIME)]))
+  selectInput(
+    "mapa_ano",
+    label = "Año:",
+    choices = anos_disponibles,
+    selected = anos_disponibles[1]
+  )
+  
+  actionButton("mapa_calcular", "Calcular")
+})
+```
+
+Column
+--------------------------------------------------
+
+### Mapa coroplético interactivo
+
+```{r, echo=FALSE}
+# BASE: O25-019
+renderLeaflet({
+  r <- mapa_calculo()
+  req(r)
+  
+  etiquetas <- paste0(r$mapa$NAME_LATN, ": ", 
+                      if_else(is.na(r$mapa$VALUE), "sin dato",
+                              format(round(r$mapa$VALUE, 1), big.mark = ".", decimal.mark = ",")))
+  
+  aedv_mapa_coropletico(r$mapa, r$mapa$VALUE, etiquetas,
+                          paste0(r$indicador, " (", r$ano, ")"),
+                          lng = -15, lat = 28.3, zoom = 8)
+  })
+  ```
+
+  Comparación de atributos con Yeo-Johnson
+  ===================================================
+
+  <!--
+    PÁGINA DE COMPARACIÓN DE ATRIBUTOS (TAREA T54, CRITERIO F5):
+    comparación de dos indicadores con transformación Yeo-Johnson activable 
+    mediante checkboxInput, diagrama de dispersión con recta de regresión,
+    y análisis de residuos.
+
+    Código base: referencias/examenes/ExamenParcial2PruebaConSoluciones/ResueltoDashboardP2P.Rmd
+    (Página 2, checkboxInput normalizar_2 y ajuste_yj_2)
+  -->
+
+  Column {.sidebar data-width=300}
+  --------------------------------------------------
+
+  ```{r}
+  # BASE: O02-003
+  # Funciones para transformaciones
+  transforma <- function(v, tipo) {
+    switch(tipo,
+      none = v,
+      sqrt = sign(v) * sqrt(abs(v)),
+      log  = sign(v) * log(abs(v)),
+      v
+    )
+  }
+  ```
+
+  ```{r}
+  # BASE: O02-003
+  # INDICADORES para comparación
+  INDICADORES_COMP <- sort(unique(DATOS$INDICATOR))
+
+  # Años disponibles (anuales)
+  ANIOS_COMP <- sort(unique(DATOS$TIME[grepl("^\\d{4}$", DATOS$TIME)]))
+
+  # Territorios para el mapa (islas canarias)
+  TERRITORIOS_COMP <- c("Canarias", "Santa Cruz de Tenerife", "Las Palmas de Gran Canaria",
+                        "Fuerteventura", "Gran Canaria", "Tenerife", "Lanzarote", "La Palma",
+                        "El Hierro", "La Gomera", "La Graciosa")
+  ```
+
+  ```{r}
+  # BASE: O02-003
+  # Controles de la página de comparación
+  local({
+    pg <- "comp"
+  
+    # Checkbox para normalizar con Yeo-Johnson
+    checkboxInput("normalizar_2",
+                  "Normalizar cada variable por separado",
+                  value = FALSE)
+  
+    # Checkbox para ajuste Yeo-Johnson
+    checkboxInput("ajuste_yj_2",
+                  "Ajuste lineal (transforma y con Yeo-Johnson)",
+                  value = FALSE)
+  
+    # Indicadores x e y
+    selectInput("indicador_x_2",
+                label = "Indicador x:",
+                choices = INDICADORES_COMP,
+                selected = INDICADORES_COMP[1])
+  
+    selectInput("indicador_y_2",
+                label = "Indicador y:",
+                choices = INDICADORES_COMP,
+                selected = INDICADORES_COMP[2])
+  
+    # Año
+    selectInput("anio_2",
+                label = "Año:",
+                choices = c("Último disponible", ANIOS_COMP),
+                selected = "Último disponible")
+  
+    actionButton("comp_calculo_2", "Calcular")
+  })
+  ```
+
+  ```{r}
+  # BASE: O02-003
+  # Reactiva que prepara los datos: tabla con x e y por territorio
+  procesado_page_2 <- reactive({
+    req(input$comp_calculo_2, input$indicador_x_2, input$indicador_y_2)
+  
+    # inicializamos a NA los lambda de Yeo-Johnson (se quedan así si no se usan)
+    lambda_norm_x <- NA_real_
+    lambda_norm_y <- NA_real_
+    lambda_ajuste <- NA_real_
+  
+    # tabla: una fila por territorio, con valor de cada indicador
+    tabla <- DATOS |>
+      filter(INDICATOR %in% c(input$indicador_x_2, input$indicador_y_2),
+             GEOGRAPHICAL %in% c("ES703", "ES704", "ES705", "ES706", "ES707", "ES708", "ES709")) |>
+      select(geo = NAME, año = TIME, x = INDICATOR, valor = VALUE) |>
+      pivot_wider(names_from = x, values_from = valor) |>
+      rename_at(vars(starts_with(input$indicador_x_2)), ~input$indicador_x_2) |>
+      rename_at(vars(starts_with(input$indicador_y_2)), ~input$indicador_y_2) |>
+      mutate(x = !!sym(input$indicador_x_2), y = !!sym(input$indicador_y_2)) |>
+      drop_na()
+  
+    # año elegido, o el último disponible de cada territorio
+    if (input$anio_2 == "Último disponible") {
+      tabla <- tabla |>
+        group_by(geo) |>
+        slice_max(año, n = 1) |>
+        ungroup()
+    } else {
+      tabla <- tabla |>
+        filter(año == input$anio_2)
+    }
+  
+    # 1. normalización: x e y por separado, cada una con SU lambda de normalidad
+    if (input$normalizar_2) {
+      lambda_norm_x <- aedv_yeojohnson_lambda(tabla$x)
+      lambda_norm_y <- aedv_yeojohnson_lambda(tabla$y)
+      tabla <- tabla |>
+        mutate(x = aedv_yeo_johnson(x, lambda_norm_x),
+               y = aedv_yeo_johnson(y, lambda_norm_y))
+    }
+  
+    # 2. ajuste lineal: y con el lambda que hace máximo el R2 de la recta
+    if (input$ajuste_yj_2) {
+      lambda_ajuste <- aedv_lambda_optimo(tabla$x, tabla$y)
+      tabla <- tabla |>
+        mutate(y = aedv_yeo_johnson(y, lambda_ajuste))
+    }
+  
+    list(
+      tabla = tabla,
+      lambda_norm_x = lambda_norm_x,
+      lambda_norm_y = lambda_norm_y,
+      lambda_ajuste = lambda_ajuste
+    )
+  })
+  ```
+
+  Column
+  --------------------------------------------------
+
+  ### Resumen del análisis
+
+  ```{r}
+  # BASE: O02-003
+  renderUI({
+    resultado <- procesado_page_2()
+    req(resultado)
+  
+    tabla <- resultado$tabla
+  
+    texto <- paste0(
+      "<strong>ANÁLISIS DE REGRESIÓN LINEAL</strong><br>",
+      "<strong>x:</strong> ", input$indicador_x_2, "<br>",
+      "<strong>y:</strong> ", input$indicador_y_2, "<br>",
+      "<strong>observaciones:</strong> ", nrow(tabla), "<br>",
+      "<strong>correlación:</strong> ", round(cor(tabla$x, tabla$y), 4)
+    )
+  
+    if (input$normalizar_2) {
+      texto <- paste(texto,
+        "<br><strong>lambda normalidad (x):</strong> ", round(resultado$lambda_norm_x, 4),
+        "<br><strong>lambda normalidad (y):</strong> ", round(resultado$lambda_norm_y, 4))
+    }
+  
+    if (input$ajuste_yj_2) {
+      texto <- paste(texto, "<br><strong>lambda ajuste y:</strong> ", round(resultado$lambda_ajuste, 4))
+    }
+  
+    HTML(texto)
+  })
+  ```
+
+  Column {.tabset}
+  --------------------------------------------------
+
+  ### Diagrama de dispersión y recta de regresión
+
+  ```{r}
+  # BASE: O02-003
+  renderPlotly({
+    r <- procesado_page_2()
+    req(r)
+  
+    tabla <- r$tabla
+  
+    p <- tabla |>
+      ggplot(aes(x, y)) +
+      geom_point(aes(text = paste0(geo, " (", año, ")<br>",
+                                    input$indicador_x_2, ": ", round(x, 2), "<br>",
+                                    input$indicador_y_2, ": ", round(y, 2))),
+                 colour = "steelblue", size = 2) +
+      geom_smooth(method = lm, se = FALSE, color = "steelblue") +
+      labs(x = input$indicador_x_2, y = input$indicador_y_2,
+           title = paste(input$indicador_x_2, "vs", input$indicador_y_2, "(", input$anio_2, ")")) +
+      theme(legend.position = "none")
+  
+    ggplotly(p, tooltip = "text")
+  })
+  ```
+
+  ### Tabla de valores transformados
+
+  ```{r}
+  # BASE: O02-003
+  renderTable({
+    r <- procesado_page_2()
+    req(r)
+  
+    tabla <- r$tabla |>
+      arrange(desc(x))
+  
+    round(tabla, 2)
+  }, rownames = TRUE)
+  ```
+
+  ### Error del ajuste
+
+  ```{r}
+  # BASE: O02-003
+  renderPlotly({
+    r <- procesado_page_2()
+    req(r)
+  
+    tabla <- r$tabla
+  
+    p <- tabla |>
+      ggplot(aes(x, y = x - (lm(y ~ x, data = tabla)$coefficients[1] + lm(y ~ x, data = tabla)$coefficients[2] * x))) +
+      geom_hline(yintercept = 0, linetype = "dashed", colour = "steelblue") +
+      geom_point(colour = "steelblue", size = 2) +
+      labs(x = input$indicador_x_2, y = "Residuo",
+           title = paste("Error del ajuste lineal"))
+  
+    ggplotly(p)
+  })
+  ```
+
+  ```
+
+  Análisis de atributos: Correlación y PCA
+  ===================================================
+
+  <!--
+    PÁGINA DE MATRIZ DE CORRELACIÓN Y PCA (TAREA T55, CRITERIO F6):
+    tabla de atributos (una fila por territorio, una columna por indicador),
+    normalización opcional con Yeo-Johnson, matriz de correlación, PCA,
+    biplot, varianza explicada, loadings y k-means.
+
+    Código base: referencias/examenes/ExamenParcial2PruebaConSoluciones/ResueltoDashboardP2P.Rmd
+    (Página 3: Análisis de atributos (islas), ids O13-001 a O13-012)
+  -->
+
+  ```{r, include=FALSE}
+  # BASE: O13-001, O13-002, O13-003, O13-004, O13-005, O13-006, O13-007, O13-008, O13-009, O13-010, O13-011, O13-012
+  # Preparar datos de Canarias (islas NUTS 3 ES703-ES709) igual que en el mapa
+  DATOS_CANARIAS <- DATOS |>
+    filter(GEOGRAPHICAL %in% c("ES703", "ES704", "ES705", "ES706", "ES707", "ES708", "ES709"))
+
+  # Indicadores disponibles
+  INDICADORES_DISP <- sort(unique(DATOS_CANARIAS$INDICATOR))
+
+  # Años disponibles (formato anual "YYYY")
+  ANIOS_DISP <- sort(unique(DATOS_CANARIAS$TIME[grepl("^\\d{4}$", DATOS_CANARIAS$TIME)]), decreasing = TRUE)
+
+  # Territorios a resaltar en gráficos
+  RESALTAR_PCA <- c("Canarias", "Las Palmas de Gran Canaria", "Santa Cruz de Tenerife")
+  ```
+
+  Column {.sidebar data-width=250}
+  --------------------------------------------------
+
+  ```{r}
+  # BASE: O13-001, O13-002, O13-003, O13-004
+  # Controles de la página: selección de indicadores (atributos), año,
+  # nº de grupos del k-means y normalización Yeo-Johnson.
+  selectInput(
+    "pca_indicadores",
+    label = "Indicadores (atributos):",
+    choices = INDICADORES_DISP,
+    selected = INDICADORES_DISP[1:min(5, length(INDICADORES_DISP))],
+    multiple = TRUE
+  )
+
+  selectInput(
+    "pca_anio",
+    label = "Año:",
+    choices = c("Último disponible", ANIOS_DISP),
+    selected = "Último disponible"
+  )
+
+  selectInput(
+    "pca_k",
+    label = "Nº de grupos del k-means:",
+    choices = 2:8,
+    selected = 3
+  )
+
+  checkboxInput(
+    "pca_yeo_johnson",
+    "Normalizar con Yeo-Johnson antes de tipificar",
+    value = TRUE
+  )
+
+  actionButton("pca_calcular", "Calcular")
+  ```
+
+  ```{r}
+  # BASE: O13-005, O13-006, O13-007, O13-008, O13-009, O13-010, O13-011, O13-012
+  # Reactivas para evitar duplicación de código (patrón de ResueltoDashboardP2P.Rmd página 3)
+
+  # Tabla de atributos: una fila por territorio, una columna por indicador
+  tabla_atributos <- reactive({
+    req(input$pca_calcular, input$pca_indicadores)
+  
+    tabla <- DATOS_CANARIAS |>
+      filter(INDICATOR %in% input$pca_indicadores) |>
+      select(NAME, TIME, INDICATOR, VALUE) |>
+      pivot_wider(names_from = INDICATOR, values_from = VALUE)
+  
+    # Filtrar por año
+    if (input$pca_anio != "Último disponible") {
+      tabla <- tabla |> filter(TIME == input$pca_anio)
+    } else {
+      tabla <- tabla |>
+        group_by(NAME) |>
+        slice_max(TIME, n = 1) |>
+        ungroup()
+    }
+  
+    tabla |>
+      select(-TIME) |>
+      column_to_rownames(var = "NAME") |>
+      drop_na()
+  })
+
+  # Tabla normalizada con Yeo-Johnson (si se marca) y tipificada
+  tabla_normalizada <- reactive({
+    req(tabla_atributos())
+  
+    tabla <- tabla_atributos()
+  
+    if (nrow(tabla) < 3 || ncol(tabla) < 2) {
+      return(NULL)
+    }
+  
+    # Yeo-Johnson si se solicita (cada atributo con SU lambda)
+    if (input$pca_yeo_johnson) {
+      tabla <- tabla |>
+        mutate(across(everything(), \(v) aedv_yeo_johnson(v, aedv_yeojohnson_lambda(v))))
+    }
+  
+    # Tipificar (scale) para PCA
+    scale(tabla)
+  })
+
+  # PCA con signo fijado (loading de mayor valor absoluto positivo)
+  pca_resultado <- reactive({
+    req(tabla_normalizada())
+  
+    pca <- prcomp(tabla_normalizada(), scale = FALSE)  # ya tipificado
+  
+    # Fijar signo: loading de mayor valor absoluto positivo
+    signo <- apply(pca$rotation, 2, \(u) sign(u[which.max(abs(u))]))
+    pca$rotation <- sweep(pca$rotation, 2, signo, `*`)
+    pca$x <- sweep(pca$x, 2, signo, `*`)
+  
+    pca
+  })
+  ```
+
+  Column {.tabset}
+  --------------------------------------------------
+
+  ### Originales
+
+  ```{r}
+  # BASE: O13-005
+  # Tabla de atributos con el territorio como nombre de fila
+  renderTable({
+    req(tabla_atributos())
+    tabla <- tabla_atributos()
+  
+    if (nrow(tabla) < 3 || ncol(tabla) < 2) {
+      return(data.frame(Mensaje = "Datos insuficientes: se necesitan al menos 3 territorios y 2 indicadores"))
+    }
+  
+    round(tabla, 2)
+  }, rownames = TRUE)
+  ```
+
+  ### Tipificados
+
+  ```{r}
+  # BASE: O13-006
+  # Tabla normalizada y tipificada
+  renderTable({
+    req(tabla_normalizada())
+    tabla_norm <- tabla_normalizada()
+  
+    if (is.null(tabla_norm)) {
+      return(data.frame(Mensaje = "Datos insuficientes"))
+    }
+  
+    round(tabla_norm, 2)
+  }, rownames = TRUE)
+  ```
+
+  ### Correlación
+
+  ```{r}
+  # BASE: O13-007
+  # Matriz de correlación de todos los pares de indicadores
+  renderPlotly({
+    req(tabla_normalizada())
+    tabla_norm <- tabla_normalizada()
+  
+    if (is.null(tabla_norm)) {
+      return(NULL)
+    }
+  
+    # Correlación sobre la tabla normalizada (equivalente a correlación de los originales tipificados)
+    cor_mat <- cor(tabla_atributos())
+  
+    aedv_matriz_correlacion(cor_mat,
+                            show_values = TRUE,
+                            title = paste0("Matriz de correlación (", input$pca_anio, ")"))
+  })
+  ```
+
+  ### PC's
+
+  ```{r}
+  # BASE: O13-008
+  # Componentes principales de cada territorio
+  renderTable({
+    req(pca_resultado())
+    round(pca_resultado()$x, 2)
+  }, rownames = TRUE)
+  ```
+
+  ### Loadings
+
+  ```{r}
+  # BASE: O13-009
+  # Contribución de cada indicador a PC1 y PC2, una debajo de la otra
+  renderPlotly({
+    req(pca_resultado())
+    pca <- pca_resultado()
+  
+    validate(need(ncol(pca$rotation) >= 2, "Se necesitan al menos 2 componentes"))
+  
+    p1 <- aedv_pca_loadings_grafico(pca, 1)
+    p2 <- aedv_pca_loadings_grafico(pca, 2)
+    subplot(p1, p2, nrows = 2, shareX = TRUE, shareY = TRUE, margin = 0.05)
+  })
+  ```
+
+  ### Varianza
+
+  ```{r}
+  # BASE: O13-010
+  # Porcentaje de varianza explicada por cada componente
+  renderPlotly({
+    req(pca_resultado())
+    pca <- pca_resultado()
+  
+    aedv_pca_varianza_grafico(pca,
+                              titulo = paste0("Varianza explicada (", input$pca_anio, ")")) |>
+      ggplotly()
+  })
+  ```
+
+  ### Biplot
+
+  ```{r}
+  # BASE: O13-011
+  # Biplot de las dos primeras componentes
+  renderPlotly({
+    req(pca_resultado())
+    pca <- pca_resultado()
+  
+    validate(need(ncol(pca$rotation) >= 2, "Se necesitan al menos 2 componentes para el biplot"))
+  
+    resaltar <- intersect(RESALTAR_PCA, rownames(pca$x))
+  
+    aedv_pca_biplot(pca,
+                    titulo = paste0("Biplot PCA (", input$pca_anio, ")"),
+                    resaltar = resaltar,
+                    dinamico = TRUE)
+  })
+  ```
+
+  ### k-means
+
+  ```{r}
+  # BASE: O13-012
+  # k-means sobre las componentes que acumulan el 85% de la varianza
+  renderPlotly({
+    req(pca_resultado(), input$pca_k)
+    pca <- pca_resultado()
+  
+    validate(need(ncol(pca$rotation) >= 2, "Se necesitan al menos 2 componentes para k-means"))
+  
+    k <- as.numeric(input$pca_k)
+    clusters <- aedv_kmeans(pca, k = k)
+  
+    resaltar <- intersect(RESALTAR_PCA, rownames(pca$x))
+  
+    aedv_kmeans_grafico(clusters,
+                        titulo = paste0("k-means (k = ", k, ") sobre componentes PCA (", input$pca_anio, ")"),
+                        resaltar = resaltar,
+                        dinamico = TRUE)
+  })
+  ```
 ```
