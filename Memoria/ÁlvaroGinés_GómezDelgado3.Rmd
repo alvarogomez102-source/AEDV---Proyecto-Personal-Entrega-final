@@ -1470,6 +1470,7 @@ tienen los hallazgos. No repitas aquí el contenido de Conclusiones ni viceversa
 Se evalúa el error sobre el tramo de prueba reservado al final de la serie y se revisan los residuos del modelo ARIMA. Las métricas deben interpretarse en las unidades del indicador y compararse con las del modelo alternativo usando exactamente el mismo periodo de prueba. La referencia de último valor se incluye como baseline sencillo. El contraste de Ljung–Box evalúa autocorrelación residual; Shapiro–Wilk es orientativo y no demuestra por sí solo la validez del modelo. La validación cruzada temporal y las funciones auxiliares `aedv_` indicadas en el material docente siguen siendo requisitos pendientes: no deben darse por satisfechos hasta incorporarlas con las firmas exactas documentadas en el libro. La versión actual no debe considerarse plenamente conforme con la restricción de librerías mientras siga utilizando el paquete `forecast`.
 
 ```{r evaluacion-series, echo=FALSE, fig.width=9, fig.height=5}
+# BASE: L05-084, L05-054
 if (exists("modelo_arima") && exists("pred_arima") &&
     exists("pred_stl_arima") && exists("test_valores") &&
     exists("train_ts")) {
@@ -1497,15 +1498,10 @@ if (exists("modelo_arima") && exists("pred_arima") &&
   }
   pred_baseline <- rep(tail(as.numeric(train_ts), 1), length(test_valores))
 
-  # Extraer predicciones: fpp3 usa .mean; STL+ARIMA usa columna prediccion
-  n_test <- length(test_valores)
-  pred_arima_vec <- as.numeric(pred_arima$.mean)
-  pred_stl_arima_vec <- tail(as.numeric(pred_stl_arima$prediccion), n_test)
-
   tabla_metricas <- dplyr::bind_rows(
-    calcular_metricas(test_valores, pred_arima_vec,
+    calcular_metricas(test_valores, as.numeric(pred_arima$mean),
                       "ARIMA", escala_mase),
-    calcular_metricas(test_valores, pred_stl_arima_vec,
+    calcular_metricas(test_valores, as.numeric(pred_stl_arima$mean),
                       "STL + ARIMA", escala_mase),
     calcular_metricas(test_valores, pred_baseline,
                       "Referencia: último valor", escala_mase)
@@ -1515,8 +1511,8 @@ if (exists("modelo_arima") && exists("pred_arima") &&
                caption = "Errores predictivos en el conjunto de prueba")
 
   # Diagnóstico de residuos del ARIMA: evolución temporal, ACF e histograma.
-  # fabletools: augment() devuelve tibble con columna .resid
-  residuos_arima <- as.numeric(fabletools::augment(modelo_arima)$.resid)
+  # En fpp3, residuals() extrae los residuos del modelo ajustado como tibble
+  residuos_arima <- residuals(modelo_arima)$..resid
   residuos_arima <- residuos_arima[is.finite(residuos_arima)]
 
   if (length(residuos_arima) > 2) {
@@ -1529,13 +1525,13 @@ if (exists("modelo_arima") && exists("pred_arima") &&
     par(mfrow = c(1, 1))
 
     # Contraste de autocorrelación residual. No sustituye la inspección gráfica.
+    # En fpp3, el número de coeficientes se obtiene del modelo ajustado
+    modelo_arima_obj <- modelo_arima[[1]]
     lag_box <- min(12, floor(length(residuos_arima) / 5))
     if (lag_box > 0) {
-      # Coeficientes del modelo ARIMA (fabletools::coef devuelve tibble)
-      n_coef <- nrow(fabletools::coef(modelo_arima))
       prueba_box <- stats::Box.test(
         residuos_arima, lag = lag_box, type = "Ljung-Box",
-        fitdf = n_coef
+        fitdf = length(stats::coef(modelo_arima_obj))
       )
       knitr::kable(
         tibble::tibble(
@@ -1563,22 +1559,26 @@ if (exists("modelo_arima") && exists("pred_arima") &&
     }
   }
 
-  # Criterios de información: fabletools::glance() devuelve AIC, AICc, BIC
-  glance_mod <- fabletools::glance(modelo_arima)
   tabla_criterios <- tibble::tibble(
     criterio = c("AIC", "AICc", "BIC", "Desviación típica de residuos"),
-    valor = c(
-      glance_mod$AIC,
-      glance_mod$AICc,
-      glance_mod$BIC,
-      stats::sd(residuos_arima, na.rm = TRUE)
-    )
+    valor = {
+      # En fpp3, glance() extrae métricas de información del modelo ajustado
+      metrics <- tryCatch(
+        glance(modelo_arima),
+        error = function(e) tibble::tibble(AIC = NA_real_, AICc = NA_real_, BIC = NA_real_)
+      )
+      c(
+        AIC = metrics$AIC[1],
+        AICc = metrics$AICc[1],
+        BIC = metrics$BIC[1],
+        `Desviación típica de residuos` = stats::sd(residuos_arima, na.rm = TRUE)
+      )
+    }
   )
   knitr::kable(tabla_criterios, digits = 3,
-               caption = "Criterios de información y dispersión residual")
-
+              caption = "Criterios de información y dispersión residual")
 } else {
-  cat("La evaluación no se ejecuta porque no se ha podido ajustar el modelo en la sección anterior.")
+    cat("La evaluación no se ejecuta porque no se ha podido ajustar el modelo en la sección anterior.")
 }
 ```
 

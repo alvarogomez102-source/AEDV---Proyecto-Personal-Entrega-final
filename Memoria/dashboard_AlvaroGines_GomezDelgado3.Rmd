@@ -472,7 +472,7 @@ local({
   )
   
   # Extraer años únicos de datos anuales (formato "2000")
-    anos_disponibles <- sort(unique(DATOS$TIME[grepl("^\\d{4}$", DATOS$TIME)]))
+  anos_disponibles <- sort(unique(DATOS$TIME[grepl("^\\d{4}$", DATOS$TIME)]))
   selectInput(
     "mapa_ano",
     label = "Año:",
@@ -503,7 +503,7 @@ renderLeaflet({
                           paste0(r$indicador, " (", r$ano, ")"),
                           lng = -15, lat = 28.3, zoom = 8)
   })
-  ```
+```
 
   Comparación de atributos con Yeo-Johnson
   ===================================================
@@ -742,7 +742,7 @@ renderLeaflet({
   })
   ```
 
-  ```
+
 
   Análisis de atributos: Correlación y PCA
   ===================================================
