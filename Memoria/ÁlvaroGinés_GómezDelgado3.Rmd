@@ -134,9 +134,58 @@ desplegado en el servidor del DIS. El enlace debe apuntar a una versión
 operativa en el momento de la entrega final.
 ================================================================================
 -->
+| [Cuadro de mandos](http://10.22.143.222:3838/sample-apps/a2724/dashboard_AlvaroGines_GomezDelgado3.Rmd) |
 
-[Cuadro de mandos (No Funciona)](http://10.22.143.222:3838/sample-apps/a2405/Dashboard3.Rmd)
+<!--
+Índice del documento (tabla de contenidos manual)
+-->
 
+| Sección | Tema |
+|---------|------|
+| [**Introducción**](#introducción) | Estado actual, motivación y objetivos |
+| [**Aportaciones del trabajo**](#aportaciones-del-trabajo) | Principales contribuciones y ODS |
+| [**Desarrollo**](#desarrollo) | Herramientas, metodología y comprensión del negocio |
+| &nbsp;&nbsp;· [Comprensión del negocio](#comprensión-del-negocio) | Contexto y selección de datos |
+| &nbsp;&nbsp;· [Comprensión de los datos](#comprensión-de-los-datos) | Estructura y características del dataset |
+| &nbsp;&nbsp;· [Preparación de los datos](#preparación-de-los-datos) | Limpieza y transformación |
+| &nbsp;&nbsp;· [Modelado](#modelado) | Series temporales y ARIMA |
+| &nbsp;&nbsp;· [Evaluación](#evaluación) | Métricas y diagnóstico |
+| &nbsp;&nbsp;· [Despliegue](#despliegue) | Memoria y dashboard |
+| [**Conclusiones y trabajo futuro**](#conclusiones-y-trabajo-futuro) | Hallazgos y limitaciones |
+| [**Bibliografía**](#bibliografía) | Referencias citadas |
+| [**Anexo I**](#anexo-i) | Agentes de IA y organización del trabajo |
+| [**Anexo II**](#anexo-ii) | Seguimiento temporal |
+
+<!--
+Botón flotante "volver arriba": fijo abajo a la derecha. Al hacer clic
+sube suavemente al principio del documento (ease-out cúbico, 400 ms).
+Estilos en estilos.css (#btn-arriba).
+-->
+<button id="btn-arriba" title="Volver arriba" aria-label="Volver arriba">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <path d="M12 20V4M5 11l7-7 7 7" stroke="#ffffff" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script>
+(function () {
+  var btn = document.getElementById('btn-arriba');
+  btn.addEventListener('click', function () {
+    var inicio = window.pageYOffset;
+    var duracion = 400;            /* ms — desplazamiento rápido */
+    var t0 = null;
+    function paso(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / duracion, 1);
+      var ease = 1 - Math.pow(1 - p, 3);   /* ease-out cúbico */
+      window.scrollTo(0, inicio * (1 - ease));
+      if (p < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  });
+})();
+</script>
 
 # Introducción
 
@@ -1717,7 +1766,7 @@ CON SU INDICADOR. Si la referencia es un enlace web hay que añadir las fechas d
 
 [[Gob24](https://www3.gobiernodecanarias.org/istac/indicators-visualizations/indicatorsSystems/C00124A.html)] Gobierno de Canarias / ISTAC (2024). *Indicadores de Desarrollo Sostenible de Canarias: Marco regional alineado con la Agenda 2030 y ODS*. ISTAC, Gobierno de Canarias. [Consulta: octubre 2026].
 
-# Anexo I. Agentes de IA utilizados y organización del trabajo con la IA {-}
+# Anexo I. Agentes de IA utilizados y organización del trabajo con la IA {- #anexo-i}
 
 <!--
 ================================================================================
@@ -1824,7 +1873,7 @@ no un dato medido; justifica los valores extremos en el comentario.
 
 <br> 
 
-# Anexo II. Seguimiento temporal de actividades del proyecto {-}
+# Anexo II. Seguimiento temporal de actividades del proyecto {- #anexo-ii}
 
 <!--
 ================================================================================
