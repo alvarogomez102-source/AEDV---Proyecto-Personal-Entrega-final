@@ -964,7 +964,7 @@
 "O25-016","otros","referencias/otros/ejercicios/Entrega ejercicios tema 7/Entrega/Tema7DashboardAlumno.Rmd",393,"Tests de los residuos {data-height=250}","","selectInput","shiny"
 "O25-017","otros","referencias/otros/ejercicios/Entrega ejercicios tema 7/Entrega/Tema7DashboardAlumno.Rmd",423,"Tests de los residuos {data-height=250}","","filter;is.na;reactive;select;year",""
 "O25-018","otros","referencias/otros/ejercicios/Entrega ejercicios tema 7/Entrega/Tema7DashboardAlumno.Rmd",437,"Tests de los residuos {data-height=250}","","arrange;procesado_page_4;renderTable;select",""
-"O25-019","otros","referencias/otros/ejercicios/Entrega ejercicios tema 7/Entrega/Tema7DashboardAlumno.Rmd",451,"Mapa coroplético","","aedv_mapa_coropletico;c;format;if_else;is.na;left_join;paste0;procesado_page_4;renderLeaflet;round",""
+"O25-019","otros","referencias/otros/ejercicios/Entrega ejercicios tema 7/Entrega/Tema7DashboardAlumno.Rmd",451,"Mapa coroplético","","aedv_mapa_coropletico;actionButton;eventReactive;filter;format;if_else;is.na;left_join;paste0;procesado_page_4;renderLeaflet;req;round;selectInput",""
 "O26-001","otros","referencias/otros/ejercicios/Entrega ejercicios tema 7/Entrega/Tema7LaboratorioAlumno.Rmd",24,"(inicio)","","","knitr"
 "O26-002","otros","referencias/otros/ejercicios/Entrega ejercicios tema 7/Entrega/Tema7LaboratorioAlumno.Rmd",33,"(inicio)","","library;require;source","fpp3;leaflet;lmtest;plotly;sf;tidyverse"
 "O26-003","otros","referencias/otros/ejercicios/Entrega ejercicios tema 7/Entrega/Tema7LaboratorioAlumno.Rmd",52,"(inicio)","","","dplyr;plotly"
