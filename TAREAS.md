@@ -100,8 +100,9 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
   ✅ F4: check.R estatico T53 ya no reporta fallo F4 (mapa coroplético detectado).
 - **T54** [DEBIL] · pendiente · deps: T50 · crit: F5
   Comparación de atributos incluyendo transformada Yeo-Johnson (activable por Input).
-- **T55** [DEBIL] · pendiente · deps: T50 · crit: F6
+- **T55** [DEBIL] · lista_para_revision (2026-12-05) · deps: T50 · crit: F6
   Matriz de correlación y PCA con selección de atributos por Input.
+  ✅ F6: check.R estatico T55 ya no reporta fallo F6 (matriz de correlación y PCA detectada).
 - **T56** [FUERTE] · pendiente · deps: T51–T55 · crit: F1, F7
   Revisión global: ninguna variable ni valor fijado a mano; todas las variables originales gestionadas; diseño coherente. Ejecutar el dashboard en local y anotar errores.
   Hecho cuando: el dashboard arranca limpio y `check.R` sin fallos F*. El alumno lo sube al servidor (B2) — el agente no.
