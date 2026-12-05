@@ -7,9 +7,16 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 
 ---
 ## Fase 0 — Preparación y diagnóstico
-- **T00** [FUERTE] · pendiente · deps: — · crit: todos (A–F)
+- **T00** [FUERTE] · lista_para_revision (2026-12-05) · deps: — · crit: todos (A–F)
   Auditar la memoria y el dashboard actuales contra `RUBRICA.md` y la salida de `check.R completo`. Crear `AUDITORIA.md` con una fila por criterio (A1…F7): `cumple / parcial / no cumple`, evidencia (sección, línea o gráfica) y qué falta. Proponer ajustes a esta lista.
   Hecho cuando: `AUDITORIA.md` cubre todos los IDs A1–F7 y cada "no cumple/parcial" tiene tarea asociada en esta lista.
+  Resultado local 2026-12-05: `AUDITORIA.md` creado con evidencia estática y propuestas. No se pudo ejecutar R/check.R ni knit (Rscript no está disponible); queda `lista_para_revision`, no `hecha`.
+- **T05** [DEBIL] · pendiente · deps: T00 · crit: B1, D1–D3, F7
+  Reconciliar las versiones del dataset RDS: leer ambos ficheros con R, documentar filas/columnas/clases/valores y metadatos, decidir una única versión oficial y alinear memoria, dashboard y `DASHBOARD_DISENO.md`. No sustituir el RDS ni cambiar nombres de columnas sin confirmar primero su estructura real.
+  Hecho cuando: existe una única definición verificable del dataset y todos los ficheros de análisis usan la misma estructura.
+- **T06** [DEBIL] · pendiente · deps: T00, T04 · crit: B1
+  Verificar la biblioteca de referencias: comprobar si existen los índices requeridos por `check.R`; si faltan, preparar las entradas desde el material incluido y ejecutar `extraer_referencias.R` cuando R esté disponible. No inventar IDs ni editar `EXCEPCIONES_FUNCIONES.txt`.
+  Hecho cuando: `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt` existen, se revisan y el checker reconoce referencias válidas.
 - **T01** [DEBIL] · hecha · deps: — · crit: B1
   Copiar el proyecto actual (carpeta Memoria) al repositorio, añadir `.gitignore` (html temporales, `.Rproj.user`, `.Rhistory`, `*.log`), comprobar `git remote -v` y que `git push` funciona. Primer commit.
   Hecho cuando: repo en GitHub con memoria, datos RDS, estilos.css y portada; `git status` limpio.
