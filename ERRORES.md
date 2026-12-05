@@ -910,3 +910,91 @@ Caused by error in `UseMethod()`:
 - Causa: (pendiente)
 - Solucion: (pendiente)
 - Como evitarlo: (pendiente)
+
+## 2026-12-05 19:16 - Tarea T53 - [AUTO] (modo estatico)
+- Que fallo:
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 474): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 474): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 825): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 861): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 880): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 899): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 929): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 955): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 969): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1072): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1195): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1227): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1314): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1472): chunk con funciones (tibble, bind_rows, kable, glance) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1928): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1968): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 2002): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 120): el chunk no se parece a los ejemplos citados (O06-005): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 148): el chunk no se parece a los ejemplos citados (O06-004): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 172): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 197): el chunk no se parece a los ejemplos citados (O06-007): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 225): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 332): el chunk no se parece a los ejemplos citados (O10-002,O10-003,O10-006): solo 47% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 492): funciones que no salen de los ejemplos del libro/otros: mapa_calculo. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 588): funciones que no salen de los ejemplos del libro/otros: rename_at, starts_with. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 588): el chunk no se parece a los ejemplos citados (O02-003): solo 15% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 651): el chunk no se parece a los ejemplos citados (O02-003): solo 33% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 686): el chunk no se parece a los ejemplos citados (O02-003): solo 11% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 711): el chunk no se parece a los ejemplos citados (O02-003): solo 25% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 726): el chunk no se parece a los ejemplos citados (O02-003): solo 12% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 805): el chunk no se parece a los ejemplos citados (O01-003): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 980): el chunk no se parece a los ejemplos citados (O01-003): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 1001): el chunk no se parece a los ejemplos citados (O01-003): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] SINTAXIS: error de sintaxis en ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd: se intenta usar un nombre de varible de longitud cero
+  * [FALLO] E5: no se detecta diagrama de cajas
+- Causa: (pendiente)
+- Solucion: (pendiente)
+- Como evitarlo: (pendiente)
+
+## 2026-12-05 19:16 - Tarea T53 - [AUTO] (modo completo)
+- Que fallo:
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 52): funciones que no salen de los ejemplos del libro/otros: include_graphics. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 57): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 474): funciones que no salen de los ejemplos del libro/otros: column_spec. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 474): chunk con funciones (tribble, kable, column_spec) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 825): chunk con funciones (n_distinct, sym, n, desc) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 861): chunk con funciones (n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 880): chunk con funciones (case_when, str_detect) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 899): chunk con funciones (n_distinct, left_join) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 929): chunk con funciones (n_distinct, pull) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 955): chunk con funciones (kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 969): chunk con funciones (transmute, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1072): chunk con funciones (if_else, count, tibble, kable, n) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1195): chunk con funciones (ungroup, n, desc, kable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1227): chunk con funciones (ggplot, aes, geom_line, facet_wrap, labs) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1314): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 05_series-temporales.R)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1472): chunk con funciones (tibble, bind_rows, kable, glance) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1928): chunk con funciones (ggplot, aes, geom_bar, geom_text, theme) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 1968): '# BASE' cita IDs que no existen en INDICE.csv: (libro, 02_aspectos-basicos-r.R, -, ceiling_date)
+  * [FALLO] REF: ./Memoria/ÁlvaroGinés_GómezDelgado3.Rmd (linea 2002): chunk con funciones (datatable) sin comentario '# BASE: ID' que cite el ejemplo de partida
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 120): el chunk no se parece a los ejemplos citados (O06-005): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 148): el chunk no se parece a los ejemplos citados (O06-004): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 172): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 197): el chunk no se parece a los ejemplos citados (O06-007): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 225): funciones que no salen de los ejemplos del libro/otros: helpText. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 332): el chunk no se parece a los ejemplos citados (O10-002,O10-003,O10-006): solo 47% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 492): funciones que no salen de los ejemplos del libro/otros: mapa_calculo. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 588): funciones que no salen de los ejemplos del libro/otros: rename_at, starts_with. Busca un ejemplo en referencias/INDICE.md; si no existe, pide al alumno que lo apruebe en EXCEPCIONES_FUNCIONES.txt
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 588): el chunk no se parece a los ejemplos citados (O02-003): solo 15% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 651): el chunk no se parece a los ejemplos citados (O02-003): solo 33% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 686): el chunk no se parece a los ejemplos citados (O02-003): solo 11% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 711): el chunk no se parece a los ejemplos citados (O02-003): solo 25% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 726): el chunk no se parece a los ejemplos citados (O02-003): solo 12% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 805): el chunk no se parece a los ejemplos citados (O01-003): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 980): el chunk no se parece a los ejemplos citados (O01-003): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] REF: ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd (linea 1001): el chunk no se parece a los ejemplos citados (O01-003): solo 0% de sus funciones aparecen en ellos. Cita el ejemplo correcto o varios
+  * [FALLO] SINTAXIS: error de sintaxis en ./Memoria/dashboard_AlvaroGines_GomezDelgado3.Rmd: se intenta usar un nombre de varible de longitud cero
+  * [FALLO] E5: no se detecta diagrama de cajas
+  * [FALLO] C1: ÁlvaroGinés_GómezDelgado3.html: advertencias de R visibles en el HTML
+  * [FALLO] C1: ÁlvaroGinés_GómezDelgado3.html: salida cruda de R (##) visible en el HTML
+- Causa: (pendiente)
+- Solucion: (pendiente)
+- Como evitarlo: (pendiente)
