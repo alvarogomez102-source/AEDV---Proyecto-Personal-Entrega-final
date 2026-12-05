@@ -6,6 +6,18 @@ Las tareas están pensadas para ser pequeñas (una sesión, un tema, pocos fiche
 IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memoria: se marcan `hecha` las que ya cumplan y se añaden las que falten.
 
 ---
+
+## Decisiones del alumno (2026-12-05)
+
+Estas decisiones cerradas desbloquean T05, T21, T24, T50 y T62. No reabrir sin causa.
+
+1. **Versión oficial del RDS**: el esquema crudo (`GEOGRAPHICAL`, `NAME`, `INDICATOR`, `TIME`, `VALUE`; 48.853 filas, 8 indicadores) es la única versión oficial. Ambas copias (`Memoria/` y `Memoria2/ISTAC_Selected.rds`) son idénticas con esta estructura y memoria y dashboard ya la usan. La nota «problema resuelto ISTAC» que describe `ACTIVIDAD`/`VALOR` (10.670 filas) está desactualizada: esa transformación no existe en el repo. T05 se limita a documentar esto; no se transforma ni renombra nada.
+2. **Unidades de `VALUE`**: `PENDIENTE` (el alumno las confirmará más adelante). Mientras tanto, ninguna gráfica debe declarar una unidad.
+3. **Nivel territorial del mapa coroplético**: islas de Canarias (NUTS ES703–ES709), como ya está implementado con la geometría local `referencias/examenes/ExamenParcial2PruebaConSoluciones/islas.geojson`.
+4. **Atributos para el PCA (T24)**: agregar `POBLACION` y `AFILIACIONES_ASALARIADOS` de municipio a nivel de isla, para disponer de ≥4 atributos por isla junto a `CEMENTO_VENTAS`, `DEFUNCIONES_CANCER` e `HIDROCARBUROS_PRECIO_GASOLEO` (ya a nivel isla). `INVERSION_ESPANOLA_BRUTA`, `IPC` y `VIVIENDAS_INICIADAS` son de España/CCAA y quedan fuera del PCA por isla.
+5. **Herramientas de IA (Anexo I, T62)**: confirmadas por el alumno: Hermes, Claude, Grok, ChatGPT, Gwen, Gemini, Llama. `PENDIENTE: confirmar el nombre exacto de "Gwen" (¿Qwen?)` al redactar T62.
+
+---
 ## Fase 0 — Preparación y diagnóstico
 - **T00** [FUERTE] · lista_para_revision (2026-12-05) · deps: — · crit: todos (A–F)
   Auditar la memoria y el dashboard actuales contra `RUBRICA.md` y la salida de `check.R completo`. Crear `AUDITORIA.md` con una fila por criterio (A1…F7): `cumple / parcial / no cumple`, evidencia (sección, línea o gráfica) y qué falta. Proponer ajustes a esta lista.
@@ -31,7 +43,7 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 
 | Código | Problema | Solución requerida |
 |--------|----------|-------------------|
-| ISTAC | Archivo `Memoria/ISTAC_Selected.rds` corrupto | ✅ RESUELTO: El alumno ha proporcionado el dataset en `Memoria2/ISTAC_Selected.rds`. Se ha transformado correctamente para que tenga la estructura requerida por el dashboard (columnas ACTIVIDAD y VALOR, actividad "Horas trabajadas"). El archivo `Memoria/ISTAC_Selected.rds` ahora contiene 10,670 filas con la estructura correcta. |
+| ISTAC | Archivo `Memoria/ISTAC_Selected.rds` corrupto | ✅ RESUELTO: El alumno ha proporcionado el dataset en `Memoria2/ISTAC_Selected.rds`. Se ha transformado correctamente para que tenga la estructura requerida por el dashboard (columnas ACTIVIDAD y VALOR, actividad "Horas trabajadas"). El archivo `Memoria/ISTAC_Selected.rds` ahora contiene 10,670 filas con la estructura correcta. ⚠️ **CORREGIDO 2026-12-05 (decisión del alumno, ver «Decisiones del alumno»):** el fichero real tiene el esquema crudo (`INDICATOR`/`VALUE`, 48.853 filas); la transformación ACTIVIDAD/VALOR aquí descrita ya no existe en el repo. |
 
 ---
 
@@ -95,7 +107,7 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
 - **T50** [FUERTE] · lista_para_revision (2026-12-04) · deps: T24 · crit: F1, F7
   Diseño del dashboard: páginas/pestañas, qué Inputs controlan qué, lista de TODAS las variables originales y dónde se gestionan. Documentar en `DASHBOARD_DISENO.md`.
   Hecho cuando: cada variable original tiene Input y ubicación asignados.
-  Nota: diseño en `DASHBOARD_DISENO.md` (5 pestañas F1–F6 + mapa de variables e Inputs). PENDIENTES heredados: versión definitiva del RDS (INDICATOR/VALUE vs ACTIVIDAD/VALOR), unidades de VALUE, nivel territorial del mapa y lista de atributos (T24).
+  Nota: diseño en `DASHBOARD_DISENO.md` (5 pestañas F1–F6 + mapa de variables e Inputs). Decisiones del alumno (2026-12-05, ver bloque «Decisiones del alumno»): RDS oficial = esquema crudo INDICATOR/VALUE; mapa = islas ES703–ES709; atributos PCA = ver T24. PENDIENTE: unidades de VALUE.
 - **T51** [DEBIL] · lista_para_revision (2026-12-04) · en_curso (2026-12-04) · deps: T50 · crit: F2, F7
   Series temporales con `facet_wrap` y selección de varios atributos por gráfica individual.
   ✅ F2: Se detecta series temporales con facet_wrap en dashboard_AlvaroGines_GomezDelgado3.Rmd
@@ -121,6 +133,7 @@ IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memo
   Aportaciones, tabla ODS y trabajo futuro coherentes con lo realmente hecho.
 - **T62** [DEBIL] · pendiente · deps: T60 · crit: C3
   Bibliografía y citas; Anexo I (IA) con estructura completa. Las herramientas y casos reales los confirma el alumno [USUARIO] — marcar `PENDIENTE` lo desconocido.
+  Nota (2026-12-05): el alumno confirma estas herramientas de IA: Hermes, Claude, Grok, ChatGPT, Gwen, Gemini, Llama. `PENDIENTE: confirmar el nombre exacto de "Gwen" (¿Qwen?)` y el uso real (qué se usó para qué) al redactar el Anexo I.
 - **T63** [FUERTE] · pendiente · deps: T60–T62 · crit: C2, C4
   Lectura de coherencia: hilo conductor, cada cosa en su sección, sin repeticiones ni contradicciones. Solo sugerir/aplicar cambios mínimos.
 

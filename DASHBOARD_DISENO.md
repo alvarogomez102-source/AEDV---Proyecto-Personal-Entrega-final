@@ -51,7 +51,11 @@ del fichero que carga. Antes de T51–T56 hay que fijar cuál de las dos copias 
 definitiva y alinear nombre de columnas. Mientras tanto, el diseño usa nombres
 neutros: `territorio` (GEOGRAPHICAL/NAME), `indicador` (INDICATOR o ACTIVIDAD) y
 `valor` (VALUE o VALOR), y cualquier código se adaptará al fichero final.
-**PENDIENTE: decidir con el alumno qué versión del RDS es la definitiva.**
+**RESUELTO (2026-12-05, decisión del alumno, ver «Decisiones del alumno» en
+`TAREAS.md`): la versión definitiva es la estructura real del fichero — esquema
+crudo con `GEOGRAPHICAL`/`NAME`/`INDICATOR`/`TIME`/`VALUE` (48.853 filas), idéntico
+en `Memoria/` y `Memoria2/`. No se transforma ni renombra nada; la nota
+desactualizada de `TAREAS.md` se corrige en T05.**
 
 ---
 
@@ -158,11 +162,17 @@ Paquetes implicados (todos en `PERMITIDO.md` sección 4): `flexdashboard`, `shin
    ("Horas trabajadas") y `VALOR`. Si se cambia el RDS sin adaptar el código,
    el dashboard rompe en todos los filtros. **Corrección necesaria**: fijar la
    versión definitiva del RDS y renombrar columnas en un solo punto (chunk
-   global) antes de T51–T56. `PENDIENTE: decidir con el alumno.`
+   global) antes de T51–T56.
+   ✅ **RESUELTO (2026-12-05, alumno)**: versión definitiva = esquema crudo
+   `INDICATOR`/`VALUE` (48.853 filas). No se renombra ni transforma nada; la
+   nota desactualizada de `TAREAS.md` se corrige en T05.
 2. **R2 — Unidades de `VALUE` mezcladas.** Con 8 indicadores de naturaleza
    distinta (población, IPC, precios, ventas…), un eje o una leyenda global con
    una sola unidad sería incorrecto. Cada gráfica debe declarar la unidad de su
    indicador; si el dataset no la trae, `PENDIENTE: confirmar con el alumno`.
+   🔎 **Confirmado (2026-12-05, alumno)**: las unidades quedan `PENDIENTE`; el
+   alumno las confirmará más adelante. Mientras tanto, ninguna gráfica declara
+   una unidad de `VALUE`.
 3. **R3 — `TIME` con formatos mezclados** (año, trimestre, semana). Para ARIMA
    (pestaña 2) hace falta una serie regular (tsibble); el diseño separa la
    normalización de `TIME` en el chunk global. Riesgo de frecuencias mixtas por
@@ -171,11 +181,17 @@ Paquetes implicados (todos en `PERMITIDO.md` sección 4): `flexdashboard`, `shin
 4. **R4 — Geometrías para el mapa coroplético (F4).** El dataset mezcla
    municipios canarios (35xxx/38xxx) y códigos NUTS nacionales (ES…). Hay que
    decidir el nivel del mapa (municipios de Canarias vs. CCAA de España) y
-   conseguir las geometrías solo con `mapSpain`/`sf`. `PENDIENTE: decidir con
-   el alumno el nivel territorial del mapa.`
+   conseguir las geometrías solo con `mapSpain`/`sf`.
+   ✅ **RESUELTO (2026-12-05, alumno)**: nivel territorial = islas de Canarias
+   (NUTS ES703–ES709), como ya está implementado con la geometría local
+   `referencias/examenes/ExamenParcial2PruebaConSoluciones/islas.geojson`.
 5. **R5 — Atributos para correlación/PCA (F6) sin elegir.** La tarea T24
    (paralela) debe fijar ≥4 atributos independientes; las pestañas 4 y 5
    dependen de esa lista. Marcado como `PENDIENTE: T24` en secciones 3 y 4.
+   🔎 **Dirección decidida (2026-12-05, alumno)**: agregar `POBLACION` y
+   `AFILIACIONES_ASALARIADOS` de municipio a nivel de isla y usar, junto a
+   `CEMENTO_VENTAS`, `DEFUNCIONES_CANCER` e `HIDROCARBUROS_PRECIO_GASOLEO`,
+   ≥4 atributos por isla. La lista definitiva y los filtros los cierra T24.
 6. **R6 — Chunks del dashboard sin `# BASE:`.** `check.R` ya marca fallos REF
    en los chunks del dashboard actual (`selectInput`, `renderPlotly`, etc.).
    Al reimplementar cada pestaña (T51–T56) cada chunk debe partir de un ejemplo
