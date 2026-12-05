@@ -1,0 +1,456 @@
+---
+title: "Ejercicios del Tema 7 para realizar en el laboratorio: cuadros de mando"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+```{r, echo = FALSE}
+# Opciones para los chunks
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo = TRUE
+)
+```
+
+```{r, echo = FALSE,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(fpp3)) install.packages('fpp3')
+library(fpp3) # series temporales: tsibble, STL y ARIMA
+if (!require(lmtest)) install.packages('lmtest')
+library(lmtest) # test de Breusch-Pagan (lo usa aedv_tests_residuos)
+if (!require(sf)) install.packages('sf')
+library(sf) # datos geográficos: lectura del geojson de los países
+if (!require(leaflet)) install.packages('leaflet')
+library(leaflet) # mapas interactivos
+if (!require(plotly)) install.packages('plotly')
+library(plotly) # gráficos interactivos (ggplotly y plot_ly)
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse) # manipulación de datos y ggplot2
+
+# funciones auxiliares del curso (aedv_...), en la misma carpeta que este documento
+source("utilidades.R")
+```
+
+```{r,echo=FALSE}
+# asociamos funciones a determinadas librerías para asegurar que se usan las funciones
+# que queremos y evitar posibles errores al poder existir el mismo nombre de función en
+# varias librerías pero con funcionamientos distintos
+filter <- dplyr::filter # Filtra filas según condiciones
+select <- dplyr::select # Selecciona columnas
+mutate <- dplyr::mutate # Crea o modifica columnas
+arrange <- dplyr::arrange # Ordena filas
+group_by <- dplyr::group_by # Agrupa datos
+summarise <- dplyr::summarise # Resume variables (por ejemplo, con medias, conteos)
+summarize <- dplyr::summarize # Lo mismo que summarise
+rename <- dplyr::rename # Cambia nombres de columnas
+distinct <- dplyr::distinct # Elimina filas duplicadas
+slice<- dplyr::slice # Selecciona filas por posición
+relocate<- dplyr::relocate # Reordena columnas
+count <- dplyr::count # Cuenta registros por grupo
+layout <- plotly::layout # Títulos, ejes y leyenda de un gráfico de plotly
+```
+
+# Descripción del dataset
+
+# Lectura de los datos y variables comunes a todas las páginas
+
+```{r,echo=TRUE}
+theme_set(theme_bw(base_size = 12)) # tema por defecto de todos los gráficos de ggplot
+
+GASTO <- readRDS("eurostat_GASTO_PUBLICO_sector.rds") # lectura de los datos
+
+GASTO # la tabla completa, punto de partida de los ejercicios
+```
+
+```{r,echo=TRUE}
+# nombre en inglés de los países del mapa que no están en GASTO
+nombres_sin_datos <- c(AL = "Albania", BA = "Bosnia and Herzegovina", LI = "Liechtenstein",
+                       ME = "Montenegro", MK = "North Macedonia", RS = "Serbia",
+                       TR = "Türkiye", UA = "Ukraine", XK = "Kosovo")
+
+EUROPA <- st_read("NUTS_RG_60M_2024_4326_LEVL_0.geojson", quiet = TRUE) |> # geometría de los países de Europa (NUTS 0)
+  select(code = NUTS_ID) |> # el código del país, con el mismo nombre que en GASTO
+  left_join(GASTO |> distinct(code, geo), by = "code") |> # nombre en inglés de los países con datos
+  mutate(geo = coalesce(geo, nombres_sin_datos[code])) # y de los países sin datos
+
+EUROPA # código, nombre y geometría de cada país
+```
+
+```{r,echo=TRUE}
+INDICADORES <- GASTO |> select(gasto:pct_gasto) |> names() # indicadores: columnas de gasto a pct_gasto
+PAISES <- sort(unique(GASTO$geo)) # países ordenados alfabéticamente
+SECTORES <- unique(GASTO$sector) # sectores en el orden de la tabla
+ANIOS <- sort(unique(year(GASTO$time)), decreasing = TRUE) # años, del más reciente al más antiguo
+
+INDICADORES # opciones del control del indicador
+```
+
+# Página 1: evolución por sectores
+
+## Controles de la página
+
+```{r,echo=TRUE}
+input.indicador <- "gasto_per_capita" # simula input$indicador: indicador elegido
+input.paises <- c("Spain", "Europe 27") # simula input$paises: países elegidos
+```
+
+## Filtrado de los datos de la página
+
+```{r,echo=TRUE}
+procesado_page_1 <- function() { # en el cuadro de mandos: reactive({
+  GASTO |> # partimos de los datos completos
+    filter(geo %in% input.paises) |> # países elegidos
+    select(time, sector, geo, valor = input.indicador) |> # el indicador elegido, en la columna valor
+    filter(!is.na(valor)) # quitamos las filas sin valor
+} # en el cuadro de mandos: })
+
+procesado_page_1() # datos procesados de la página
+```
+
+## Tabla del Total en el último año disponible
+
+```{r,echo=TRUE}
+procesado_page_1() |> # datos procesados de la página
+  filter(sector == "Total") |> # cogemos solo el Total
+  group_by(geo) |> # un grupo por país
+  slice_max(time, n = 1) |> # la fila del último año de cada país (columna de la fecha)
+  ungroup() |> # deshacemos el agrupamiento
+  mutate(año = as.integer(year(time))) |> # año de la fecha, como número entero
+  select(país = geo, año, Total = valor) # columnas que se muestran: el país, año, y el valor del Total
+```
+
+## Evolución de cada sector
+
+```{r,echo=TRUE}
+p <- procesado_page_1() |> # datos procesados 
+  ggplot(aes(time, valor, color = geo)) + # fecha en el eje x, valor en el y y un color por país
+  geom_line() + # una línea por país
+  facet_wrap(~sector, scales = "free_y") + # un panel por sector, cada uno con su propio eje y
+  labs(title = paste("Evolución de", input.indicador, "por sector"), # el indicador elegido 
+       x = "", y = input.indicador, color = "país") # eje y: el indicador elegido 
+
+ggplotly(p) # versión interactiva
+```
+
+## Valor por sector y año, animado
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tabla <- procesado_page_1() |> # datos procesados
+  filter(sector != "Total") |> # sin el Total
+  mutate(anio = year(time)) |> # año de la fecha
+  select(anio, geo, sector, valor) |> # seleccionamos años, país, sector y valor. 
+  complete(anio, geo, sector) |> # una fila por cada año, país y sector, aunque no tenga dato
+  mutate(etiqueta = if_else(is.na(valor), "sin dato", as.character(round(valor, 2))), # texto del cuadro emergente. Cuando no hay valor ponemos "sin dato". En caso contrario ponemos el valor con 2 decimales
+         valor = replace_na(valor, 0), # el valor, con 0 donde no hay dato: barra de longitud 0
+         sector = factor(sector, levels = SECTORES)) |> # el sector como factor, con los niveles de SECTORES
+  arrange(anio, geo, sector) # mismo orden de filas en todos los fotogramas: por año, país y sector
+
+tabla
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+rango <- c(min(0, tabla$valor), max(tabla$valor) * 1.05) # rango fijo del eje x: de 0 (o del mínimo) al máximo más un 5 %
+
+plot_ly(tabla, x = ~valor, y = ~sector, color = ~geo, frame = ~anio, # valor, sector, un color por país y un fotograma por año
+        type = "bar", orientation = "h", # barras horizontales
+        text = ~paste0(geo, " (", anio, ")<br>", sector, ": ", sector), # cuadro emergente: país, año, sector y la columna etiqueta
+        hoverinfo = "text", textposition = "none") |> # solo el texto en el cuadro emergente, sin escribirlo en la barra
+  layout(title = paste("Valor de", input.indicador, "por sector y año"), # el indicador elegido
+         barmode = "group", # las barras de los países una al lado de la otra
+         xaxis = list(title = input.indicador, range = rango), # título: el indicador elegido; rango fijo calculado arriba
+         yaxis = list(title = "")) |> # sin título en el eje de los sectores
+  animation_slider(currentvalue = list(prefix = "Año: ")) # rótulo del año en la barra de la animación
+```
+
+# Página 2: comparación de sectores
+
+## Controles de la página
+
+```{r,echo=TRUE}
+input.indicador_2 <- "gasto_per_capita" # simula input$indicador_2: indicador elegido
+input.sector_x <- "Salud" # simula input$sector_x: sector del eje x
+input.sector_y <- "Educación" # simula input$sector_y: sector del eje y
+input.anio <- 2024 # simula input$anio: año elegido
+```
+
+## Tabla del diagrama de dispersión
+
+```{r,echo=TRUE}
+tabla <- GASTO |> # partimos de los datos completos
+  filter(year(time) == input.anio, # año elegido
+         sector %in% c(input.sector_x, input.sector_y)) |> # sectores elegidos para los ejes x e y
+  select(geo, sector, valor = input.indicador) |> # el indicador elegido, en la columna valor
+  pivot_wider(names_from = sector, values_from = valor) |> # una columna por sector, con su valor
+  select(geo, x = input.sector_x, y = input.sector_y) |> # columnas x e y: los sectores elegidos
+  drop_na() # países sin dato en alguno de los dos sectores
+
+tabla
+```
+
+## Diagrama de dispersión con la recta de regresión
+
+```{r,echo=TRUE}
+p <- tabla |> # partimos de la tabla de la dispersión
+  ggplot(aes(x, y)) + # sector elegido en el eje x y en el y
+  geom_point(aes(text = paste0(geo, "<br>", # cuadro emergente: el país
+                               input.sector_x, ": ", round(x, 2), "<br>", # el nombre del sector del eje x y su valor
+                               input.sector_y, ": ", round(y, 2)), # el nombre del sector del eje y y su valor
+                 colour = (geo == "España")), # España en rojo
+             size = 2) + # tamaño de los puntos
+  scale_colour_manual(values = c("FALSE" = "black", "TRUE" = "red")) + # negro, y rojo para España
+  geom_smooth(method = lm, se = FALSE, color = "steelblue") + # recta de regresión (modelo lineal)
+  labs(title = paste0(input.indicador, " (", input.anio, "): ", # título: el indicador y el año elegidos
+                      input.sector_y, " frente a ", input.sector_x), # y los sectores de los ejes y y x
+       x = input.sector_x, y = input.sector_y) + # títulos de los ejes: los sectores elegidos
+  theme(legend.position = "none") # sin leyenda
+
+ggplotly(p, tooltip = "text") # versión interactiva: solo el texto construido arriba en el cuadro emergente
+```
+
+# Página 3: predicción
+
+## Controles de la página
+
+```{r,echo=TRUE}
+input.pais_3 <- "Spain" # simula input$pais_3: país elegido
+input.indicador_3 <- "gasto_per_capita" # simula input$indicador_3: indicador elegido
+input.sector_3 <- "Salud" # simula input$sector_3: sector elegido
+input.metodo <- "ARIMA" # simula input$metodo: método elegido
+```
+
+## Serie y predicción
+
+```{r,echo=TRUE}
+procesado_page_3 <- function() { # en el cuadro de mandos: reactive({
+  serie <- GASTO |> # partimos de los datos completos
+    filter(geo == input.pais_3, sector == input.sector_3) |> # país y sector elegidos
+    mutate(anio = year(time)) |> # año de la fecha
+      select(anio, valor = input.indicador_3) |> # el indicador elegido, en la columna valor
+    filter(!is.na(anio)) |> # quitamos los años sin valor
+    as_tsibble(index = anio) # serie temporal anual: el año como índice
+
+  if (input.metodo == "ARIMA") { # método elegido: ARIMA
+    aedv_prediccion_arima(serie, h = 5) # predicción ARIMA de la serie a 5 años
+  } else { # método elegido: STL + ARIMA
+    aedv_prediccion_stl_arima(serie, h = 5) # predicción STL + ARIMA de la serie a 5 años
+  }
+} # en el cuadro de mandos: })
+
+procesado_page_3() # serie y predicción
+```
+
+## Métricas de ajuste ARIMA
+
+```{r,echo=TRUE}
+if (input.metodo == "ARIMA") { # solo con ARIMA
+  "Métricas de ajuste ARIMA" # título de la tabla
+}
+```
+
+```{R,echo=TRUE}
+if (input.metodo == "ARIMA") { # solo con ARIMA
+  aedv_arima_accuracy(procesado_page_3()) # métricas del ajuste de los datos procesados
+}
+```
+
+## Tabla de la serie y la predicción
+
+```{r,echo=TRUE}
+procesado_page_3() |> # datos procesados
+  as_tibble() |> # pasamos el tsibble a tibble
+  mutate(año = as.integer(anio), # año como número entero
+         valor = if_else(is.na(año), # años predichos: no tienen valor observado
+                         paste0(round(prediccion, 2), " ± ", round((upper - lower) / 2, 2)), # la predicción ± el radio del intervalo
+                         as.character(round(valor, 2)))) |> # años observados: el valor
+  select(año, valor) # columnas que se muestran
+```
+
+## Gráfico de la predicción
+
+```{r,echo=TRUE}
+titulo <- paste0(input.metodo, ": ", input.indicador_3, " de ", input.sector_3, " (", input.pais_3, ")") # título: método, indicador, sector y país elegidos
+
+if (input.metodo == "ARIMA") { # método elegido: ARIMA
+  aedv_dibujar_arima_dinamico(procesado_page_3(), titulo = titulo, y_lab = input.indicador_3) # gráfico de los datos procesados; eje y: el indicador elegido
+} else { # método elegido: STL + ARIMA
+  aedv_dibujar_stl_arima_dinamico(procesado_page_3(), titulo = titulo, y_lab = input.indicador_3) # gráfico de los datos procesados; eje y: el indicador elegido
+}
+```
+
+## Gráfico del remainder
+
+```{r,echo=TRUE}
+p <- aedv_residuos(procesado_page_3()) |> # residuos del ajuste de los datos procesados
+  ggplot(aes(anio, residuo)) + # año en el eje x y residuo en el y
+  geom_line() + # una línea
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "red") + # referencia en el cero
+  labs(title = paste("Remainder del ajuste", input.metodo), x = "año", y = "remainder") # título con el método elegido
+
+ggplotly(p) # versión interactiva
+```
+
+## Tabla de los tests de los residuos
+
+```{r,echo=TRUE}
+r <- aedv_residuos(procesado_page_3()) # residuos del ajuste de los datos procesados
+
+aedv_tests_residuos(r$residuo, r$anio) |> # los 4 tests: los residuos y los años
+  aedv_tabla_tests(paste("Diagnóstico de los residuos del ajuste", input.metodo)) # tabla de los tests; título con el método elegido
+```
+
+# Página 4: mapa coroplético
+
+## Controles de la página
+
+```{r,echo=TRUE}
+input.indicador_4 <- "gasto_per_capita" # simula input$indicador_4: indicador elegido
+input.sector_4 <- "Salud" # simula input$sector_4: sector elegido
+input.anio_4 <- 2024 # simula input$anio_4: año elegido
+```
+
+## Filtrado de los datos de la página
+
+```{r,echo=TRUE}
+procesado_page_4 <- function() { # en el cuadro de mandos: reactive({
+  GASTO |> # partimos de los datos completos
+    filter(year(time) == input.anio_4, sector == input.sector_4) |> # año y sector elegidos
+    select(code, geo, valor = input.indicador_4) |> # el indicador elegido, en la columna valor
+    filter(!is.na(valor)) # quitamos las filas sin valor
+} # en el cuadro de mandos: })
+
+procesado_page_4() # datos procesados de la página
+```
+
+## Tabla del valor por país
+
+```{r,echo=TRUE}
+procesado_page_4() |> # datos procesados
+  arrange(valor) |> # de mayor a menor valor
+  select(país = geo, valor) # columnas que se muestran: el país y su valor
+```
+
+## Mapa coroplético
+
+```{r,echo=TRUE}
+tabla <- procesado_page_4() # datos procesados
+
+mapa <- EUROPA |> # partimos de la geometría de los países
+  left_join(tabla, by = c("code", "geo")) # unimos los datos por el código y el nombre del país
+
+etiquetas <- paste0(mapa$geo, ": ", # nombre del país
+                    if_else(is.na(mapa$valor), "sin dato", # el valor, o "sin dato"
+                            format(round(mapa$valor, 1), big.mark = ".", decimal.mark = ",", trim = TRUE))) # valor con un decimal y formato español
+
+aedv_mapa_coropletico(mapa, mapa$valor, etiquetas, # geometría con los datos, el valor de cada país y los rótulos
+                      paste0(input.indicador_4, "<br>", input.sector_4, " (", input.anio_4, ")"), # título de la leyenda: indicador, sector y año elegidos
+                      lng = 12, lat = 55, zoom = 4) # centro y zoom del mapa: Europa
+```
+
+# Preguntas
+
+## ¿Qué hace la librería `shiny`?
+
+**Respuesta**: Permite crear cuadros de mandos interactivos en R.
+
+## ¿Qué hace la librería `flexdashboard`?
+
+**Respuesta**: Permite crear cuadros de mandos para mostrar datos y gráficos de forma ordenada.
+
+## En un `flexdashboard`, ¿qué diferencia hay entre tener orientación fila o columna?
+
+**Respuesta**: La orientación fila organiza el contenido horizontalmente y la columna lo organiza verticalmente.
+
+## En un `flexdashboard`, ¿para qué se usan los identificadores de secciones `#`, `##` y `###`?
+
+**Respuesta**: Sirven para organizar el cuadro de mandos en páginas, filas, columnas y apartados.
+
+## ¿Qué efecto tiene añadir `{.tabset}` al encabezado de una columna?
+
+**Respuesta**: Hace que el contenido de esa columna se muestre en pestañas.
+
+## ¿Qué significa que una función sea reactiva?
+
+**Respuesta**: Que se actualiza automáticamente cuando cambian los datos de los que depende.
+
+## Si tengo una variable input que se llama `indicador`, ¿cómo accedo al valor de esa variable dentro de una función reactiva?
+
+**Respuesta**: Utilizando input$indicador.
+
+## ¿Podemos acceder al valor de una variable input en cualquier lugar del código del dashboard?
+
+**Respuesta**: No, solo desde funciones reactivas o lugares donde Shiny permita consultar valores de entrada.
+
+## ¿Qué interés tiene usar una función `reactive` para procesar datos?
+
+**Respuesta**: Permite reutilizar los datos procesados y actualizarlos solo cuando cambian los datos de entrada.
+
+## ¿Qué diferencia hay entre una función `reactive` y una función normal que haga esencialmente lo mismo?
+
+**Respuesta**: La función reactive se actualiza automáticamente cuando cambian sus datos de entrada, mientras que la normal no.
+
+## ¿Dónde conviene leer, en un cuadro de mandos, los datos que no dependen de los controles?
+
+**Respuesta**: Al inicio del código, fuera de las funciones reactivas.
+
+## ¿Dibujar un gráfico o imprimir una tabla se hace con la misma función reactiva?
+
+**Respuesta**: No, para gráficos se utiliza renderPlot() y para tablas renderTable().
+
+## En un `selectInput` con `multiple = TRUE`, ¿qué contiene `input$<identificador>`?
+
+**Respuesta**: Contiene un vector con todos los valores seleccionados.
+
+## ¿Qué contenido obligatorio hay que definir en un `selectInput`?
+
+**Respuesta**: Un identificador (inputId), un título (label) y las opciones disponibles (choices).
+
+## Al compilar un Rmd normal puedo generar como salida un HTML para enviar a otra persona. En un cuadro de mandos dinámico, ¿puedo hacer algo similar?
+
+**Respuesta**: Sí, pero necesita un servidor Shiny para mantener la interactividad.
+
+## ¿Qué ventaja tiene disponer del servidor Shiny del DIS?
+
+**Respuesta**: Permite publicar y compartir cuadros de mandos interactivos sin tener que instalar un servidor propio.
+
+## Al cambiar de página en el cuadro de mandos, ¿los identificadores de los controles se resetean y puedo usar los mismos nombres que en otra página sin que haya conflicto?
+
+**Respuesta**: No, los identificadores deben ser únicos en todo el cuadro de mandos.
+
+## ¿Cómo indico que quiero añadir una página nueva al cuadro de mandos?
+
+**Respuesta**: Añadiendo un encabezado de nivel # con el nombre de la nueva página.
+
+# Ejercicio final: página 5, distribución por sectores
+
+> En este ejercicio no se suministran los códigos de ayuda. El alumno debe ser capaz de desarrollar el código completo a partir de las indicaciones
+
+## Controles de la página
+
+## Filtrado de los datos de la página
+
+## Tabla de la media por sector
+
+## Diagrama de cajas por sector
+

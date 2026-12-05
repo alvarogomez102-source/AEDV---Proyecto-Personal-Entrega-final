@@ -1,0 +1,257 @@
+---
+title: "Gasto público por sectores (Eurostat)"
+output:
+  flexdashboard::flex_dashboard:
+    orientation: columns
+runtime: shiny
+---
+
+<!--
+  CUADRO DE MANDOS DEL TEMA 7: gasto de las administraciones públicas por
+  sector (funciones COFOG) de 30 países europeos y Europe 27.
+  Cada # ???? marca un sitio donde hay que poner código: el de los ejercicios,
+  cambiando input. por input$.
+-->
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, echo = FALSE)
+
+library(flexdashboard) # Estructura del cuadro de mandos
+library(shiny)         # Controles y reactividad
+library(fpp3)          # Series temporales: tsibble, STL y ARIMA
+library(lmtest)        # Test de Breusch-Pagan (aedv_tests_residuos)
+library(sf)            # Geometría de los países
+library(leaflet)       # Mapa coroplético
+library(plotly)        # Gráficas dinámicas
+library(tidyverse)     # Manipulación de datos y ggplot2 (el último, para que
+                       # dplyr::filter() no quede tapado por plotly)
+
+# theme por defecto para las gráficas
+theme_set(theme_bw(base_size = 12))
+
+# funciones aedv_ del curso
+source("utilidades.R")
+
+# lectura de los datos
+GASTO <- readRDS("eurostat_GASTO_PUBLICO_sector.rds")
+
+# nombre en inglés de los países del mapa que no están en GASTO
+nombres_sin_datos <- c(AL = "Albania", BA = "Bosnia and Herzegovina", LI = "Liechtenstein",
+                       ME = "Montenegro", MK = "North Macedonia", RS = "Serbia",
+                       TR = "Türkiye", UA = "Ukraine", XK = "Kosovo")
+
+# geometría de los países de Europa (NUTS 0 de Eurostat), con dos columnas con
+# los mismos nombres que en GASTO: code (código) y geo (nombre en inglés)
+EUROPA <- st_read("NUTS_RG_60M_2024_4326_LEVL_0.geojson", quiet = TRUE) |>
+  select(code = NUTS_ID) |>
+  left_join(GASTO |> distinct(code, geo), by = "code") |>
+  mutate(geo = coalesce(geo, nombres_sin_datos[code]))
+
+# indicadores que se pueden representar (columnas de gasto a pct_gasto)
+INDICADORES <- GASTO |> select(gasto:pct_gasto) |> names()
+
+# países ordenados alfabéticamente
+PAISES <- sort(unique(GASTO$geo))
+
+# sectores en el orden de la tabla
+SECTORES <- unique(GASTO$sector)
+
+# años, del más reciente al más antiguo
+ANIOS <- sort(unique(year(GASTO$time)), decreasing = TRUE)
+```
+
+Evolución por sectores
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador y los países (selección múltiple)
+# Para los inputs usar los mismos nombres que en Tema7LaboratorioEnunciado.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs 
+# ????
+```
+
+```{r}
+# filtrado de datos común a las tres salidas de la página: los países elegidos,
+# con el indicador elegido en la columna valor
+procesado_page_1 <- reactive({
+  # ????
+})
+```
+
+**Total (último año disponible)**
+
+```{r}
+# tabla con el valor del Total de cada país elegido en su último año con dato
+renderTable({
+  # ????
+})
+```
+
+Column {.tabset}
+--------------------------------------------------------------------------------
+
+### Evolución por sectores
+
+```{r}
+# gráfico de líneas con un panel por sector y una línea por país
+renderPlotly({
+  # ????
+})
+```
+
+### Valor por sector y año
+
+```{r}
+# diagrama de barras animado: una barra por país en cada sector (sin el Total)
+# y un fotograma por año
+renderPlotly({
+  # ????
+})
+```
+
+Comparación de sectores
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador, el sector del eje x, el del eje y y el año
+# Para los inputs usar los mismos nombres que en Tema7LaboratorioEnunciado.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+Column
+--------------------------------------------------------------------------------
+
+### Diagrama de dispersión por países
+
+```{r}
+# diagrama de dispersión de los dos sectores elegidos, un punto por país, con la
+# recta de regresión y España en rojo
+renderPlotly({
+  # ????
+})
+```
+
+Predicción
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el país, el indicador, el sector y el método de predicción
+# Para los inputs usar los mismos nombres que en Tema7LaboratorioEnunciado.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+```{r}
+# serie del país, indicador y sector elegidos y su predicción a 5 años con el
+# método elegido: la usan las seis salidas de la página
+procesado_page_3 <- reactive({
+  # ????
+})
+```
+
+```{r}
+# título de las métricas del ajuste, solo con ARIMA
+renderText({
+  # ????
+})
+
+# tabla con las métricas del ajuste, solo con ARIMA
+renderTable({
+  # ????
+})
+```
+
+**Serie y predicción (valor ± radio del intervalo)**
+
+```{r}
+# tabla con el valor de cada año observado y la predicción ± el radio del
+# intervalo de cada año predicho
+output$serie_3 <- renderTable({
+  # ????
+})
+
+# la tabla, en una caja con scroll vertical
+div(style = "max-height: 300px; overflow-y: auto;", tableOutput("serie_3"))
+```
+
+Column
+--------------------------------------------------------------------------------
+
+### Predicción {data-height=400}
+
+```{r}
+# gráfico de la serie, el ajuste y la predicción con su intervalo
+renderPlotly({
+  # ????
+})
+```
+
+### Remainder {data-height=250}
+
+```{r}
+# gráfico de los residuos del ajuste
+renderPlotly({
+  # ????
+})
+```
+
+### Tests de los residuos {data-height=250}
+
+```{r}
+# tabla de los cuatro tests de ruido blanco de los residuos
+renderUI({
+  # ????
+})
+```
+
+Mapa coroplético
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador, el sector y el año
+# Para los inputs usar los mismos nombres que en Tema7LaboratorioEnunciado.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+```{r}
+# filtrado de datos común a la tabla y al mapa: el valor de cada país en el año,
+# el sector y el indicador elegidos
+procesado_page_4 <- reactive({
+  # ????
+})
+```
+
+**Valor por país (de mayor a menor)**
+
+```{r}
+# tabla con el valor de cada país, de mayor a menor
+renderTable({
+  # ????
+})
+```
+
+Column
+--------------------------------------------------------------------------------
+
+### Mapa coroplético
+
+```{r}
+# mapa coroplético de Europa con el valor de cada país
+renderLeaflet({
+  # ????
+})
+```

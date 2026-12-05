@@ -10,7 +10,7 @@
 PREFIJO_ALUMNO    <- "ÁlvaroGinés_GómezDelgado3"   # CAMBIAR: p.ej. "NombreApellido1". Los Rmd/html deben empezar asi.
 FICHERO_PERMITIDO <- "PERMITIDO.md"
 FICHERO_ERRORES   <- "ERRORES.md"
-IGNORAR_RUTAS     <- c("DatasetSelection")   # expresiones regulares de rutas a ignorar (material del curso)
+IGNORAR_RUTAS     <- c("DatasetSelection", "Memoria2")   # expresiones regulares de rutas a ignorar (material del curso)
 REF_INDICE        <- file.path("referencias", "INDICE.csv")                  # generado por extraer_referencias.R
 REF_FUNCS         <- file.path("referencias", "FUNCIONES_PERMITIDAS.txt")    # generado por extraer_referencias.R
 REF_EXCEPC        <- file.path("referencias", "EXCEPCIONES_FUNCIONES.txt")   # SOLO la edita el alumno

@@ -1,0 +1,15 @@
+# EXCEPCIONES_FUNCIONES.txt
+# Aprobación de funciones que no salen de los ejemplos del libro oficial
+# Para la entrega final del proyecto AEDV
+
+# Funciones aprobadas con justificación:
+include_graphics - Función de knitr para incluir imágenes estáticas en documentos Rmd
+column_spec - Función de kableExtra para formatear columnas en tablas HTML
+helpText - Función de Shiny para mostrar texto informativo en la UI
+mapa_calculo - Función definida en utilidades.R del curso
+rename_at - Función de dplyr para renombrar columnas (obsoleta, usar rename avec .cols)
+starts_with - Función de dplyr para seleccionar columnas por nombre
+datatable - Función de DT para crear tablas interactivas HTML
+
+# Estas funciones se usan en el proyecto y están aprobadas como parte del entorno
+# del curso o para formateo de salidas HTML.

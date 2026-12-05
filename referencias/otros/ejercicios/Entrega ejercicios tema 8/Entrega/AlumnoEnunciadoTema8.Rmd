@@ -1,0 +1,519 @@
+---
+title: "Ejercicios del Tema 8 para realizar en el laboratorio: análisis de atributos"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+```{r, echo = FALSE}
+# Opciones para los chunks
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo = TRUE
+)
+```
+
+```{r, echo = FALSE,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(lmtest)) install.packages('lmtest')
+library(lmtest) # test de Breusch-Pagan (lo usa aedv_lm_analisis)
+if (!require(factoextra)) install.packages('factoextra')
+library(factoextra) # biplot del PCA y gráfico del k-means
+if (!require(plotly)) install.packages('plotly')
+library(plotly) # gráficos interactivos (ggplotly y matriz de correlación)
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse) # manipulación de datos y ggplot2
+
+# funciones auxiliares del curso (aedv_...), en la misma carpeta que este documento
+source("utilidades.R")
+```
+
+```{r,echo=FALSE}
+# asociamos funciones a determinadas librerías para asegurar que se usan las funciones
+# que queremos y evitar posibles errores al poder existir el mismo nombre de función en
+# varias librerías pero con funcionamientos distintos
+filter <- dplyr::filter # Filtra filas según condiciones
+select <- dplyr::select # Selecciona columnas
+mutate <- dplyr::mutate # Crea o modifica columnas
+arrange <- dplyr::arrange # Ordena filas
+group_by <- dplyr::group_by # Agrupa datos
+summarise <- dplyr::summarise # Resume variables (por ejemplo, con medias, conteos)
+summarize <- dplyr::summarize # Lo mismo que summarise
+rename <- dplyr::rename # Cambia nombres de columnas
+distinct <- dplyr::distinct # Elimina filas duplicadas
+slice<- dplyr::slice # Selecciona filas por posición
+relocate<- dplyr::relocate # Reordena columnas
+count <- dplyr::count # Cuenta registros por grupo
+layout <- plotly::layout # Títulos, ejes y leyenda de un gráfico de plotly
+
+# para imprimir como tabla HTML (con scroll) las tablas de las pestañas de la página 2,
+# sin cambiar su código (se usa en la opción render de esos chunks)
+tabla_html <- function(x, ...) knitr::knit_print(knitr::kable(x))
+```
+
+# Descripción del dataset
+
+# Lectura de los datos y variables comunes a todas las páginas
+
+```{r,echo=TRUE}
+theme_set(theme_bw(base_size = 12)) # tema por defecto de todos los gráficos de ggplot
+
+GASTO <- readRDS("eurostat_GASTO_PUBLICO_sector.rds") |> # lectura de los datos
+  as_tibble() |> # lo pasamos a tibble
+  mutate(año = year(time), # el año de la fecha (siempre 1 de enero)
+         geo = case_when(code == "ES" ~ "España", # nombre de España en español
+                         code == "EU27_2020" ~ "UE-27", # nombre corto del agregado europeo
+                         .default = geo)) |> # el resto de nombres no cambia
+  select(code, geo, año, sector, gasto, population, gasto_per_capita, pct_pib, pct_gasto) # columnas que usaremos
+
+GASTO # la tabla completa, punto de partida de los ejercicios
+```
+
+```{r,echo=TRUE}
+INDICADORES <- c("gasto_per_capita", "pct_pib", "pct_gasto", "gasto") # indicadores, sin population
+SECTORES <- setdiff(unique(GASTO$sector), "Total") # sectores (atributos) en el orden de la tabla, sin el Total
+ANIOS <- sort(unique(GASTO$año[GASTO$año >= 1995]), decreasing = TRUE) # años desde 1995, del más reciente al más antiguo
+RESALTAR <- c("España", "UE-27") # países que se rodean con un círculo en el biplot y el k-means
+
+SECTORES # opciones de los controles de los sectores
+```
+
+# Página 1: comparación de atributos
+
+## Controles de la página
+
+```{r,echo=TRUE}
+input.indicador <- "gasto_per_capita" # simula input$indicador: indicador elegido
+input.anio <- "Último año disponible" # simula input$anio: año elegido
+input.sector_x <- "Salud" # simula input$sector_x: sector del eje x
+input.sector_y <- "Protección social" # simula input$sector_y: sector del eje y
+input.normalizar <- TRUE # simula input$normalizar: casilla de normalizar cada variable
+input.ajuste_yj <- TRUE # simula input$ajuste_yj: casilla del ajuste lineal
+```
+
+## Datos de la página
+
+```{r,echo=TRUE}
+procesado_page_1 <- function() { # en el cuadro de mandos: reactive({
+  # inicializamos a NA los lambda de Yeo-Johnson (se quedan así si no se usan)
+  lambda_norm_x <- NA # lambda de normalidad de x
+  lambda_norm_y <- NA # lambda de normalidad de y
+  lambda_ajuste <- NA # lambda del ajuste lineal
+
+  tabla <- GASTO |> # partimos de los datos completos
+    filter(sector %in% c(input.sector_x, input.sector_y)) |> # sectores elegidos para los ejes x e y
+    select(geo, año, sector, valor = input.indicador) |> # el indicador elegido, en la columna valor
+    pivot_wider(names_from = sector, values_from = valor) |> # una columna por sector, con su valor
+    select(geo, año, x = input.sector_x, y = input.sector_y) |> # columnas x e y: los sectores elegidos
+    drop_na() # años sin dato en alguno de los dos sectores
+
+  # año elegido, o el último con dato de cada país
+  if (input.anio == "Último año disponible") { # opción elegida en el control del año
+    tabla <- tabla |> # nos quedamos con el último año de cada país
+      group_by(geo) |> # un grupo por país
+      slice_max(año, n = 1) |> # la fila del año más reciente
+      ungroup() # deshacemos el agrupamiento
+  } else {
+    tabla <- tabla |> # nos quedamos con el año elegido
+      filter(año == input.anio) # año elegido
+  }
+
+  # 1. normalización: x e y por separado, cada una con SU lambda de normalidad
+  if (input.normalizar) { # casilla de normalizar marcada
+    lambda_norm_x <- aedv_yeojohnson_lambda(tabla$x) # cálculo lambda óptimo de yeo-johnson que más acerca x a una normal
+    lambda_norm_y <- aedv_yeojohnson_lambda(tabla$y) # cálculo lambda óptimo de yeo-johnson que más acerca y a una normal
+    tabla <- tabla |> # transformamos x e y
+      mutate(x = aedv_yeo_johnson(x, lambda_norm_x), # x transformada de yeo-johnson con su lambda óptimo
+             y = aedv_yeo_johnson(y, lambda_norm_y)) # y transformada de yeo-johnson con su lambda óptimo
+  }
+
+  # 2. ajuste lineal: y con el lambda que hace máximo el R2 de la recta
+  if (input.ajuste_yj) { # casilla del ajuste lineal marcada
+    lambda_ajuste <- aedv_lambda_optimo(tabla$x, tabla$y) # lambda de y que hace máximo el R2 de la recta
+    tabla <- tabla |> # transformamos y
+      mutate(y = aedv_yeo_johnson(y, lambda_ajuste)) # y transformada de yeo-johnson con lambda_ajuste
+  }
+
+  list(tabla = tabla, # la tabla procesada
+       lambda_norm_x = lambda_norm_x, lambda_norm_y = lambda_norm_y, # los lambda de normalidad de x e y
+       lambda_ajuste = lambda_ajuste) # el lambda del ajuste lineal
+} # en el cuadro de mandos: })
+
+procesado_page_1() # datos procesados de la página
+```
+
+## Tabla del resumen de los resultados
+
+```{R,echo=TRUE}
+resultado <- procesado_page_1() # resultado del procesado: la tabla y los lambda
+tabla <- resultado$tabla # datos procesados
+
+resumen <- tibble(medida = c("nº países", "correlación"), # nombre de cada resultado
+                  valor = c(as.character(nrow(tabla)), as.character(round(cor(tabla$x, tabla$y), 4)))) # nº de países; correlación de x e y
+
+if (input.normalizar) { # casilla de normalizar marcada
+  resumen <- resumen |> # añadimos los lambda de normalidad
+    add_row(medida = "lambda x", valor = as.character(round(resultado$lambda_norm_x, 4))) |> # lambda óptimo de normalidad de x
+    add_row(medida = "lambda y", valor = as.character(round(resultado$lambda_norm_y, 4))) # lambda óptimo de normalidad de y
+}
+
+if (input.ajuste_yj) { # casilla del ajuste lineal marcada
+  resumen <- resumen |> add_row(medida = "lambda ajuste y", valor = as.character(round(resultado$lambda_ajuste, 4))) # lambda del ajuste lineal
+}
+
+resumen # tabla del resumen
+```
+
+## Diagrama de dispersión con la recta de regresión
+
+```{r,echo=TRUE}
+tabla <- procesado_page_1()$tabla # datos procesados: la tabla del resultado del procesado
+
+p <- tabla |> # partimos de la tabla procesada
+  ggplot(aes(x, y)) + # sector elegido en el eje x y en el y
+  geom_point(aes(text = paste0(geo, " (", año, ")<br>", # cuadro emergente: el país y el año
+                               input.sector_x, ": ", round(x, 2), "<br>", # el nombre del sector del eje x y su valor
+                               input.sector_y, ": ", round(y, 2)), # el nombre del sector del eje y y su valor
+                 colour = (geo == "España")), # España en rojo
+             size = 2) + # tamaño de los puntos
+  scale_colour_manual(values = c("FALSE" = "black", "TRUE" = "red")) + # negro, y rojo para España
+  geom_smooth(method = lm, se = FALSE, color = "steelblue") + # recta de regresión (modelo lineal)
+  labs(title = paste0(input.indicador, " (", input.anio, "): ", # título: el indicador y el año elegidos
+                      input.sector_y, " frente a ", input.sector_x), # y los sectores de los ejes y y x
+       x = input.sector_x, y = input.sector_y) + # títulos de los ejes: los sectores elegidos
+  theme(legend.position = "none", # sin leyenda
+        plot.title = element_text(size = 12)) # título más pequeño, para que no desborde
+
+ggplotly(p, tooltip = "text") # versión interactiva: solo el texto construido arriba en el cuadro emergente
+```
+
+## Error de la recta de regresión
+
+```{r,echo=TRUE}
+tabla <- procesado_page_1()$tabla # datos procesados: la tabla del resultado del procesado
+
+aedv_lm_error_grafico(tabla$x, tabla$y, nombres = tabla$geo, # x, y y el país, para el cuadro emergente
+                      titulo = NULL, # sin título: ya está en el encabezado del panel
+                      x_lab = input.sector_x, dinamico = TRUE) # eje x: el sector del eje x; versión interactiva
+```
+
+## Análisis del ajuste por la recta de regresión
+
+```{r,echo=TRUE}
+tabla <- procesado_page_1()$tabla # datos procesados: la tabla del resultado del procesado
+
+aedv_lm_analisis(tabla$y, tabla$x) |> # recta, R2, sigma y tests de los residuos de y frente a x
+  aedv_tabla_lm(titulo = "") # sin título: ya está en el encabezado del panel
+```
+
+# Página 2: análisis de atributos
+
+## Controles de la página
+
+```{r,echo=TRUE}
+input.indicador_2 <- "gasto_per_capita" # simula input$indicador_2: indicador elegido
+input.anio_2 <- "Último año disponible" # simula input$anio_2: año elegido
+input.k <- 3 # simula input$k: número de grupos del k-means
+input.yeo_johnson_2 <- TRUE # simula input$yeo_johnson_2: casilla de normalizar con Yeo-Johnson
+```
+
+## Tabla de atributos
+
+```{r,echo=TRUE}
+procesado_atributos_page_2 <- function() { # en el cuadro de mandos: reactive({
+  tabla <- GASTO |> # partimos de los datos completos
+    filter(sector != "Total") |> # sin el Total
+    select(geo, año, sector, valor = input.indicador_2) |> # el indicador elegido, en la columna valor
+    pivot_wider(names_from = sector, values_from = valor) |> # una fila por país y año, un atributo (columna) por sector, con su valor
+    drop_na() # años sin todos los sectores
+
+  # año elegido, o el último con todos los sectores de cada país
+  if (input.anio_2 == "Último año disponible") { # opción elegida en el control del año
+    tabla <- tabla |> # nos quedamos con el último año de cada país
+      group_by(geo) |> # un grupo por país
+      slice_max(año, n = 1) |> # la fila del año más reciente
+      ungroup() # deshacemos el agrupamiento
+  } else {
+    tabla <- tabla |> # nos quedamos con el año elegido
+      filter(año == input.anio_2) # año elegido
+  }
+
+  tabla |> # partimos de la tabla del año
+    select(-año) |> # quitamos el año, que ya no hace falta
+    column_to_rownames(var = "geo") # el país como nombre de fila
+} # en el cuadro de mandos: })
+
+procesado_atributos_page_2() # tabla de atributos procesada
+```
+
+## Tabla de atributos normalizada
+
+```{r,echo=TRUE}
+procesado_normalizada_page_2 <- function() { # en el cuadro de mandos: reactive({
+  if (input.yeo_johnson_2) { # casilla de normalizar marcada
+    procesado_atributos_page_2() |> # tabla de atributos procesada
+      mutate(across(everything(), \(v) aedv_yeo_johnson(v, aedv_yeojohnson_lambda(v)))) # Yeo-Johnson de cada atributo con su lambda óptimo de normalidad
+  } else { # casilla sin marcar
+    procesado_atributos_page_2 # la tabla de atributos procesada, sin cambios
+  }
+} # en el cuadro de mandos: })
+
+procesado_normalizada_page_2() # tabla de atributos normalizada procesada
+```
+
+## Componentes principales
+
+```{r,echo=TRUE}
+procesado_pca_page_2 <- function() { # en el cuadro de mandos: reactive({
+  pca <- prcomp(procesado_normalizada_page_2(), scale = TRUE) # tipifica la tabla de atributos normalizada procesada y calcula el PCA
+  signo <- apply(pca$rotation, 2, \(u) sign(u[which.max(abs(u))])) # signo del loading de mayor valor absoluto de cada componente
+  pca$rotation <- sweep(pca$rotation, 2, signo, `*`) # ese loading pasa a ser positivo...
+  pca$x <- sweep(pca$x, 2, signo, `*`) # ...y cambiamos igual el signo de las componentes de cada país
+  pca # el PCA procesado
+} # en el cuadro de mandos: })
+
+procesado_pca_page_2()$rotation # loadings de cada componente del PCA procesado
+```
+
+## Pestaña de los atributos originales
+
+```{r,echo=TRUE}
+procesado_atributos_page_2() |> # tabla de atributos procesada
+  round(2) # dos decimales
+```
+
+## Pestaña de los atributos tipificados
+
+```{r,echo=TRUE}
+procesado_normalizada_page_2() |> # tabla de atributos normalizada procesada
+  scale() |> # tipificada: así entra en el PCA
+  round(2) # dos decimales
+```
+
+## Pestaña de la matriz de correlación
+
+```{r,echo=TRUE}
+procesado_normalizada_page_2() |> # tabla de atributos normalizada procesada
+  cor() |> # matriz de correlación de todos los pares de atributos
+  aedv_matriz_correlacion(show_values = TRUE, # valor de la correlación en cada celda
+                          title = paste0("Matriz de correlación: ", input.indicador_2, " (", input.anio_2, ")")) # título: el indicador y el año elegidos
+```
+
+## Pestaña de las componentes principales
+
+```{r,echo=TRUE}
+procesado_pca_page_2()$x |> # componentes principales de cada país, del PCA procesado
+  round(2) # dos decimales
+```
+
+## Pestaña de los loadings
+
+```{r,echo=TRUE}
+aedv_pca_loadings_grafico(procesado_pca_page_2(), 1) |> # PCA procesado y componente 1
+  ggplotly() # versión interactiva
+```
+
+```{r,echo=TRUE}
+aedv_pca_loadings_grafico(procesado_pca_page_2(), 2) |> # PCA procesado y componente 2
+  ggplotly() # versión interactiva
+```
+
+## Pestaña de la varianza explicada
+
+```{r,echo=TRUE}
+aedv_pca_varianza_grafico(procesado_pca_page_2(), # PCA procesado
+                          titulo = paste0("Varianza explicada: ", input.indicador_2, " (", input.anio_2, ")")) |> # título: el indicador y el año elegidos
+  ggplotly() # versión interactiva
+```
+
+## Pestaña del biplot
+
+```{r,echo=TRUE}
+aedv_pca_biplot(procesado_pca_page_2(), # PCA procesado
+                titulo = paste0("Biplot PCA: ", input.indicador_2, " (", input.anio_2, ")"), # título: el indicador y el año elegidos
+                resaltar = intersect(RESALTAR, rownames(procesado_pca_page_2()$x)), # países a resaltar que están en el PCA procesado: España y UE-27 (desde 2010) con un círculo
+                dinamico = TRUE) # versión interactiva
+```
+
+## Pestaña del k-means
+
+```{r,echo=TRUE}
+clusters <- aedv_kmeans(procesado_pca_page_2(), k = as.numeric(input.k)) # k-means del PCA procesado con el número de grupos elegido
+
+aedv_kmeans_grafico(clusters, # resultado del k-means
+                    titulo = paste0("k-means (k = ", input.k, "): ", input.indicador_2, " (", input.anio_2, ")"), # título: el número de grupos, el indicador y el año elegidos
+                    resaltar = intersect(RESALTAR, rownames(procesado_pca_page_2()$x)), # países a resaltar que están en el PCA procesado: España y UE-27 (desde 2010) con un círculo
+                    dinamico = TRUE) # versión interactiva
+```
+
+# Preguntas
+
+## ¿Cómo tiene que estar organizada una tabla para hacer un análisis de atributos?
+
+**Respuesta:** Cada fila debe representar un país y cada columna un atributo.
+
+## ¿Cómo tener los nombres de los países como columna para que no interfieran en los cálculos?
+
+**Respuesta:** Hay que dejar los países como una columna identificativa, fuera de los cálculos.
+
+## ¿Por qué es importante usar atributos relativos de las regiones y no absolutos?
+
+**Respuesta:** Porque permiten comparar regiones de distinto tamaño sin que influya su población o extensión.
+
+## ¿Entre qué valores está el coeficiente de correlación de Pearson? ¿Qué indica un valor de $-1$?
+
+**Respuesta:** Está entre -1 y 1, y -1 indica una relación lineal negativa perfecta.
+
+## La correlación entre dos variables cambia si una de ellas se expresa en miles de euros en lugar de en euros
+
+**Respuesta:** FALSO.
+
+## La correlación entre dos variables cambia si se aplica a ambas la transformada de Yeo-Johnson para normalizar las variables. 
+
+**Respuesta:** VERDADERO.
+
+## ¿Qué valor aparece siempre en la diagonal de una matriz de correlación? ¿Por qué?
+
+**Respuesta:** El valor 1, porque cada variable está perfectamente correlacionada consigo misma.
+
+## La matriz de correlación es simétrica
+
+**Respuesta:** VERDADERO.
+
+## ¿Qué cantidad minimizan los coeficientes $a$ y $b$ de la recta de regresión $y = ax + b$?
+
+**Respuesta:** La suma de los errores al cuadrado entre los valores reales y los estimados.
+
+## Si la correlación entre $x$ e $y$ es $r = 0{,}9$, ¿cuánto vale el $R^2$ de la recta de regresión de $y$ frente a $x$?
+
+**Respuesta:** 0,81 (81 %).
+
+## ¿Qué transformación es la de Yeo-Johnson con $\lambda = 1$? ¿Y con $\lambda = 0$, para valores positivos?
+
+**Respuesta:** Con λ = 1 es la identidad (no cambia los valores) y con λ = 0 es el logaritmo.
+
+## ¿Para que se usa Yeo-Johnson aplicada a una variable?
+
+**Respuesta:** Para conseguir que su distribución se aproxime más a una normal.
+
+## ¿Para que se usa Yeo-Johnson aplicada a dos variables?
+
+**Respuesta:** Para mejorar la relación entre ellas y conseguir un ajuste lineal más adecuado.
+
+## Si al transformar la variable $y$ con Yeo-Johnson el $R^2$ de la recta aumenta claramente, ¿qué nos dice eso de la relación entre $x$ e $y$?
+
+**Respuesta:** Que la relación entre x e y se aproxima más a una línea recta.
+
+## Una variable que toma el mismo valor en todos los países aporta información al análisis de atributos
+
+**Respuesta:** FALSO.
+
+## ¿Una correlación alta indica causalidad entre dos variables?
+
+**Respuesta:** No, solo indica que existe una relación entre ellas.
+
+## ¿Por qué hay que tipificar las variables antes de calcular el PCA?
+
+**Respuesta:** Para que todas tengan la misma escala y ninguna influya más por tener valores mayores.
+
+## ¿Qué se consigue normalizando cada variable con Yeo-Johnson antes de calcular el PCA?
+
+**Respuesta:** Conseguir distribuciones más parecidas a una normal y reducir la asimetría.
+
+## ¿Qué son los loadings en un PCA?
+
+**Respuesta:** Son los pesos que indican cuánto influye cada atributo en una componente principal.
+
+## ¿La primera componente es la que mayor varianza tiene?
+
+**Respuesta:** VERDADERO.
+
+## Según el criterio de la varianza acumulada, ¿con cuántas componentes principales nos quedamos?
+
+**Respuesta:** Con las necesarias para alcanzar el porcentaje de varianza explicado que se haya fijado, normalmente el 80 % o 90 %.
+
+## Si cambiamos el signo a todos los loadings de la PC1 ¿sigue siendo el resultado válido? ¿Qué efecto produce en el biplot?
+
+**Respuesta:** Sí, sigue siendo válido, pero el eje y las flechas cambian de dirección.
+
+## Los atributos con mayor loadings en PC1 son los que mejor discriminan entre regiones 
+
+**Respuesta:** VERDADERO.
+
+## En un biplot, ¿qué representan los puntos y qué representan las flechas?
+
+**Respuesta:** Los puntos representan los países y las flechas representan los atributos.
+
+## En un biplot, ¿qué indica que la flecha de una variable esté alineada con el eje horizontal?
+
+**Respuesta:** Que esa variable está muy relacionada con la primera componente principal (PC1).
+
+## ¿Cuando los contornos de los grupos pueden solaparse en el gráfico de `aedv_kmeans_grafico()`?
+
+**Respuesta:** Cuando los grupos tienen atributos o características similares.
+
+## Un valor de $R^2$ alto en una recta de regresión garantiza que los residuos superan los tests de normalidad y de homocedasticidad
+
+**Respuesta:** FALSO.
+
+## La transformada de Yeo-Johnson solo se puede aplicar a variables con valores positivos
+
+**Respuesta:** FALSO, también permite valores cero y negativos.
+
+## En una tabla de atributos tipificados, ¿qué significa que un país tenga un valor negativo en un atributo?
+
+**Respuesta:** Que está por debajo de la media en ese atributo.
+
+## Si se calcula el porcentaje de varianza explicada por todas las componentes de un PCA, ¿cuánto suman?
+
+**Respuesta:** 100 %.
+
+## ¿Para que usamos el algoritmo k-means?
+
+**Respuesta:** Para agrupar países o regiones según sus características similares.
+
+## ¿Por defecto, cuantas componentes utiliza el algoritmo k-means en la función aedv_?
+
+**Respuesta:** No se puede asegurar sin conocer la configuración concreta de la función `aedv_`.
+
+## ¿Visualmente, como identificamos en el histograma si la distribución se aproxima a una normal?
+
+**Respuesta:** Cuando tiene forma de campana, es simétrica y presenta un único pico central.
+
+## ¿Qué significa que las PC's sean combinaciones lineales de los atributos?
+
+**Respuesta:** Que cada componente se calcula sumando los atributos multiplicados por unos pesos.
+
+## ¿Qué criterio se usa para calcular cada PC a partir de las combinaciones lineales de atributos?
+
+**Respuesta:** Se busca que cada componente explique la máxima varianza posible, sin estar correlacionada con las anteriores.
+
+# Ejercicio final: página 3, normalización de atributos
+
+> En este ejercicio no se suministran los códigos de ayuda. El alumno debe ser capaz de desarrollar el código completo a partir de las indicaciones
+
+## Controles de la página
+
+## Datos de la página
+
+## Tabla del test de normalidad
+
+## Histograma de cada atributo
+

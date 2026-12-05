@@ -1,0 +1,246 @@
+---
+title: "Gasto público por sectores (Eurostat)"
+output:
+  flexdashboard::flex_dashboard:
+    orientation: columns
+runtime: shiny
+---
+
+<!--
+  CUADRO DE MANDOS DEL TEMA 8: comparación y análisis de los atributos
+  (sectores COFOG) del gasto de las administraciones públicas de 30 países
+  europeos y la UE-27.
+  Cada # ???? marca un sitio donde hay que poner código: el de los ejercicios,
+  cambiando input. por input$.
+  La página 3 (Normalización de atributos) no aparece: hay que añadirla entera.
+-->
+
+```{r setup, include=FALSE}
+# opciones de los chunks (en un chunk aparte: el chunk global no se repite
+# al abrir el cuadro de mandos otro usuario, y estas opciones sí hacen falta)
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, echo = FALSE)
+```
+
+```{r global, include=FALSE}
+# chunk "global": se ejecuta una sola vez en el servidor y lo comparten todos
+# los usuarios (librerías, funciones y datos no se vuelven a cargar con cada uno)
+library(flexdashboard) # Estructura del cuadro de mandos
+library(shiny)         # Controles y reactividad
+library(lmtest)        # Test de Breusch-Pagan (aedv_lm_analisis)
+library(factoextra)    # Biplot y gráfico del k-means
+library(plotly)        # Gráficas dinámicas
+library(tidyverse)     # Manipulación de datos y ggplot2 (el último, para que
+                       # dplyr::filter() no quede tapado por plotly)
+
+# theme por defecto para las gráficas
+theme_set(theme_bw(base_size = 12))
+
+# funciones aedv_ del curso
+source("utilidades.R")
+
+# lectura de los datos (igual que en EnunciadoTema8.Rmd)
+GASTO <- readRDS("eurostat_GASTO_PUBLICO_sector.rds") |>
+  as_tibble() |>
+  mutate(año = year(time), # el año de la fecha (siempre 1 de enero)
+         geo = case_when(code == "ES" ~ "España", # nombre de España en español
+                         code == "EU27_2020" ~ "UE-27", # nombre corto del agregado europeo
+                         .default = geo)) |> # el resto de nombres no cambia
+  select(code, geo, año, sector, gasto, population, gasto_per_capita, pct_pib, pct_gasto)
+
+# indicadores (sin population, que vale lo mismo en todos los sectores de un país)
+INDICADORES <- c("gasto_per_capita", "pct_pib", "pct_gasto", "gasto")
+
+# sectores (atributos) en el orden de la tabla, sin el Total, que es su suma
+SECTORES <- setdiff(unique(GASTO$sector), "Total")
+
+# años, del más reciente al más antiguo (de 1990 a 1994 solo hay un país)
+ANIOS <- sort(unique(GASTO$año[GASTO$año >= 1995]), decreasing = TRUE)
+
+# países que se rodean con un círculo en el biplot y el k-means (la UE-27 solo tiene datos desde 2010)
+RESALTAR <- c("España", "UE-27")
+```
+
+Comparación de atributos
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador, el año, el sector del eje x y el del eje y
+# Para los inputs usar los mismos nombres que en EnunciadoTema8.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+**Yeo-Johnson**
+
+```{r}
+# casillas de la página: normalizar cada variable por separado y ajuste lineal (transforma y)
+# Para los inputs usar los mismos nombres que en EnunciadoTema8.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+```{r}
+# datos comunes a las cuatro salidas de la página: lista con la tabla (una fila por país, con los dos
+# sectores elegidos en las columnas x e y, transformados según las casillas) y los lambda usados
+procesado_page_1 <- reactive({
+  # ????
+})
+```
+
+**Resumen resultados**
+
+```{r}
+# tabla con el nº de países, la correlación y los lambda usados
+renderTable({
+  # ????
+})
+```
+
+Column
+--------------------------------------------------------------------------------
+
+### Diagrama de dispersión y recta de regresión {data-height=400}
+
+```{r}
+# diagrama de dispersión de los dos sectores elegidos, un punto por país, con la
+# recta de regresión y España en rojo
+renderPlotly({
+  # ????
+})
+```
+
+### Error de la recta de regresión {data-height=250}
+
+```{r}
+# gráfico del error de la recta frente a la variable x
+renderPlotly({
+  # ????
+})
+```
+
+### Análisis del ajuste por la recta de regresión {data-height=250}
+
+```{r}
+# tabla con la recta, el R2, sigma y los tests de los residuos
+renderUI({
+  # ????
+})
+```
+
+Análisis de atributos
+================================================================================
+
+Column {.sidebar data-width=250}
+--------------------------------------------------------------------------------
+
+```{r}
+# controles de la página: el indicador, el año, el nº de grupos del k-means y la
+# casilla de normalizar con Yeo-Johnson antes de tipificar
+# Para los inputs usar los mismos nombres que en EnunciadoTema8.Rmd
+# Mirar Dashboard_formato_inputs.Rmd para ver el formato de los diferentes tipos de inputs
+# ????
+```
+
+```{r}
+# tabla de atributos: una fila por país (nombre de fila) y una columna por sector
+procesado_atributos_page_2 <- reactive({
+  # ????
+})
+
+# tabla de atributos normalizada con Yeo-Johnson (si se marca la casilla)
+procesado_normalizada_page_2 <- reactive({
+  # ????
+})
+
+# PCA de la tabla normalizada, con el signo de cada componente fijado
+procesado_pca_page_2 <- reactive({
+  # ????
+})
+```
+
+Column {.tabset}
+--------------------------------------------------------------------------------
+
+### Originales
+
+```{r}
+# tabla de atributos con el país como nombre de fila (el panel pone el scroll)
+renderTable({
+  # ????
+}, rownames = TRUE)
+```
+
+### Tipificados
+
+```{r}
+# tabla de atributos normalizada y tipificada, con el país como nombre de fila
+renderTable({
+  # ????
+}, rownames = TRUE)
+```
+
+### Correlación
+
+```{r}
+# matriz de correlación de todos los pares de atributos
+renderPlotly({
+  # ????
+})
+```
+
+### PC's
+
+```{r}
+# componentes principales de cada país, con el país como nombre de fila
+renderTable({
+  # ????
+}, rownames = TRUE)
+```
+
+### Loadings
+
+```{r}
+# contribución de cada atributo a PC1
+output$loadings_pc1 <- renderPlotly({
+  # ????
+})
+
+# contribución de cada atributo a PC2
+output$loadings_pc2 <- renderPlotly({
+  # ????
+})
+
+# las dos gráficas, una debajo de la otra
+fillCol(plotlyOutput("loadings_pc1", height = "100%"),
+        plotlyOutput("loadings_pc2", height = "100%"))
+```
+
+### Varianza
+
+```{r}
+# porcentaje de varianza explicada por cada componente
+renderPlotly({
+  # ????
+})
+```
+
+### Biplot
+
+```{r}
+# biplot de las dos primeras componentes, con España y la UE-27 resaltadas
+renderPlotly({
+  # ????
+})
+```
+
+### k-means
+
+```{r}
+# k-means con el número de grupos elegido y su gráfico, con España y la UE-27 resaltadas
+renderPlotly({
+  # ????
+})
+```

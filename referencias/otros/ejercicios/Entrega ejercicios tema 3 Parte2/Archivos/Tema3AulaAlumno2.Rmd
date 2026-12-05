@@ -1,0 +1,474 @@
+---
+title: "Ejercicios del Tema 3 para realizar en el Aula (2)"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+```{r,echo=FALSE}
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo = TRUE
+)
+```
+
+```{r, echo = FALSE,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(fpp3)) install.packages('fpp3')
+library(fpp3) # librería para trabajar con series temporales (tsibble)
+if (!require(openxlsx)) install.packages('openxlsx')
+library(openxlsx) # librería para leer/escribir ficheros Excel
+if (!require(pxR)) install.packages('pxR')
+library(pxR) # librería para leer ficheros PC-Axis (.px)
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse) # colección de librerías para manipular y graficar datos
+
+# asociamos funciones a determinadas librerías para evitar posibles errores
+filter <- dplyr::filter # Filtra filas según condiciones
+select <- dplyr::select # Selecciona columnas
+mutate <- dplyr::mutate # Crea o modifica columnas
+arrange <- dplyr::arrange # Ordena filas
+group_by <- dplyr::group_by # Agrupa datos
+summarise <- dplyr::summarise # Resume variables (por ejemplo, con medias, conteos)
+summarize <- dplyr::summarize # Lo mismo que summarise
+rename <- dplyr::rename # Cambia nombres de columnas
+distinct <- dplyr::distinct # Elimina filas duplicadas
+slice<- dplyr::slice # Selecciona filas por posición
+relocate<- dplyr::relocate # Reordena columnas
+
+selectInput <- shiny::selectInput
+```
+
+# Informe de la Universidad de Stanford sobre los científicos más citados
+
+## Preprocesado de datos
+
+```{r,echo=TRUE,cache=TRUE}
+stanford <- readRDS(url("http://ctim.es/AEDV/data/Table_1_Authors_career_2024_pubs_since_1788_wopp_extracted_202508.rds")) |> # lectura del RDS
+  as_tibble() # lo pasamos a tibble
+stanford # imprimimos la tabla
+```
+
+## Países con mayor número de investigadores referenciados
+
+```{verbatim,echo=TRUE}
+stanford |> # partimos de la tabla de investigadores
+  group_by(????) |> # un grupo por país
+  summarise(
+    Nprof=dplyr::n() # nº de investigadores del grupo
+  ) |>
+  arrange(desc(????)) # de mayor a menor
+```
+
+## Universidades con mayor número de investigadores referenciados
+
+```{verbatim,echo=TRUE}
+stanford |> # partimos de la tabla de investigadores
+  group_by(????,????) |> # un grupo por universidad; el país va también para arrastrarlo al resultado
+  summarise(
+    Nprof=dplyr::n() # nº de investigadores del grupo
+  ) |>
+  arrange(desc(????)) # de mayor a menor
+```
+
+## Universidades **españolas** con mayor número de investigadores referenciados
+
+```{verbatim,echo=TRUE}
+stanford |> # partimos de la tabla de investigadores
+  filter(????=="????") |> # solo España (código "esp")
+  group_by(????) |> # un grupo por universidad
+  summarise(
+    Nprof=dplyr::n() # nº de investigadores del grupo
+  ) |>
+  arrange(desc(????)) # de mayor a menor
+```
+
+## Investigadores de la ULPGC referenciados.
+
+```{verbatim,echo=TRUE}
+stanford |> # partimos de la tabla de investigadores
+  filter(????=="????") |> # solo los de la ULPGC
+  select(
+    ????, # nombre del investigador
+    ????, # su área de especialidad (nombre con guiones: va entre backticks)
+  )
+```
+
+# Pobreza y desigualdad por países (Banco Mundial)
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+WB_POBREZA <- readRDS(url("http://ctim.es/AEDV/data/WB_Poverty_Selected.rds")) |> # lectura del RDS
+  as_tibble() # lo pasamos a tibble
+```
+
+```{r,echo=TRUE}
+glimpse(WB_POBREZA) # estructura de la tabla: columnas y tipos
+unique(WB_POBREZA$indicator) # los 2 indicadores disponibles
+```
+
+```{r,echo=TRUE}
+WB_POBREZA <- WB_POBREZA |> # partimos de la tabla en formato largo
+  pivot_wider(names_from=indicator, values_from=value) |> # un indicador por columna
+  rename( # nombres más cortos
+    GINI=SI.POV.GINI,
+    POBREZA_50MD=SI.DST.50MD
+  )
+WB_POBREZA # imprimimos la tabla
+```
+
+## Evolución en España
+
+```{verbatim,echo=TRUE}
+WB_POBREZA |> # partimos de la tabla de pobreza
+  filter(????=="????") |> # solo España
+  arrange(????) |> # orden cronológico
+  slice(????:????,(n()-????):n()) # los 5 primeros registros y los 5 últimos
+```
+
+## Último dato disponible por país
+
+```{verbatim,echo=TRUE}
+WB_POBREZA_ULTIMO <- WB_POBREZA |> # partimos de la tabla de pobreza
+  group_by(????,????) |> # un grupo por país (el nombre va también para conservarlo)
+  arrange(????, .by_group=????) |> # orden cronológico DENTRO de cada país
+  summarise( # una fila por país
+    ULTIMO_AÑO=last(????), # último año con dato
+    GINI=last(????), # y sus valores
+    POBREZA_50MD=last(????)
+  ) |>
+  ungroup() |> # deshacemos el agrupamiento
+  arrange(desc(????)) # de mayor a menor desigualdad
+
+WB_POBREZA_ULTIMO |> # mostramos el resultado
+  slice(????:????,(n()-????):n()) # los 5 países con mayor y menor desigualdad
+```
+
+## Extremos de desigualdad (GINI) + países de referencia
+
+```{r,echo=TRUE}
+PAISES_FOCO <- c("Spain","Portugal","France","Morocco","United States") # países de referencia
+```
+
+```{verbatim,echo=TRUE}
+WB_POBREZA_ULTIMO |> # partimos del último dato de cada país, ya ordenado por GINI descendente
+  filter(???? %in% ????) |> # los países de referencia, que siempre deben salir
+  bind_rows( # y le pegamos los dos extremos del ranking
+    WB_POBREZA_ULTIMO |> # el mismo ranking, ya ordenado
+      slice(????:????,(n()-????):n()) # los 5 más desiguales y los 5 más igualitarios
+  ) |>
+  distinct() |> # quitamos los que hayan salido dos veces
+  arrange(desc(????)) # de mayor a menor desigualdad
+```
+
+## Extremos de pobreza relativa (POBREZA_50MD) + países de referencia
+
+```{verbatim,echo=TRUE}
+WB_POBREZA_ULTIMO |> # partimos del último dato de cada país
+  filter(???? %in% ????) |> # los países de referencia
+  bind_rows( # y los dos extremos del ranking
+    WB_POBREZA_ULTIMO |> # los mismos países
+      arrange(desc(????)) |> # de más a menos pobreza relativa
+      slice(????:????,(n()-????):n()) # los 5 con más y los 5 con menos pobreza relativa
+  ) |>
+  distinct() |> # quitamos los repetidos
+  arrange(desc(????)) # ahora ordenamos por pobreza relativa
+```
+
+# Control de gastos
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+library(googlesheets4) # librería para leer hojas de cálculo de Google
+gs4_deauth() # la hoja es pública: no hace falta identificarse con una cuenta de Google
+gastos <- read_sheet('https://docs.google.com/spreadsheets/d/1PBZPcwC1iZGxuAcDYJm9-6Vts-3EO55iHQbKMIBYusY/edit?usp=sharing') |> # lectura de la hoja
+  as_tibble() # lo pasamos a tibble
+gastos # imprimimos la tabla
+```
+
+```{r,echo=TRUE}
+gastos.year <- gastos |> # partimos de la tabla de gastos
+  mutate(FECHA=as.Date(FECHA))|> # la fecha, a tipo fecha
+  mutate(YEAR=as.numeric(format(FECHA,"%Y"))) # extraemos el año, como número
+gastos.year # imprimimos la tabla
+```
+
+## Gastos agregados por descripción y sus peso en el total de gastos.
+
+```{verbatim,echo=TRUE}
+T <- ????$???? |> # gasto total acumulado, que usaremos como denominador
+  sum()
+
+gastos.year |> # partimos de la tabla de gastos
+  group_by(????) |> # un grupo por descripción
+  summarise(
+    TOTAL=sum(????), # gasto total del grupo
+    PERC=100*sum(????)/???? # y su peso sobre el gasto total
+  )
+```
+
+## Gastos anuales agregados por descripción
+
+```{verbatim,echo=TRUE}
+gastos.year |> # partimos de la tabla de gastos
+  group_by(????,????) |> # un grupo por cada par año-descripción
+  summarise(
+    TOTAL=sum(????) # gasto total de ese año en esa descripción
+  )
+```
+
+## Gastos anuales agregados por concepto
+
+```{verbatim,echo=TRUE}
+gastos.year |> # partimos de la tabla de gastos
+  group_by(????,????) |> # ahora agrupamos por año y concepto
+  summarise(
+    TOTAL=sum(????) # gasto total de ese año en ese concepto
+  )
+```
+
+```{verbatim,echo=TRUE}
+function onEdit() {
+  var hoja=SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var celdaActiva = SpreadsheetApp.getActiveSheet().getActiveCell();
+  var colActiva = celdaActiva.getColumn();
+  if(colActiva===1){
+    var filaActiva = celdaActiva.getRow();
+    var celda=hoja.getRange(filaActiva,4);
+    var valor = celda.getValue();
+    if(valor===""){
+      var ahora= new Date();
+      celda.setValue(ahora);
+    }
+  }
+}
+
+function onOpen() {
+  var hoja=SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  for (var i = 1; i < 10000; i++) {
+    var celda=hoja.getRange(i,1);
+    var valor = celda.getValue();
+    if(valor===""){
+      hoja.setActiveRange(hoja.getRange(i,1));
+      break;
+    }
+  }
+}
+```
+
+```{r,echo=TRUE}
+knitr::include_graphics("https://webctim.ulpgc.es/AEDV/ControlDeGastos.png")
+```
+
+# Aumento de temperatura en Canarias: proyecciones climáticas CMIP6
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+CLIMA <- readRDS(url("http://ctim.es/AEDV/data/CLIMA_CANARIAS_tmean_ensemble.rds")) |> # lectura del RDS
+  as_tibble() |> # lo pasamos a tibble
+  filter(horizonte %in% c("reference","far_future")) |> # solo la línea base y el horizonte final
+  select(-variable,-unidad,-modelo) |> # columnas con un único valor: no aportan nada
+  pivot_wider(names_from=horizonte, values_from=value) # los dos horizontes pasan a ser columnas
+CLIMA # imprimimos la tabla
+```
+
+```{r,echo=TRUE}
+CLIMA <- CLIMA |> # partimos de la tabla en formato ancho
+  mutate(AUMENTO=round(far_future-reference,2)) # subida prevista: ahora es una simple resta entre columnas
+CLIMA # imprimimos la tabla
+```
+
+## Municipios más y menos afectados en el escenario más pesimista
+
+```{verbatim,echo=TRUE}
+CLIMA |> # partimos de la tabla climática
+  filter(????==????) |> # solo el escenario más pesimista
+  group_by(????) |> # un grupo por municipio
+  summarise(AUMENTO_ANUAL=round(mean(????),????)) |> # media de los 12 meses: subida anual media
+  arrange(desc(????)) |> # de mayor a menor subida
+  slice(????:????,(n()-????):n()) # los 5 más afectados y los 5 menos
+```
+
+## Comparación entre escenarios de emisiones
+
+```{verbatim,echo=TRUE}
+CLIMA |> # partimos de la tabla climática
+  group_by(????) |> # un grupo por escenario de emisiones
+  summarise(AUMENTO_MEDIO=round(mean(????),????)) |> # media de todos los municipios y meses
+  arrange(????) # de menos a más emisiones
+```
+
+## Meses con mayor impacto del calentamiento
+
+```{verbatim,echo=TRUE}
+CLIMA |> # partimos de la tabla climática
+  group_by(????,????) |> # un grupo por cada par mes-escenario
+  summarise(AUMENTO_MEDIO=round(mean(????),????)) |> # media de todos los municipios
+  ungroup() |> # deshacemos el agrupamiento
+  pivot_wider(names_from=????,values_from=????) |> # un escenario por columna
+  arrange(????) # de enero a diciembre
+```
+
+# Preguntas
+
+## ¿Qué hace la opción `cache=TRUE` de un chunk? ¿En qué tipo de chunk compensa activarla?
+
+**Respuesta**: ????
+
+## ¿Qué hace `dplyr::n()` dentro de un `summarise`? ¿Por qué se escribe `dplyr::` delante del nombre de la función?
+
+**Respuesta**: ????
+
+## ¿Qué diferencia hay entre agrupar con `group_by(a)` y con `group_by(a,b)` cuando `b` está determinada por `a`? ¿Para qué se añade `b` entonces?
+
+**Respuesta**: ????
+
+## ¿Por qué un nombre de columna como `2024` hay que escribirlo entre backticks?
+
+**Respuesta**: ????
+
+## ¿Qué hace `pivot_wider(names_from=indicator, values_from=value)` sobre una tabla en formato largo? ¿Aumenta o disminuye el número de filas?
+
+**Respuesta**: ????
+
+## ¿Qué hace `rename()`? ¿Se puede conseguir lo mismo desde `select()`?
+
+**Respuesta**: ????
+
+## En `slice(1:5,(n()-4):n())`, ¿qué devuelve `n()`? ¿Por qué se escribe `(n()-4):n()` y no `(n()-5):n()` para obtener los 5 últimos registros?
+
+**Respuesta**: ????
+
+## ¿Qué añade el argumento `.by_group=TRUE` a `arrange()` cuando la tabla está agrupada?
+
+**Respuesta**: ????
+
+## ¿Qué devuelve `last()` dentro de un `summarise`? ¿Por qué es imprescindible haber ordenado antes por `date`?
+
+**Respuesta**: ????
+
+## Si cada país tiene datos en años distintos (encuestas sin periodicidad fija), ¿por qué no se pueden comparar filtrando por un año concreto? ¿Qué se hace en su lugar?
+
+**Respuesta**: ????
+
+## ¿Qué hace `bind_rows()`? ¿Por qué hace falta el `distinct()` que viene después?
+
+**Respuesta**: ????
+
+## ¿Qué diferencia hay entre `inner_join` y `left_join`? ¿Qué le pasa a una fila que no encuentra pareja en cada uno de los dos?
+
+**Respuesta**: ????
+
+## Antes de combinar dos tablas se hace un `select()` sobre la segunda para quedarse con el campo común y poco más. ¿Qué problema evita eso?
+
+**Respuesta**: ????
+
+## Si las dos tablas de un `left_join` tienen una columna con el mismo nombre que no es el campo común, `R` da un error y se detiene
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## ¿Qué hace `as.numeric(format(FECHA,"%Y"))`? ¿Por qué no basta con `format(FECHA,"%Y")`?
+
+**Respuesta**: ????
+
+## Un `group_by(a,b)` seguido de `summarise` deja una fila por cada valor de `a`
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## ¿Qué hace el operador `%in%` en `filter(g %in% c("x","y"))`? ¿Cómo escribirías la misma condición sin usarlo?
+
+**Respuesta**: ????
+
+## Si una columna tiene el mismo valor en todas las filas, ¿qué se gana quitándola y qué se pierde?
+
+**Respuesta**: ????
+
+## Si dos magnitudes que hay que restar están en filas distintas de una tabla larga, ¿qué operación hay que hacer antes para poder restarlas?
+
+**Respuesta**: ????
+
+## En una tabla con un valor por municipio y mes, al hacer `group_by(municipio)` y `mean(x)`, ¿sobre cuántos valores se calcula cada media?
+
+**Respuesta**: ????
+
+## Si se dispone del IPC mensual y se quiere un único valor por año, ¿qué diferencia hay entre quedarse con el de diciembre y hacer la media de los 12 meses?
+
+**Respuesta**: ????
+
+## ¿Qué diferencia hay entre `if_else()` de `dplyr` e `ifelse()` de `R` base?
+
+**Respuesta**: ????
+
+## ¿Qué hace `substr(texto,4,nchar(texto))`? ¿Por qué se usa `nchar()` en vez de un número fijo?
+
+**Respuesta**: ????
+
+## Si el campo común de dos tablas es un nombre escrito de forma ligeramente distinta en cada una, ¿qué le pasa a esas filas en un `inner_join`? ¿Y en un `left_join`?
+
+**Respuesta**: ????
+
+## En `tb |> group_by(g) |> arrange(t, .by_group=TRUE) |> mutate(r=x/first(x))`, ¿qué valor devuelve `first(x)`? ¿Qué pasaría sin el `arrange` previo?
+
+**Respuesta**: ????
+
+## Si el salario nominal sube un 35% en 16 años, el poder adquisitivo también ha subido
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## ¿Qué diferencia hay entre `pull(x)` y `select(x)`? ¿Cuál de los dos hace falta para usar el valor dentro de un `mutate` posterior?
+
+**Respuesta**: ????
+
+## ¿Qué hace `recode(x,"valor viejo"="valor nuevo")`? ¿En qué se diferencia de `str_replace()`?
+
+**Respuesta**: ????
+
+## Al calcular la variación anual con `lag()`, ¿por qué el primer año siempre sale `NA`?
+
+**Respuesta**: ????
+
+# Salarios por comunidades y sexo
+
+> En este ejercicio no se suministran los códigos de ayuda. El alumno debe ser capaz de desarrollar el código completo a partir de las indicaciones
+
+## Preprocesado de los datos
+
+```{r,echo=TRUE}
+SALARIOS <- readRDS(url("http://ctim.es/AEDV/data/INE_28191.rds")) |> # lectura del RDS de salarios
+  as_tibble() |> # lo pasamos a tibble
+  rename(Comunidad=Comunidades.autónomas,Medida=Medidas.y.percentiles,AÑO=Periodo) |> # nombres más cortos
+  mutate(AÑO=as.numeric(as.character(AÑO))) |> # el año, de factor a número
+  mutate(Medida=recode(Medida,"Percentil 10"="P10","Cuartil inferior"="P25","Mediana"="P50","Cuartil superior"="P75","Percentil 90"="P90")) |> # abreviamos los percentiles
+  arrange(Comunidad,AÑO,Sexo) # ordenamos por comunidad, año y sexo
+
+SALARIOS # imprimimos la tabla
+```
+
+## Diferencias salariales entre comunidades autónomas
+
+## Diferencias salariales entre sexos
+
+## Variación del salario medio por comunidades y sexo en el periodo analizado
+
+## Desigualdad salarial: índice (P90-P10)/P50 y su evolución
+

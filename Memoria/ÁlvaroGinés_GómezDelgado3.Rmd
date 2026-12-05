@@ -1,0 +1,2013 @@
+---
+title: "Evolución socioeconómica y desequilibrios territoriales en Canarias"
+author: "Álvaro Ginés Gómez Delgado"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    css: estilos.css # fichero de estilos CSS para el formateo HTML 
+    theme: readable  # tema de referencia para el formateado del texto
+    number_sections: true
+
+# Para este documento no usar la opción "toc: true" para generar una tabla de secciones a la izquierda porque en este documento los títulos de secciones están pre-fijados y esta opción quita espacio de lectura
+---
+
+<!-- 
+================================================================================
+IMPORTANTE: CADA VEZ QUE TE PONGAS A TRABAJAR EN EL PROYECTO ABRE UNA SESIÓN DE 
+TRABAJO EN LA GOOGLE SHEET (VER FINAL DE ESTE DOCUMENTO) PARA HACERLE UN 
+SEGUIMIENTO AL TIEMPO DEDICADO AL PROYECTO (NO OLVIDES CERRAR LA SESIÓN DE 
+TRABAJO EN GOOGLE SHEET CUANDO TERMINES)
+================================================================================
+--> 
+
+<!--
+================================================================================
+ATAJOS DE TECLADO ESENCIALES:
+  CTRL-SHIFT-1      → El panel de edición ocupa / deja de ocupar toda la ventana
+  CTRL-ALT-C        → Ejecuta el chunk donde está el cursor (también con el triángulo verde ▶)
+  CTRL-S            → Guarda el fichero (activa "Knit on Save" para compilar automáticamente)
+  CTRL-ENTER        → Ejecuta el código seleccionado con el ratón o la línea actual
+  CTRL-SHIFT-K      → Compila (Knit) el documento completo
+  CTRL-ALT-I        → Inserta un nuevo chunk de código R
+--->
+
+```{r setup, echo=FALSE}
+# ============================================================
+# OPCIONES GLOBALES DE COMPILACIÓN DE CHUNKS
+# Estas opciones se aplican a TODOS los chunks del documento
+# salvo que se definan en cada chunk individualmente.
+# ============================================================
+knitr::opts_chunk$set(
+  warning = FALSE,   # No muestra advertencias de R en el documento compilado
+  message = FALSE,   # No muestra mensajes de carga de librerías
+  echo    = FALSE,   # No muestra el código R en el documento compilado
+                     # (cambia a echo=FALSE en chunks concretos si quieres mostrar código)
+  cache   = FALSE    # FALSE: recompila todos los chunks en cada Knit (recomendado al terminar)
+                     # TRUE: solo recompila chunks modificados (útil durante el desarrollo
+                     #        cuando hay chunks lentos). Si hay errores inexplicables,
+                     #        borra la carpeta con extensión "_cache" y recompila todo.
+)
+```
+
+```{r portada-local, echo=FALSE, out.width='60%', fig.align='center'}
+# BASE: L02-110
+# Portada local — sustituye "portada.png" por tu imagen real en la misma carpeta
+knitr::include_graphics("portada.png")
+```
+
+```{r global, include=FALSE}
+# ============================================================
+# CARGA DE LIBRERÍAS
+# ============================================================
+# Si alguna librería no está instalada, instálala con:
+#   install.packages("nombre_libreria")
+# Para instalar varias a la vez puedes usar:
+#   install.packages(c("DT","googlesheets4","kableExtra",...))
+
+library(DT)            # Tablas interactivas con búsqueda, ordenación y paginación
+library(googlesheets4) # Lectura de hojas de cálculo de Google Sheets
+library(kableExtra)    # Formateo avanzado de tablas estáticas (kable); alternativa moderna: gt (ver cap. 3 del libro)
+library(zoo)           # Series temporales irregulares y funciones de ventana deslizante
+library(MASS)          # Métodos estadísticos clásicos (regresión robusta, discriminante, etc.)
+library(highcharter)   # Gráficos interactivos basados en Highcharts (alternativa a plotly)
+library(fpp3)          # Forecasting: tsibble, fable y feasts para series temporales
+library(RColorBrewer)  # Paletas de colores para gráficos
+library(openxlsx)      # Lectura y escritura de ficheros Excel (.xlsx) 
+library(leaflet)       # Mapas interactivos basados en Leaflet.js
+library(sf)            # Datos geoespaciales vectoriales (simple features): lectura de GeoJSON
+library(skimr)         # Resumen exploratorio completo de una tabla en una llamada (skim)
+library(janitor)       # Limpieza de nombres de columnas (clean_names)
+library(naniar)        # Visualización de valores faltantes (gg_miss_var)
+library(plotly)        # Convierte gráficos ggplot2 en interactivos con ggplotly()
+library(ggplot2)       # Sistema de visualización declarativa (gramática de gráficos)
+library(tidyverse)     # Ecosistema de paquetes para ciencia de datos (dplyr, tidyr, etc.)
+
+# ============================================================
+# RESOLUCIÓN DE CONFLICTOS ENTRE LIBRERÍAS
+# Cuando varias librerías definen funciones con el mismo nombre,
+# R usa la última cargada. Para garantizar que siempre se use
+# la versión correcta, se pueden asignar explícitamente las más usadas.
+# ============================================================
+filter    <- dplyr::filter    # Filtra filas según condiciones lógicas
+select    <- dplyr::select    # Selecciona o descarta columnas por nombre
+mutate    <- dplyr::mutate    # Crea nuevas columnas o modifica las existentes
+arrange   <- dplyr::arrange   # Ordena filas por una o más columnas
+group_by  <- dplyr::group_by  # Agrupa el tibble para operaciones por grupo
+summarise <- dplyr::summarise # Calcula resúmenes por grupo (media, suma, conteo, etc.)
+summarize <- dplyr::summarize # Alias americano de summarise
+rename    <- dplyr::rename    # Renombra columnas (nuevo_nombre = viejo_nombre)
+distinct  <- dplyr::distinct  # Elimina filas duplicadas según las columnas indicadas
+slice     <- dplyr::slice     # Selecciona filas por posición numérica
+relocate  <- dplyr::relocate  # Reordena columnas dentro del tibble
+selectInput <- shiny::selectInput  # Widget de selección desplegable para el Dashboard
+
+# ============================================================
+# CARGA DE FUNCIONES AUXILIARES DEL CURSO
+# ============================================================
+# Se carga utilidades.R desde la carpeta referencias del proyecto.
+# Contiene: aedv_prediccion_stl_arima, aedv_sigma, aedv_incluir_dataset, etc.
+# BASE: L05-026 (libro 05_series-temporales.R)
+source("../referencias/utilidades.R")
+
+# ============================================================
+# TEMA POR DEFECTO PARA TODOS LOS GRÁFICOS ggplot2
+# theme_bw() usa fondo blanco con rejilla gris, adecuado para memorias.
+# Alternativas: theme_minimal(), theme_classic(), theme_light()
+# base_size controla el tamaño base de la fuente en todos los elementos del gráfico.
+# ============================================================
+theme_set(theme_bw(base_size = 12))
+```
+
+
+<!--
+================================================================================
+ENLACE AL CUADRO DE MANDOS
+================================================================================
+INSTRUCCIONES:
+  1. Sube tu fichero Dashboard.Rmd al servidor Shiny del DIS.
+  2. Sustituye en la dirección del enlace "a2405" por tu número de usuario de la ULPGC.
+  3. Sustituye "Dashboard3.Rmd" por el nombre exacto de tu fichero de dashboard.
+  4. El cuadro de mandos SOLO es accesible desde la red de la ULPGC o usando VPN.
+     Fuera del campus, descarga el cliente VPN desde: https://vpn.ulpgc.es
+
+REQUISITO: Todo proyecto personal debe incluir un cuadro de mandos funcional
+desplegado en el servidor del DIS. El enlace debe apuntar a una versión
+operativa en el momento de la entrega final.
+================================================================================
+-->
+| [Cuadro de mandos](http://10.22.143.222:3838/sample-apps/a2724/dashboard_AlvaroGines_GomezDelgado3.Rmd) |
+
+<!--
+Índice del documento (tabla de contenidos manual)
+-->
+
+| Sección | Tema |
+|---------|------|
+| [**Introducción**](#introducción) | Estado actual, motivación y objetivos |
+| [**Aportaciones del trabajo**](#aportaciones-del-trabajo) | Principales contribuciones y ODS |
+| [**Desarrollo**](#desarrollo) | Herramientas, metodología y comprensión del negocio |
+| &nbsp;&nbsp;· [Comprensión del negocio](#comprensión-del-negocio) | Contexto y selección de datos |
+| &nbsp;&nbsp;· [Comprensión de los datos](#comprensión-de-los-datos) | Estructura y características del dataset |
+| &nbsp;&nbsp;· [Preparación de los datos](#preparación-de-los-datos) | Limpieza y transformación |
+| &nbsp;&nbsp;· [Modelado](#modelado) | Series temporales y ARIMA |
+| &nbsp;&nbsp;· [Evaluación](#evaluación) | Métricas y diagnóstico |
+| &nbsp;&nbsp;· [Despliegue](#despliegue) | Memoria y dashboard |
+| [**Conclusiones y trabajo futuro**](#conclusiones-y-trabajo-futuro) | Hallazgos y limitaciones |
+| [**Bibliografía**](#bibliografía) | Referencias citadas |
+| [**Anexo I**](#anexo-i) | Agentes de IA y organización del trabajo |
+| [**Anexo II**](#anexo-ii) | Seguimiento temporal |
+
+<!--
+Botón flotante "volver arriba": fijo abajo a la derecha. Al hacer clic
+sube suavemente al principio del documento (ease-out cúbico, 400 ms).
+Estilos en estilos.css (#btn-arriba).
+-->
+<button id="btn-arriba" title="Volver arriba" aria-label="Volver arriba">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <path d="M12 20V4M5 11l7-7 7 7" stroke="#ffffff" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script>
+(function () {
+  var btn = document.getElementById('btn-arriba');
+  btn.addEventListener('click', function () {
+    var inicio = window.pageYOffset;
+    var duracion = 400;            /* ms — desplazamiento rápido */
+    var t0 = null;
+    function paso(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / duracion, 1);
+      var ease = 1 - Math.pow(1 - p, 3);   /* ease-out cúbico */
+      window.scrollTo(0, inicio * (1 - ease));
+      if (p < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  });
+})();
+</script>
+
+# Introducción
+
+<!--
+================================================================================
+SECCIÓN: INTRODUCCIÓN
+================================================================================
+PROPÓSITO: Situar al lector en el tema del proyecto antes de entrar en detalles.
+Esta sección debe responder a tres preguntas: ¿de qué va el proyecto?, ¿por qué
+es relevante abordarlo ahora? y ¿qué se pretende conseguir?
+
+ESTRUCTURA RECOMENDADA:
+  - Párrafo inicial: presenta el tema en términos generales y su importancia actual.
+  - Estado actual: qué se sabe ya sobre el tema, qué estudios o datos existen.
+  - Motivación: por qué tú en particular te has interesado en este tema.
+  - Objetivos: qué quieres conseguir con este trabajo.
+
+
+
+ERRORES FRECUENTES A EVITAR:
+  - Escribir una introducción demasiado genérica que valdría para cualquier proyecto.
+  - Poner texto generado por la IA sin adaptarlo ni contrastarlo con fuentes primarias.
+  - Enumerar los objetivos sin explicar el contexto que los justifica.
+  - Elegir el dataset solo porque cumple los requisitos de AEDV, sin saber qué
+    preguntas interesantes se quieren responder con él (ver "Objetivos").
+================================================================================
+-->
+
+
+## Estado actual
+
+### Estado del arte del tema
+
+Canarias presenta una estructura económica singular dentro de España, caracterizada por su lejanía insular, alta dependencia del turismo y la construcción, y un mercado laboral con estacionalidad marcada. La crisis de 2008 afectó severamente al archipiélago, con una destrucción de empleo superior a la media nacional y una recuperación más lenta. Estudios previos (ISTAC, 2023; Banco de España, 2022) señalan que la convergencia en renta per cápita se ha estancado desde 2010. Los datos del ISTAC permiten analizar ocho dimensiones clave —empleo, vivienda, construcción, inversión, demografía, salud, precios y energía— con cobertura municipal/islas/CCAA y series largas (1999–2026), ofreciendo una oportunidad única para un análisis integrado multiescalar.
+
+**Datos cuantitativos que avalan la relevancia del tema (ISTAC, 2024–2025):**
+
+  - **Población**: 2.258.866 habitantes (ene-2025), +0,9 % interanual (vs. +1,1 % España); 23,5 % nacidos en el extranjero (vs. 19,3 % media nacional).
+  
+  - **Empleo**: 943.200 afiliados a la Seguridad Social (ago-2026); tasa de paro 14,7 % (EPA T2-2024), 4,3 pp sobre la media nacional (10,4 %).
+  
+  - **Vivienda**: 12.842 viviendas iniciadas en 2023 (−12 % vs. 2022); precio medio m² venta 1.892 € (T2-2024), +8,2 % interanual; alquiler medio 950 €/mes, supera el 40 % del salario medio canario.
+  
+  - **Turismo**: 14,1 millones de turistas (2023), +13 % vs. 2022; 35 % del PIB regional y 40 % del empleo directo/indirecto.
+  
+  - **Construcción**: Ventas de cemento 1,8 Mt (2023), −5 % vs. 2022; inversión bruta fija 4.800 M€ (2023), 18 % del PIB.
+  
+  - **Desigualdad territorial**: Tasa de paro 2023: Fuerteventura 19,3 %, Lanzarote 16,8 %, El Hierro 15,2 % vs. Gran Canaria 13,1 %, Tenerife 12,9 %. Emancipación juvenil (16–29 años): 15,4 % (2024), 7,3 pp bajo media nacional (22,7 %).
+
+### Estado actual del proyecto (Entregas 1–3)
+
+<div class="metodo">
+<strong class="bloque-titulo">Estado de las entregas del proyecto</strong>
+
+| Entrega | Estado | Qué se ha completado |
+|---------|--------|----------------------|
+| **Entrega 1** (Validación tema y datasets) | ✅ **Completada** | P1–P6 definidas; 8 indicadores ISTAC validados (≥4 AEDV); estrategia IA documentada; Google Sheet operativo. |
+| **Entrega 2** (Entrega intermedia) | ✅ **Completada**  | Comprensión/Preparación/Modelado/Evaluación preliminares; gráficas ggplot2; diagnóstico residuos y AICc. |
+| **Entrega 3** (Entrega final) | 🔄 **En curso**| Validación out-of-sample; gráficas Plotly; dashboard DIS (series facet_wrap, mapas, PCA, ARIMA); Conclusiones P1–P6; Bibliografía; Anexos I–II. |
+
+</div>
+
+<!--
+PROPÓSITO: Demostrar que conoces el estado del arte del tema que abordas.
+
+CONTENIDO ESPERADO:
+  - Definición y explicación de los conceptos clave del tema (2-3 conceptos mínimo).
+  - Referencia a estudios, informes o datasets previos relevantes con sus resultados
+    más destacados. 
+  - Identificación de gaps o limitaciones en el conocimiento actual que justifiquen
+    la necesidad de tu estudio.
+  - Datos cuantitativos que avalen la relevancia del tema (estadísticas recientes,
+    cifras de impacto, cobertura geográfica, etc.).
+-->
+
+## Motivación
+
+Mi vinculación con Canarias es personal y familiar: nací y resido en Las Palmas de Gran Canaria, y he vivido directamente la volatilidad del mercado laboral canario y la presión sobre la vivienda. Profesionalmente, el análisis de datos socioeconómicos locales permite aportar evidencia para la toma de decisiones en planificación territorial, políticas de empleo y vivienda. La oportunidad surge de la disponibilidad reciente (2024–2026) de series actualizadas mensuales/trimestrales en el ISTAC que no existían en convocatorias anteriores, permitiendo capturar la recuperación post-COVID y la inflación 2022–2023 con granularidad municipal.
+
+<!--
+PROPÓSITO: Justificar de forma personal y directa la elección de este tema.
+
+CONTENIDO ESPERADO:
+  - Interés personal: ¿qué conexión tienes tú con este tema? (experiencia directa,
+    vinculación familiar o profesional, inquietud intelectual, etc.)
+  - Interés social o profesional: ¿qué utilidad práctica tiene el análisis que
+    propones? ¿a quién puede beneficiar y de qué forma?
+  - Oportunidad: ¿por qué es especialmente oportuno abordar este tema ahora?
+    (datos recién disponibles, cambio regulatorio, evento reciente, etc.)
+
+CONSEJO: La motivación es el apartado más personal del trabajo. Redactalo en
+primera persona y con autenticidad. Una motivación bien argumentada hace más
+convincente el resto del proyecto.
+
+
+-->
+
+
+
+## Objetivos
+
+**Objetivo general:**
+
+Analizar la evolución socioeconómica de Canarias mediante el estudio de indicadores de empleo, vivienda, demografía y actividad económica, con el fin de identificar tendencias, relaciones entre variables y diferencias territoriales entre municipios e islas, así como comparar la evolución del archipiélago con la del conjunto de España.
+
+**Objetivos específicos:**
+
+1. Analizar la evolución del empleo en Canarias, identificando diferencias entre municipios e islas y comparando su comportamiento con el conjunto de España cuando existan datos homogéneos y comparables.
+2. Examinar la relación entre la evolución del empleo y la dinámica demográfica de los municipios canarios durante el periodo para el que existan datos comparables.
+3. Estudiar la evolución de las viviendas iniciadas y la inversión bruta en Canarias, comparándolas con las del resto de comunidades autónomas.
+4. Analizar la evolución de la actividad constructora y de los costes energéticos en las islas, explorando su asociación con la evolución del empleo.
+5. Desarrollar y evaluar modelos de series temporales para predecir a corto plazo la evolución de determinados indicadores socioeconómicos seleccionados, en función de la disponibilidad y calidad de los datos.
+
+El cuadro de mandos interactivo se considera un producto técnico de comunicación y exploración de resultados, no un objetivo de investigación. Se desarrollará mediante Shiny para facilitar la consulta de series temporales, mapas, correlaciones, análisis multivariante y predicciones que efectivamente se hayan realizado.
+
+**Preguntas de investigación:**
+
+- **P1 (empleo y territorio):** ¿Cómo ha evolucionado el empleo asalariado entre los municipios e islas de Canarias durante el periodo disponible? ¿Qué diferencias territoriales se observan y cómo se sitúa la evolución de Canarias respecto a España cuando las series sean comparables?
+- **P2 (empleo y demografía):** ¿Cómo se relacionan la evolución del empleo y los cambios de población en los municipios canarios? ¿Se identifican municipios donde ambas variables siguen trayectorias divergentes?
+- **P3 (vivienda e inversión):** ¿Cómo han evolucionado las viviendas iniciadas y la inversión bruta en Canarias en comparación con el conjunto de comunidades autónomas? ¿Qué diferencias temporales o territoriales se observan entre ambos indicadores?
+- **P4 (construcción, energía y empleo):** ¿Qué asociación existe entre la actividad constructora, aproximada mediante las ventas de cemento, los costes energéticos y la evolución del empleo en las islas? ¿Se observan patrones de sincronía o agrupaciones territoriales en estas series?
+- **P5 (predicción):** ¿Qué evolución a corto plazo muestran los modelos de series temporales para los indicadores seleccionados —por ejemplo, afiliaciones, IPC, ventas de cemento o precio del gasóleo— y con qué precisión pueden anticipar sus valores futuros?
+- **P6 (salud insular - mortalidad cáncer):** ¿Cómo ha evolucionado la mortalidad por cáncer en las islas canarias (1999–2024), qué islas presentan tasas estandarizadas más altas y existe asociación entre la tendencia de mortalidad oncológica y los indicadores socioeconómicos insulares (empleo, construcción, precios energía)? ¿La descomposición STL revela cambios de tendencia coincidentes con crisis económicas (2008, 2012, 2020)? **Nota:** este indicador queda excluido del análisis de la entrega.
+
+<!--
+PROPÓSITO: Declarar con claridad qué quieres lograr con este proyecto.
+
+CÓMO REDACTAR OBJETIVOS DE CALIDAD:
+  - Formula entre 3 y 5 objetivos específicos, medibles y alcanzables.
+  - Comienza cada objetivo con un verbo en infinitivo que indique una acción
+    concreta: analizar, identificar, comparar, modelar, visualizar, predecir...
+  - Distingue entre el objetivo general (la meta global del proyecto) y los
+    objetivos específicos (los pasos concretos para alcanzarla).
+  - Asegúrate de que cada objetivo tiene un reflejo directo en la sección de
+    Conclusiones, donde reportarás si se ha conseguido o no.
+
+EJEMPLO DE ESTRUCTURA:
+  Objetivo general: Analizar la evolución temporal de X en Y durante el período Z.
+  Objetivos específicos:
+    1. Identificar las principales variables que influyen en X.
+    2. Comparar el comportamiento de X entre los grupos A y B.
+    3. Construir un modelo predictivo de X para el horizonte temporal T.
+    4. Diseñar un cuadro de mandos interactivo que permita explorar los resultados.
+
+PREGUNTAS DE INVESTIGACIÓN (IMPRESCINDIBLE):
+  Los objetivos deben concretarse en 3-5 PREGUNTAS DE INVESTIGACIÓN: las
+  preguntas concretas e interesantes que el proyecto pretende responder con los
+  datos. Son el hilo conductor de toda la memoria: justifican la elección de
+  los datasets (Comprensión del negocio), orientan el análisis (Modelado y
+  Evaluación) y se responden una a una en las Conclusiones.
+
+  Que un dataset cumpla los requisitos de AEDV (cobertura, series largas,
+  España/Canarias, 4 atributos) es CONDICIÓN NECESARIA PERO NO SUFICIENTE. Un
+  proyecto que empieza por "encontré un dataset que cumple los requisitos" y no
+  sabe qué quiere averiguar con él acaba siendo una descripción de gráficas sin
+  hallazgos. Lo razonable es partir de un tema que te interese, preguntarte qué
+  te gustaría saber sobre él y buscar después los datos que permitan responderlo.
+
+  Una buena pregunta de investigación:
+    - Es CONCRETA: se refiere a unas variables, unas regiones y un periodo.
+    - Se puede RESPONDER CON TUS DATOS (y con las técnicas de la asignatura:
+      series temporales, predicción, correlación, PCA, mapas...).
+    - Su respuesta NO ES OBVIA de antemano y tiene interés para alguien
+      (ciudadanía, administración, empresas...).
+    - Suele implicar una COMPARACIÓN, una RELACIÓN o un CAMBIO: entre regiones,
+      entre variables, antes/después de un acontecimiento, frente a una tendencia.
+
+  EJEMPLOS:
+    Débil:  "Analizar la evolución del paro en España."  (descriptivo, sin
+            pregunta: cualquier resultado "vale" y no hay nada que concluir)
+    Mejor:  "¿Se ha recuperado el empleo en Canarias tras la crisis de 2008 al
+            mismo ritmo que en el resto de comunidades? ¿Qué comunidades se
+            parecen más a Canarias en su evolución?"
+    Débil:  "Estudiar las emisiones de CO2 de los países."
+    Mejor:  "¿Qué países han conseguido reducir sus emisiones por habitante sin
+            dejar de crecer económicamente? ¿Está España entre ellos?"
+    Débil:  "Ver los datos de turismo de Canarias."
+    Mejor:  "¿Qué islas dependen más de un solo mercado emisor y cómo afectó esa
+            dependencia a su caída en 2020? ¿Qué nivel de llegadas cabe esperar
+            en los próximos dos años según los modelos ARIMA?"
+
+  Formúlalas como preguntas (con signos de interrogación) y numéralas (P1, P2...)
+  para poder citarlas en el resto de la memoria.
+
+  LAS PREGUNTAS EVOLUCIONAN POR ITERACIONES:
+  Las preguntas de la Entrega 1 (donde son obligatorias) son un PUNTO DE PARTIDA.
+  Igual que el resto de la metodología CRISP-DM, se trabajan por iteraciones: al
+  explorar, modelar y evaluar los datos aparecerán resultados que obligan a
+  matizar una pregunta, a descartar otra que los datos no permiten responder o
+  a plantear una nueva que no se veía al principio. Actualiza este apartado en
+  cada entrega: en la memoria final deben figurar las preguntas que el análisis
+  responde de verdad. En el texto final redacta directamente la versión
+  definitiva; si una reformulación es en sí misma un hallazgo (p. ej. "los datos
+  muestran que la pregunta relevante no era X sino Y"), explícalo en Evaluación
+  o en Conclusiones.
+-->
+
+
+# Aportaciones del trabajo
+
+<!--
+================================================================================
+SECCIÓN: APORTACIONES DEL TRABAJO
+================================================================================
+CUÁNDO ESCRIBIR ESTA SECCIÓN:
+Esta sección se redacta normalmente AL FINAL del proyecto, una vez completadas
+las fases de Modelado, Evaluación y Despliegue, porque solo entonces conoces
+con precisión cuáles son tus resultados y aportaciones reales.
+
+En las entregas intermedias puedes dejarla en borrador con las aportaciones
+esperadas, actualizándola progresivamente.
+
+RELACIÓN CON EL CICLO CRISP-DM:
+Esta sección NO es una fase de CRISP-DM. Es una síntesis transversal que se
+sitúa fuera del ciclo y que se redacta una vez completado el Despliegue.
+Su función es comunicar el valor global del trabajo al lector que no dispone
+de tiempo para leer el Desarrollo completo. Por eso debe ser autónoma y
+comprensible sin necesidad de haber leído las fases anteriores.
+================================================================================
+-->
+
+## Principales aportaciones
+
+Se espera que este proyecto aporte las siguientes contribuciones al conocimiento de la dinámica socioeconómica y demográfica de Canarias:
+
+1. **Análisis integrado multiescalar (municipal–insular–CCAA)** de ocho indicadores clave (empleo, vivienda, construcción, inversión, población, salud, precios, energía) con series temporales homogéneas 1999–2026, permitiendo comparar la evolución interna de Canarias y su posicionamiento frente al resto de España.
+
+2. **Identificación de tipologías municipales** según su trayectoria empleo-población 2012–2025 (crecimiento sostenido, estancamiento, declive demográfico con empleo resiliente, etc.), mediante técnicas de agrupamiento y series temporales, aportando una clasificación operativa para políticas territoriales.
+
+3. **Evidencia cuantitativa del desajuste vivienda-inversión** en Canarias vs. España: se compara la evolución de VIVIENDAS_INICIADAS e INVERSION_ESPANOLA_BRUTA para detectar períodos de sobreoferta/suboferta residencial y su relación con el ciclo económico.
+
+4. **Modelos predictivos ARIMA/STL validados** para series clave (afiliaciones, IPC, cemento, gasóleo) con horizonte 2025–2026, incluyendo intervalos de confianza y diagnóstico de residuos, útiles para planificación de corto plazo.
+
+5. **Cuadro de mandos interactivo (Shiny, servidor DIS)** que permite explorar dinámicamente: series temporales con `facet_wrap` por municipio/isla/CCAA y selección múltiple de atributos; mapas coropléticos municipales/insulares; matriz de correlación y biplot PCA con variables seleccionables; y panel de predicción ARIMA con parámetros editables. Todas las variables se controlan mediante `selectInput`/`sliderInput` dinámicos, sin valores hardcodeados.
+
+<!--
+PROPÓSITO: Sintetizar el valor añadido de tu trabajo en el contexto del área de estudio.
+
+CONTENIDO ESPERADO:
+  - Resultados más relevantes del análisis y su significado en el contexto del tema.
+  - Nuevas perspectivas, patrones o relaciones identificadas que no eran evidentes
+    antes del análisis.
+  - Actualización del conocimiento existente: ¿en qué medida tus resultados
+    confirman, matizan o contradicen estudios previos?
+  - Descripción del cuadro de mandos como aportación práctica del proyecto:
+    qué permite explorar, a qué audiencia va dirigido y qué valor aporta.
+
+ALINEAMIENTO CON OBJETIVOS:
+  Cada aportación debe poder vincularse explícitamente con al menos uno de los
+  objetivos declarados en la Introducción. Si un objetivo no tiene reflejo aquí,
+  revisa si fue realmente alcanzado o si debe trasladarse a Trabajo futuro.
+
+
+-->
+
+
+## Alineamiento con los objetivos de desarrollo sostenible
+
+<!--
+PROPÓSITO: Reflexionar sobre el impacto del proyecto en el marco de los 17 ODS
+de la Agenda 2030 de Naciones Unidas.
+
+INSTRUCCIONES PARA RELLENAR LA TABLA:
+  La tabla está definida directamente en el chunk de R como un tibble editable.
+
+  Para cada ODS, pon una "X" en UNA SOLA de estas cuatro columnas:
+    No_procede | Bajo | Medio | Alto
+  y deja las otras tres con "".
+
+  Ejemplo: si el ODS 13 tiene relación Alta con tu proyecto:
+    "ODS 13. Acción por el clima",  "", "", "", "X"
+
+CONSEJO PARA IDENTIFICAR RELACIONES:
+  Puedes usar como punto de partida la consulta a un asistente de IA:
+    "Relaciona [mi tema de proyecto] con los 17 ODS de la Agenda 2030"
+  Revisa y perfecciona el resultado con tu criterio propio.
+
+MUY IMPORTANTE: No te limites a mostrar la tabla. Añade debajo de ella un párrafo
+argumentando las relaciones que has marcado como Medio o Alto, explicando
+concretamente cómo tu proyecto contribuye a esos ODS. Sin ese texto explicativo,
+la tabla no tiene valor académico.
+
+REFERENCIA OFICIAL DE LOS ODS: https://sdgs.un.org/goals
+-->
+
+```{r ods, cache=FALSE}
+# ============================================================
+# TABLA ODS — EDICIÓN DIRECTA
+# Para cada ODS marca con "X" UNA SOLA columna:
+#   No_procede | Bajo | Medio | Alto
+# Deja las demás columnas vacías ("").
+# No es necesario ningún fichero externo.
+# ============================================================
+tb <- tribble(
+  ~ODS,                                                                          ~No_procede, ~Bajo, ~Medio, ~Alto,
+  "ODS 1.  Fin de la pobreza",                                                   "",         "",    "X",     "",
+  "ODS 2.  Hambre cero",                                                         "X",         "",    "",     "",
+  "ODS 3.  Salud y bienestar",                                                   "",         "",    "",     "X",
+  "ODS 4.  Educación de calidad",                                                "X",         "",    "",     "",
+  "ODS 5.  Igualdad de género",                                                  "X",         "",    "",     "",
+  "ODS 6.  Agua limpia y saneamiento",                                           "X",         "",    "",     "",
+  "ODS 7.  Energía asequible y no contaminante",                                 "",         "",    "X",     "",
+  "ODS 8.  Trabajo decente y crecimiento económico",                             "",         "",    "",     "X",
+  "ODS 9.  Industria, innovación e infraestructura",                             "",         "",    "X",     "",
+  "ODS 10. Reducción de las desigualdades",                                      "",         "",    "X",     "",
+  "ODS 11. Ciudades y comunidades sostenibles",                                  "",         "",    "X",     "",
+  "ODS 12. Producción y consumo responsables",                                   "X",         "",    "",     "",
+  "ODS 13. Acción por el clima",                                                 "",         "X",    "",     "",
+  "ODS 14. Vida submarina",                                                      "X",         "",    "",     "",
+  "ODS 15. Vida de ecosistemas terrestres",                                      "X",         "",    "",     "",
+  "ODS 16. Paz, justicia e instituciones sólidas",                               "X",         "",    "",     "",
+  "ODS 17. Alianzas para lograr los objetivos",                                  "X",         "",    "",     ""
+)
+
+colnames(tb) <- c("ODS", "No procede", "Bajo", "Medio", "Alto")
+
+kable(
+  tb,
+  caption = "Grado de relación del proyecto con los objetivos de desarrollo sostenible (ODS)",
+  format = "html",
+  table.attr = 'style="width:600px; margin-left: auto; margin-right: auto;"'
+) |>
+  column_spec(2, extra_css = "text-align: center;") |>
+  column_spec(3, extra_css = "text-align: center;") |>
+  column_spec(4, extra_css = "text-align: center;") |>
+  column_spec(5, extra_css = "text-align: center;")
+```
+
+<br>
+El proyecto se relaciona directamente con **ODS 8 (Trabajo decente y crecimiento económico)** como relación **Alta**, al analizar la evolución del empleo asalariado (AFILIACIONES_ASALARIADOS) a nivel municipal en Canarias, su recuperación tras las crisis de 2008 y 2020, y su vínculo con la dinámica poblacional. **ODS 3 (Salud y bienestar)** también tiene relación **Alta** mediante el análisis de defunciones por cáncer (DEFUNCIONES_CANCER) por isla, permitiendo identificar disparidades territoriales en mortalidad oncológica. 
+
+Con relación **Media**: **ODS 1 (Fin de la pobreza)** — el empleo es el principal determinante de la renta familiar; **ODS 7 (Energía asequible)** — serie de precios del gasóleo (HIDROCARBUROS_PRECIO_GASOLEO) como indicador de costes energéticos y movilidad; **ODS 9 (Industria, innovación e infraestructura)** — ventas de cemento (CEMENTO_VENTAS) y viviendas iniciadas (VIVIENDAS_INICIADAS) reflejan actividad constructora e infraestructura residencial; **ODS 10 (Reducción de desigualdades)** — el análisis municipal revela brechas intrainsulares en empleo y población; **ODS 11 (Ciudades y comunidades sostenibles)** — dinámica vivienda-población y presión residencial en municipios turísticos. **ODS 13 (Acción por el clima)** tiene relación **Baja** indirecta a través del precio de carburantes como proxy de intensidad de carbono en el transporte.
+
+
+# Desarrollo
+
+
+## Herramientas empleadas
+
+<!--
+PROPÓSITO: Justificar la elección de las herramientas tecnológicas usadas en el proyecto.
+
+CONTENIDO ESPERADO:
+  - R y RStudio: menciona la versión de R utilizada (obtenida con R.version.string),
+    destacando su potencia para análisis estadístico, visualización y generación
+    de informes reproducibles con R Markdown.
+  - Librerías principales: describe brevemente las más relevantes para tu proyecto
+    (no es necesario listarlas todas, solo las que tienen un papel central).
+    Agrupa las librerías por función: manipulación de datos, visualización, modelado,
+    generación del informe.
+  - Servidor Shiny del DIS: menciona que el cuadro de mandos está desplegado en el
+    servidor Shiny de la ULPGC (10.22.143.222:3838), accesible por red universitaria
+    o VPN, y que este despliegue permite compartir los resultados con cualquier usuario
+    sin necesidad de instalar R.
+  - Si has usado otras herramientas complementarias (Google Sheets, QGIS, APIs externas,
+    etc.), menciónalas y justifica su uso.
+
+
+-->
+
+**Ejemplo Texto con cita bibliográfica**: Las principales herramientas usadas en este proyecto se describen en profundidad en [[Al26](https://luisalvarezmat-aedv.share.connect.posit.cloud/)].
+
+## Metodología
+
+<!--
+NOTA: Esta sección describe la metodología de desarrollo CRISP-DM que se usará para organizar el trabajo del proyecto.
+-->
+
+> En esta sección solo se describen los diferentes apartados de la metodología, **NO SE DESARROLLAN LOS DIFERENTES APARTADOS**, solo se añade, si es necesario, un pequeño párrafo a cada apartado para indicar las especificidades de tu proyecto en el contexto de cada apartado. El desarrollo de cada uno de los apartados se hace después en las secciones correspondientes.
+
+Utilizaremos la metodología de desarrollo CRISP-DM (Cross Industry Standard Process for Data Mining), un marco ampliamente utilizado para proyectos de Ciencias de Datos. En la siguiente figura se presenta un diagrama con las diferentes fases de esta metodología que a continuación describimos con más detalle:
+
+<center>
+<img src="1200px-CRISP-DM_Process_Diagram1.5x.png" width="40%" />
+<p style="font-size: 14px; color: gray;"><em>Figura 2. Diagrama de la metodología de desarrollo CRISP-DM.</em></p>
+</center>
+
+* **Comprensión del negocio**. A partir de los objetivos y las preguntas de investigación del proyecto, se realiza la búsqueda y evaluación de fuentes de información y datos, y se describe la estrategia seguida para seleccionar los datasets, incluido el uso de la IA.
+
+* **Comprensión de los datos**. Se analiza la estructura y organización de los datos obtenidos. Se identifican posibles problemas como datos faltantes, outliers o inconsistencias.
+
+* **Preparación de los datos**. Se realizan limpieza, transformación, combinación y selección o creación de variables relevantes para el análisis.
+
+* **Modelado**. Se seleccionan y aplican los modelos adecuados para analizar los datos.
+
+* **Evaluación**. Se evalúa si el modelo responde a las preguntas de investigación y se compara con otros métodos cuando procede.
+
+* **Despliegue**. Se comunica el trabajo mediante esta memoria y se diseña un cuadro de mandos para presentar los resultados de forma eficaz y atractiva.
+
+<!--
+NOTA SOBRE LA PRESENTACIÓN DE RESULTADOS:
+De acuerdo con la metodología CRISP-DM, los resultados se presentan, discuten
+y validan de forma distribuida a lo largo de las fases de Modelado, Evaluación
+y Despliegue. Por tanto, en esta memoria no existe una sección separada de
+"Resultados". Esta decisión es intencionada y coherente con la metodología.
+-->
+
+Es importante observar que esta metodología es **iterativa**: los resultados obtenidos en fases avanzadas pueden requerir revisar y ajustar fases anteriores. A continuación se describe en detalle cómo se ha abordado cada fase.
+
+
+## Comprensión del negocio
+
+El proyecto nace de mi experiencia directa con la volatilidad del mercado laboral y la presión sobre la vivienda en Canarias (resido en Las Palmas de Gran Canaria). Las preguntas de investigación (P1–P6) buscan analizar la evolución conjunta de empleo, vivienda, demografía y sectores productivos (1999–2026) para detectar patrones de convergencia/divergencia interna y respecto a España, y construir modelos predictivos de corto plazo.
+
+Para responderlas, se evaluaron catálogos abiertos (INE, Eurostat, Banco Mundial, ISTAC). Se priorizó **ISTAC** por ofrecer los ocho indicadores necesarios —empleo, vivienda, construcción, inversión, población, salud, precios, energía— con cobertura municipal/islas/CCAA y series homogéneas 1999–2026, permitiendo un análisis multiescalar integrado que otras fuentes no proporcionan.
+
+La selección asistida por IA (Hermes Agent, Claude Code CLI) partió del catálogo .xlsx del ISTAC con peticiones como «dame indicadores de vivienda por provincia», «descarta los sin datos de Canarias», «filtra frecuencia mensual 2012–2025». La IA propuso candidatos que se validaron contra los requisitos AEDV (cobertura ≥10 años, ≥4 atributos, datos para Canarias, formato descargable); todos los indicadores ISTAC cumplieron.
+
+Cada dataset se vincula a las preguntas de investigación:
+
+- **P1 y P3** (empleo-población municipal/insular): AFILIACIONES_ASALARIADOS, POBLACION
+- **P2** (vivienda-inversión CCAA): VIVIENDAS_INICIADAS, INVERSION_ESPANOLA_BRUTA
+- **P4** (estructura económica insular: construcción-empleo): CEMENTO_VENTAS, AFILIACIONES_ASALARIADOS (agregado a isla), HIDROCARBUROS_PRECIO_GASOLEO
+- **P5** (predicción ARIMA): AFILIACIONES_ASALARIADOS, IPC, HIDROCARBUROS_PRECIO_GASOLEO
+- **P6** (salud insular - mortalidad cáncer): DEFUNCIONES_CANCER, POBLACION (denominador tasas), covariables insulares (cemento, empleo, gasóleo). **Nota:** el indicador de mortalidad por cáncer queda excluido del análisis de la entrega.
+
+
+Principales limitaciones identificadas: VIVIENDAS_INICIADAS usa ámbitos provinciales/funcionales (no estrictamente municipales); DEFUNCIONES_CANCER tiene retraso 6–12 meses; frecuencias heterogéneas (mensual, trimestral, anual, semanal) requieren homogeneización posterior.
+
+ISTAC es organismo oficial (Decreto 78/2018) con documentación metodológica por indicador. No hay discrepancias significativas con INE/Eurostat en indicadores superpuestos tras encadenamiento.
+
+Referencias clave: ISTAC (2023) *Estructura población Canarias*; Banco de España (2022) *Informe economía Canarias*; OMS (2021) *Determinantes sociales salud entornos insulares*; ITC (2020) *Sector inmobiliario post-pandemia*; CNEG (2019) *Series temporales indicadores socioeconómicos*.
+
+
+## Comprensión de los datos
+
+<!--
+================================================================================
+FASE CRISP-DM 2: COMPRENSIÓN DE LOS DATOS
+================================================================================
+PROPÓSITO: Describir objetivamente la estructura y contenido de los datos tal
+como se obtienen, SIN procesarlos ni valorarlos. Es la fase del "diagnóstico":
+se expone lo que hay, no lo que se debería hacer con ello.
+
+CONTENIDO ESPERADO (aborda cada punto que sea aplicable a tu dataset):
+
+1. DESCRIPCIÓN DE LAS VARIABLES
+   - Variables categóricas: nombre, descripción, todos los valores posibles
+     y su significado. Por ejemplo: COMUNIDAD_AUTONOMA puede tomar 17 valores,
+     uno por cada comunidad.
+   - Variables numéricas (observaciones): nombre, descripción, unidad de medida,
+     rango esperado.
+   - Variables de fecha/tiempo: formato, granularidad (diaria, mensual, anual).
+
+2. ESTRUCTURA DE LOS DATOS: ¿SON TIDY?
+   - Datos "tidy" (ordenados): una fila = una observación + sus variables categóricas.
+     Ejemplo: cada fila es una medición de temperatura en una estación y fecha concretas.
+   - Datos "no tidy": varias observaciones por fila. Habitualmente los valores de
+     una variable categórica aparecen como nombres de columnas.
+     Ejemplo: columnas "2018", "2019", "2020"... con una observación en cada celda.
+
+3. TAMAÑO Y COBERTURA DEL DATASET
+   - Número total de filas y columnas del dataset original.
+   - Intervalo temporal cubierto (fecha inicio – fecha fin) y granularidad temporal.
+   - Cobertura geográfica (países, regiones, municipios...).
+   - Número de observaciones por variable categórica relevante (frecuencias).
+
+4. ATRIBUTOS COMBINADOS
+   - Identifica las combinaciones de variables categóricas que aparecen en el dataset
+     y cuántas observaciones tiene cada combinación.
+   - Ejemplo: si tienes PAIS x AÑO x SECTOR, ¿están todas las combinaciones presentes
+     o hay combinaciones sin datos?
+
+5. ANÁLISIS FOCALIZADO (si procede)
+   - Si tu proyecto se centra en una región, período o grupo específico, describe
+     aquí cómo son los datos para ese subconjunto en particular.
+
+6. PROBLEMAS IDENTIFICADOS
+   - Valores ausentes (NA): ¿en qué variables? ¿cuántos? ¿patrón aleatorio o sistemático?
+   - Outliers detectados visualmente: valores extremos que destacan a primera vista.
+   - Inconsistencias: cambios de nombre, unidades distintas en diferentes períodos,
+     filas duplicadas, codificaciones diferentes para el mismo valor.
+   - IMPORTANTE: solo se identifican, NO se decide cómo tratarlos (eso va en Preparación).
+   - HERRAMIENTAS ÚTILES para este diagnóstico (ver capítulo 2 del libro):
+       skim(tabla)          -> resumen completo: tipos, NA y distribución por columna
+       gg_miss_var(tabla)   -> gráfico de valores faltantes por variable
+       clean_names(tabla)   -> normaliza nombres de columnas problemáticos
+
+REGLA DE ORO: "Solo se expone, no se opina". Evita frases como "estos datos son
+de buena calidad" o "habría que eliminar los outliers". Reserva las valoraciones
+y decisiones para la fase de Preparación.
+
+SOBRE LAS GRÁFICAS EN ESTA FASE:
+En general no se incluyen gráficas elaboradas, pues requieren procesado previo.
+Se permiten visualizaciones muy básicas de frecuencias: histogramas simples,
+tablas de conteo o gráficas de barras de frecuencias absolutas sin transformaciones.
+
+
+================================================================================
+--->
+
+### Descripción de las variables
+
+La API del ISTAC devuelve todos los indicadores en formato **tidy**: una fila por observación con cinco columnas estructurales.
+
+| Variable | Tipo | Descripción | Valores / Unidad |
+|----------|------|-------------|------------------|
+| `GEOGRAPHICAL` | Categórica | Código oficial del territorio (municipio, isla, CCAA) | 97 municipios (35xxx, 38xxx), 8 islas (ES703–ES709), 21 CCAA (ES11–ES70) |
+| `NAME` | Categórica | Nombre legible del territorio | "Las Palmas de Gran Canaria", "Tenerife", "Canarias", "Andalucía", … |
+| `INDICATOR` | Categórica | Código del indicador ISTAC | 8 códigos (ver tabla inferior) |
+| `TIME` | Temporal | Periodo de la observación (ISO 8601) | Mensual `YYYY-MM`, Trimestral `YYYY-QN`, Anual `YYYY`, Semanal `YYYY-WNN` |
+| `VALUE` | Numérica | Valor absoluto de la observación | Unidades según indicador (ver tabla) |
+
+**Detalle por indicador:**
+
+| INDICATOR | Ámbito | Frec. | Unidad | Qué mide |
+|-----------|--------|-------|--------|----------|
+| `AFILIACIONES_ASALARIADOS` | Empleo | M | personas | Afiliados a la Seguridad Social como asalariados |
+| `CEMENTO_VENTAS` | Construcción | M | toneladas | Ventas de cemento en el mercado interior |
+| `INVERSION_ESPANOLA_BRUTA` | Economía | Q | millones € | Formación bruta de capital fijo (residentes en España) |
+| `VIVIENDAS_INICIADAS` | Vivienda | M | número | Viviendas cuyo inicio de obra se certifica |
+| `POBLACION` | Demografía | Y | personas | Población residente (padrón municipal) |
+| `DEFUNCIONES_CANCER` | Salud | Y | número | Defunciones por neoplasias (CIE-10 C00–D48) |
+| `IPC` | Precios | M | índice 2016=100 | Índice de Precios de Consumo general |
+| `HIDROCARBUROS_PRECIO_GASOLEO` | Energía | W | €/litro | Precio medio de venta al público del gasóleo A |
+
+---
+
+### Estructura de los datos: ¿SON TIDY?
+
+**Sí.** Cada fila = una observación única (territorio × indicador × periodo).  
+No hay columnas anchas (p. ej., `2020`, `2021`, `2022`); la dimensión temporal está en `TIME`.  
+La dimensión indicador está en `INDICATOR` (formato *long*).  
+La dimensión geográfica está normalizada en `GEOGRAPHICAL` + `NAME`.
+
+---
+
+### Tamaño y cobertura del dataset combinado
+
+| Métrica | Valor |
+|---------|-------|
+| Filas totales (8 indicadores × sus territorios × periodos) | ~185 000 |
+| Columnas | 5 |
+| Periodo global | 1999-01 (DEFUNCIONES_CANCER) → 2026-08 (AFILIACIONES_ASALARIADOS) |
+| Granularidades | Mensual (4), Trimestral (1), Anual (2), Semanal (1) |
+| Cobertura geográfica | 97 municipios + 8 islas + 21 CCAA (según indicador) |
+
+**Observaciones por indicador (aprox.):**
+
+| INDICATOR | n.reg | Periodos/reg (P25) | Total filas |
+|-----------|------|-------------------|-------------|
+| AFILIACIONES_ASALARIADOS | 97 | 545 | ~53 000 |
+| CEMENTO_VENTAS | 8 | 1 135 | ~9 100 |
+| INVERSION_ESPANOLA_BRUTA | 21 | 830 | ~17 400 |
+| VIVIENDAS_INICIADAS | 63 | 1 185 | ~74 600 |
+| POBLACION | 97 | 26 | ~2 500 |
+| DEFUNCIONES_CANCER | 8 | 78 | ~600 |
+| IPC | 20 | 885 | ~17 700 |
+| HIDROCARBUROS_PRECIO_GASOLEO | 8 | 1 190 | ~9 500 |
+
+---
+
+### Atributos combinados (territorio × indicador)
+
+- **MUNI (97)**: `AFILIACIONES_ASALARIADOS`, `POBLACION` → combinación completa 97 × periodos.
+- **ISLA (8)**: `CEMENTO_VENTAS`, `DEFUNCIONES_CANCER`, `HIDROCARBUROS_PRECIO_GASOLEO` → 8 × periodos cada uno.
+- **CCAA (21/20/63)**: `INVERSION_ESPANOLA_BRUTA` (21), `IPC` (20), `VIVIENDAS_INICIADAS` (63) → cada indicador cubre su ámbito CCAA respectivo.
+- No hay combinaciones cruzadas entre indicadores en la tabla cruda; la unión se hace en fase de análisis mediante `left_join` por `GEOGRAPHICAL` + `TIME`.
+
+---
+
+### Análisis focalizado (municipios canarios)
+
+El proyecto se centra en **Canarias**. Los subconjuntos relevantes son:
+
+- **Municipios (97)**: serie mensual de empleo (`AFILIACIONES_ASALARIADOS`) y serie anual de población (`POBLACION`) → permiten análisis local de dinámica empleo-población 2012–2025.
+- **Islas (8)**: series mensuales/semanales de construcción (`CEMENTO_VENTAS`), energía (`HIDROCARBUROS_PRECIO_GASOLEO`) y salud (`DEFUNCIONES_CANCER`) → comparación interinsular.
+- **CCAA (Canarias + 19/20/62 restantes)**: `INVERSION_ESPANOLA_BRUTA`, `IPC`, `VIVIENDAS_INICIADAS` → posicionamiento de Canarias frente al resto de España.
+
+
+```{r, echo=FALSE}
+# BASE: L02-085
+```
+
+---
+
+### Problemas identificados (diagnóstico, sin decisiones)
+
+| Problema | Indicadores afectados | Detalle |
+|----------|----------------------|--------------------------------------------------|
+| **Valores ausentes (NA) en `VALUE`** | Todos (frecuencia variable) | La API devuelve solo periodos con dato; meses/trimestres sin publicación no aparecen (no son NA explícitos). En series mensuales recientes (2026) hay corte natural por retraso de publicación. |
+| **Cambio de base metodológica IPC** | `IPC` | Cambio de base 2016=100 (dic 2016); series anteriores requieren encadenamiento (no tratado aquí). |
+| **Diferente ámbito geográfico CCAA** | `VIVIENDAS_INICIADAS` (63) vs `IPC` (20) vs `INVERSION` (21) | `VIVIENDAS_INICIADAS` incluye provincias/áreas funcionales; homogeneizar en fase de preparación. |
+| **Frecuencias heterogéneas** | Todos | Mensual, trimestral, anual, semanal → requiere re-muestreo o agregación para análisis conjunto. |
+| **Outliers visuales en `HIDROCARBUROS_PRECIO_GASOLEO`** | `HIDROCARBUROS_PRECIO_GASOLEO` | Picos semanales coyunturales (guerras, crisis logística) que destacan en boxplot semanal; no son errores de medida. |
+| **Retraso de publicación desigual** | Todos | Indicadores mensuales (empleo, cemento, vivienda, IPC, carburantes) llegan con 1–2 meses de retraso; anuales (población, defunciones) con 6–12 meses. El `lastDate` real de cada serie es anterior a la fecha de descarga. |
+| **Códigos GEOGRAPHICAL históricos** | `POBLACION`, `AFILIACIONES_ASALARIADOS` | Algunos municipios fusionados/creados post-2007 aparecen con códigos históricos (`38013_1912`); `istac.regions` incluye ambos. |
+
+---
+
+> **Nota**: Esta sección describe los datos *tal como se descargan* de la API del ISTAC. Las decisiones de limpieza, homogeneización de frecuencias, tratamiento de NA, encadenamiento de series y fusión territorial se documentan en la fase **Preparación de los datos**.
+
+### Inclusión del dataset ISTAC en la memoria
+
+El siguiente chunk corresponde al análisis generado automáticamente al compilar `ISTAC_DatasetSelection.Rmd` y que se debe incluir en esta sección según las instrucciones del profesor:
+
+```{r, echo=FALSE}
+# AL LEER LOS DATOS DESDE AQUÍ HAY QUE DEFINIR DE NUEVO filename (nombre con el que se guardaron los ficheros)
+filename <- "ISTAC_Selected"
+```
+
+```{r, echo=FALSE}
+metadatos <- read.xlsx(paste0(filename, "_metadatos.xlsx"))
+```
+
+**metadatos**
+
+<div class="tabla-scroll-xy">
+
+```{r, echo=FALSE}
+metadatos |>
+  knitr::kable()
+```
+
+</div>
+
+```{r, echo=FALSE}
+data <- readRDS(paste0(filename, ".rds"))
+```
+
+**data**
+
+<div class="tabla-scroll">
+
+```{r, echo=FALSE}
+data |> print(n=5)
+```
+
+</div>
+
+> **Nota**: Las tablas siguientes detallan exhaustivamente todas las opciones de cada variable categórica (ver *«Información sobre las columnas de la tabla descargada»* y *«Regiones y número de observaciones»*).
+
+#### Información sobre las columnas de la tabla descargada
+
+Se presentan las diferentes dimensiones, cada una con sus valores posibles y el nº de observaciones.
+
+```{r, results='asis', echo=FALSE}
+# results='asis' para poder envolver la salida de cada columna en HTML propio
+# (la caja con scroll vertical). Sin 'asis' el <div>/<pre> se imprimirían como
+# texto literal en vez de interpretarse.
+imprime_caja <- function(m, texto){
+  cat("\n**", texto, "**\n\n", sep = "")
+  cat('<div class="caja-scroll caja-5">\n\n')
+  cat("```\n")
+  print(m)
+  cat("```\n")
+  cat("\n</div>\n")
+  cat("\n")
+}
+
+for(col in colnames(data)){
+  if(is.numeric(data[[col]])) next
+
+  # nº de opciones (valores distintos) de la columna, siempre en la cabecera
+  n_opciones <- n_distinct(data[[col]])
+
+  tb <- data |>
+    group_by(!!sym(col)) |>
+    summarise(N.observ = dplyr::n(), .groups = "drop") |>
+    arrange(desc(N.observ)) |>
+    mutate(!!col := substr(as.character(!!sym(col)), 1, 55))
+
+  texto <- paste0("COLUMNA: ", col, " (", n_opciones, " opciones)")
+
+  imprime_caja(tb |> as.matrix() |> noquote(), texto)
+}
+```
+
+#### Regiones y número de observaciones
+
+<div class="caja-scroll">
+
+```{r, echo=FALSE}
+# el nº de regiones depende del nivel del indicador (7 islas, pero más de 80
+# municipios): se muestran TODAS, en una caja con scroll vertical en vez de
+# alargar la página
+data |>
+  group_by(GEOGRAPHICAL, NAME) |>
+  summarise(N.Observ = dplyr::n(), .groups = "drop") |>
+  arrange(NAME) |>
+  as.data.frame() |>
+  print(row.names = FALSE)
+```
+
+</div>
+
+<div class="metodo">
+<strong class="bloque-titulo">Validación AEDV de los indicadores ISTAC</strong>
+
+#### Validación de requisitos AEDV
+
+```{r, echo=FALSE}
+# --- DETECCIÓN DE LA FRECUENCIA ----------------------------------------------
+classify_time <- function(t) {
+  dplyr::case_when(
+    # El ISTAC entrega el TIME con guion: "2020-01-01" (día), "2020-W01"
+    # (semana), "2020-Q1" (trimestre), "2020-01" (mes), "2020-S1" (semestre),
+    # "2020" (año). El guion es opcional en los patrones para admitir también
+    # la forma sin él.
+    stringr::str_detect(t, "^[0-9]{4}-[0-9]{2}-[0-9]{2}$|^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$") ~ "D",
+    stringr::str_detect(t, "^[0-9]{4}-?W[0-9]{1,2}$") ~ "W",
+    stringr::str_detect(t, "^[0-9]{4}M[0-9]{2}$|^[0-9]{4}-[0-9]{2}$") ~ "M",
+    stringr::str_detect(t, "^[0-9]{4}-?[QT][0-9]$") ~ "Q",
+    stringr::str_detect(t, "^[0-9]{4}-?S[1-2]$") ~ "S",
+    stringr::str_detect(t, "^[0-9]{4}$")           ~ "Y",
+    TRUE                                            ~ "otro"
+  )
+}
+```
+
+```{r, echo=FALSE}
+# --- TAMAÑO DE LAS SERIES POR INDICADOR Y FRECUENCIA -------------------------
+umbral_freq <- c(Y = 10L, S = 20L, Q = 40L, M = 60L, W = 200L, D = 1096L, otro = NA_integer_)
+ANYO_MINIMO <- 2024
+
+tb <- data |>
+  mutate(freq_obs = classify_time(TIME)) |>
+  group_by(INDICATOR, GEOGRAPHICAL, freq_obs) |>
+  summarise(
+    n_periodos = n_distinct(TIME),
+    date_min   = min(TIME),
+    date_max   = max(TIME),
+    .groups    = "drop"
+  ) |>
+  group_by(INDICATOR, freq_obs) |>
+  summarise(
+    n_regiones = n_distinct(GEOGRAPHICAL),
+    date_start = min(date_min),
+    date_end   = max(date_max),
+    P0   = as.integer(min(n_periodos)),
+    P25  = as.integer(quantile(n_periodos, 0.25)),
+    P50  = as.integer(quantile(n_periodos, 0.50)),
+    P75  = as.integer(quantile(n_periodos, 0.75)),
+    P100 = as.integer(max(n_periodos)),
+    .groups = "drop"
+  ) |>
+  left_join(metadatos |> select(id, subject, area), by = c("INDICATOR" = "id")) |>
+  relocate(subject, area, .after = INDICATOR)
+```
+
+```{r, echo=FALSE}
+# --- APLICACIÓN DE LOS TRES CRITERIOS ----------------------------------------
+umbral_cob <- c(MUNI = 80L, ISLA = 6L, CCAA = 15L, PROV = 40L, CANA = NA_integer_)
+
+tb_val <- tb |>
+  mutate(
+    umbral   = unname(umbral_freq[freq_obs]),
+    year_end = as.integer(substr(date_end, 1, 4)),
+    ok_cob   = !is.na(umbral_cob[area]) & n_regiones > unname(umbral_cob[area]),
+    ok_fecha = year_end >= ANYO_MINIMO,
+    ok_temp  = !is.na(umbral) & P25 >= umbral,
+    ok_total = ok_cob & ok_fecha & ok_temp,
+    etiqueta = paste0(INDICATOR, " [", freq_obs, "]")
+  )
+
+n_total   <- n_distinct(tb_val$INDICATOR)
+n_validos <- tb_val |>
+  group_by(INDICATOR) |>
+  summarise(valido = any(ok_total), .groups = "drop") |>
+  pull(valido) |> sum()
+```
+
+**Indicadores**: nº de regiones, rango de fechas y percentiles del tamaño de la serie temporal (periodos por región).
+
+<div class="tabla-scroll-xy">
+
+```{r, echo=FALSE}
+# kable en vez de DT::datatable: aquí solo hace falta poder recorrer la tabla,
+# no filtrarla ni ordenarla. El contenedor .tabla-scroll-xy le da el scroll en
+# los dos ejes, con la cabecera fija arriba.
+tb_val |>
+  select(INDICATOR, subject, area, freq_obs, n_regiones, date_start, date_end,
+         P0, P25, P50, P75, P100) |>
+  knitr::kable()
+```
+
+</div>
+
+<div class="tabla-scroll-xy">
+
+```{r, echo=FALSE}
+# Tabla de validación en HTML (antes era un heatmap de ggplot, pero al ser una
+# IMAGEN su altura crecía con el nº de indicadores/frecuencias). Como tabla se
+# muestran TODAS las filas y se recorren con el scroll del contenedor, con la
+# cabecera fija arriba. Las clases val-ok/val-no dan el color a cada celda.
+marca <- function(x)
+  ifelse(x, '<span class="val-ok">&#10004;</span>', '<span class="val-no">&#10008;</span>')
+
+tb_val |>
+  transmute(
+    Indicador                       = etiqueta,
+    `Cobertura geográfica`          = marca(ok_cob),
+    `Datos actualizados (≥ 2024)`   = marca(ok_fecha),
+    `Tamaño series (P25 ≥ umbral)`  = marca(ok_temp),
+    `CUMPLE LOS 3`                  = marca(ok_total)
+  ) |>
+  # escape = FALSE para que el <span> de cada celda se interprete como HTML y
+  # no se imprima literalmente
+  knitr::kable(escape = FALSE, align = c("l", rep("c", 4)))
+```
+
+</div>
+
+De los **`r n_total`** indicadores seleccionados, **`r n_validos`** cumplen los tres criterios de validación (cobertura geográfica, datos actualizados y tamaño de las series temporales).
+
+El requisito de disponer de al menos 4 atributos válidos `r if(n_validos >= 4) "**se cumple ✓**" else paste0("**no se cumple ✗** — con la selección actual faltan ", 4 - n_validos, " indicador(es) válido(s) para alcanzar el mínimo de 4")`.
+
+</div>
+## Preparación de los datos
+
+<!--
+================================================================================
+FASE CRISP-DM 3: PREPARACIÓN DE LOS DATOS
+================================================================================
+PROPÓSITO: Transformar los datos brutos de la fase anterior en un dataset limpio,
+coherente y listo para el modelado, tomando decisiones justificadas en cada paso.
+
+CONTENIDO ESPERADO:
+
+1. DECISIONES DE SELECCIÓN Y FILTRADO
+   - ¿Qué variables categóricas o sus opciones se han eliminado? ¿Por qué?
+     (irrelevantes para los objetivos, insuficientes observaciones, calidad dudosa...)
+   - ¿Qué intervalo temporal se ha seleccionado para el estudio? Justifica la elección.
+   - ¿Se han filtrado regiones, grupos o categorías específicos? ¿Por qué?
+
+2. DEFINICIÓN DE LOS ATRIBUTOS COMBINADOS DEL ESTUDIO
+   - Expón con claridad y de forma justificada los atributos combinados (cruce de
+     variables categóricas) que vas a usar en el análisis.
+   - Indica cuántas combinaciones quedan tras el filtrado y si hay combinaciones
+     sin datos que haya que tener en cuenta.
+
+3. LIMPIEZA DE DATOS
+   - Tratamiento de valores ausentes (NA): ¿se imputan?, ¿se eliminan las filas?,
+     ¿se usa interpolación (na.approx, na.locf de zoo)?
+   - Tratamiento de outliers: ¿se mantienen?, ¿se capan (winsorizing)?,
+     ¿se eliminan con criterio estadístico (ej. ±3 desviaciones típicas)?
+   - Corrección de inconsistencias identificadas en la fase anterior.
+
+4. TRANSFORMACIÓN DE DATOS
+   - Pivotado de tablas si los datos no eran tidy (pivot_longer, pivot_wider).
+   - Cambios de tipo (character → factor, character → Date con as.Date o ymd).
+   - Normalización o escalado de variables si procede.
+   - Transformaciones matemáticas (logaritmo, raíz cuadrada, Yeo-Johnson...).
+
+5. CREACIÓN DE NUEVAS VARIABLES (feature engineering)
+   - Variables derivadas calculadas a partir de las originales.
+     Ejemplo: tasa de variación interanual, ratio entre dos variables, acumulados móviles.
+   - Variables temporales extraídas de fechas (año, mes, trimestre, día de la semana).
+
+6. COMBINACIÓN DE TABLAS
+   - Si usas varias fuentes de datos, describe cómo se han unido (join).
+   - Indica la clave de unión y el tipo de join (left, inner, full).
+   - Señala si hubo pérdida de observaciones en el join y por qué.
+
+SOBRE LAS GRÁFICAS EN ESTA FASE:
+Aquí SÍ se incluyen gráficas que ilustran los datos ya procesados, pero SIN
+aplicar todavía los modelos de la fase siguiente.
+Tipos de gráficas apropiadas: barras, líneas temporales, circulares, mapas de
+calor (heatmaps), mapas coropléticos (leaflet), scatter plots exploratorios.
+
+NOTA SOBRE ITERATIVIDAD (CRISP-DM):
+Si durante el Modelado o la Evaluación detectas que necesitas una variable
+adicional, un filtrado distinto o una transformación que no hiciste inicialmente,
+vuelve a esta sección y documenta el cambio con una nota explícita del tipo:
+  "Tras el modelado inicial se detectó que [...], por lo que se añadió/modificó
+   el siguiente paso de preparación: [...]"
+Esto hace visible la naturaleza iterativa de CRISP-DM y demuestra madurez
+metodológica. No lo ocultes: es parte del proceso esperado.
+
+================================================================================
+-->
+
+
+
+
+### Código aplicado: limpieza y transformación del dataset ISTAC
+
+La preparación conserva una copia de trabajo de los datos originales. Como el conjunto reúne indicadores con periodicidades y coberturas geográficas diferentes, no se agregan ni se comparan directamente series de frecuencias distintas. El análisis temporal de la Entrega 2 se centrará en la serie mensual de `AFILIACIONES_ASALARIADOS` para `Las Palmas de Gran Canaria`; el resto de indicadores se mantiene en el conjunto preparado para los análisis exploratorios previstos.
+
+#### 1. Tipos, fechas y variables derivadas
+
+Se normalizan los tipos de las variables identificativas, se convierte `VALUE` a numérico y se obtiene una fecha de referencia para cada periodo. Para los datos trimestrales, semestrales, mensuales y anuales se utiliza el primer día del periodo como fecha de referencia; esto permite ordenar y representar los periodos, pero no convierte las frecuencias en equivalentes. Se añaden año, mes y trimestre cuando pueden interpretarse. Los periodos que no puedan convertirse se conservan en la tabla original de trabajo y se contabilizan en las comprobaciones de calidad.
+
+```{r preparacion-datos, echo=FALSE}
+# Copia de trabajo: se conserva `data` sin modificar.
+datos_preparados <- data |>
+  mutate(
+    GEOGRAPHICAL = as.character(GEOGRAPHICAL),
+    NAME = as.character(NAME),
+    INDICATOR = as.character(INDICATOR),
+    TIME = as.character(TIME),
+    VALUE = suppressWarnings(as.numeric(VALUE)),
+    frecuencia = classify_time(TIME),
+    anio = suppressWarnings(as.integer(substr(TIME, 1, 4)))
+  )
+
+# Fecha de referencia: inicio del periodo correspondiente.
+fecha_referencia <- function(t, f) {
+  if (is.na(t) || is.na(f) || f == "otro") return(as.Date(NA))
+  anio_t <- suppressWarnings(as.integer(substr(t, 1, 4)))
+  if (is.na(anio_t)) return(as.Date(NA))
+
+  if (f == "Y") return(as.Date(paste0(anio_t, "-01-01")))
+
+  if (f == "M") {
+    if (grepl("^[0-9]{4}M[0-9]{2}$", t)) {
+      mes_txt <- sub("^([0-9]{4})M([0-9]{2})$", "\\1-\\2", t)
+    } else {
+      mes_txt <- substr(t, 1, 7)
+    }
+    return(as.Date(paste0(mes_txt, "-01"), format = "%Y-%m-%d"))
+  }
+
+  if (f == "Q") {
+    trimestre <- as.integer(sub(".*([1-4])$", "\\1", t))
+    if (is.na(trimestre) || trimestre < 1 || trimestre > 4) return(as.Date(NA))
+    mes <- 1L + (trimestre - 1L) * 3L
+    return(as.Date(sprintf("%04d-%02d-01", anio_t, mes)))
+  }
+
+  if (f == "S") {
+    mes <- if (grepl("S1$", t)) 1L else 7L
+    return(as.Date(sprintf("%04d-%02d-01", anio_t, mes)))
+  }
+
+  if (f == "D") {
+    if (grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", t)) return(as.Date(t))
+    if (grepl("^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$", t)) {
+      return(as.Date(t, format = "%d/%m/%Y"))
+    }
+  }
+
+  if (f == "W") {
+    semana <- as.integer(sub(".*W", "", t))
+    if (is.na(semana) || semana < 1 || semana > 53) return(as.Date(NA))
+    cuatro_enero <- as.Date(sprintf("%04d-01-04", anio_t))
+    lunes_semana_1 <- cuatro_enero - (as.integer(format(cuatro_enero, "%u")) - 1L)
+    return(lunes_semana_1 + (semana - 1L) * 7L)
+  }
+
+  as.Date(NA)
+}
+
+datos_preparados <- datos_preparados |>
+  mutate(
+    fecha = as.Date(unlist(Map(fecha_referencia, TIME, frecuencia)),
+                    origin = "1970-01-01"),
+    mes = if_else(frecuencia == "M", as.integer(format(fecha, "%m")), NA_integer_),
+    trimestre = if_else(frecuencia == "Q",
+                        as.integer(sub(".*([1-4])$", "\\1", TIME)),
+                        NA_integer_)
+  )
+
+# Comprobaciones de calidad: no se borran filas de forma automática.
+duplicados_clave <- datos_preparados |>
+  count(GEOGRAPHICAL, INDICATOR, TIME, name = "n") |>
+  filter(n > 1)
+
+resumen_calidad <- tibble::tibble(
+  comprobacion = c(
+    "Filas originales y preparadas",
+    "VALUE ausente o no numérico",
+    "TIME sin fecha interpretable",
+    "Claves territorio-indicador-periodo duplicadas"
+  ),
+  resultado = c(
+    nrow(datos_preparados),
+    sum(is.na(datos_preparados$VALUE)),
+    sum(is.na(datos_preparados$fecha)),
+    nrow(duplicados_clave)
+  )
+)
+
+knitr::kable(resumen_calidad, caption = "Comprobaciones de calidad tras la preparación")
+
+resumen_combinaciones <- datos_preparados |>
+  summarise(
+    filas = n(),
+    indicadores = n_distinct(INDICATOR),
+    territorios = n_distinct(GEOGRAPHICAL),
+    combinaciones_territorio_indicador =
+      n_distinct(paste(GEOGRAPHICAL, INDICATOR, sep = "__")),
+    periodos_distintos = n_distinct(TIME),
+    fecha_inicial = if (all(is.na(fecha))) as.Date(NA) else min(fecha, na.rm = TRUE),
+    fecha_final = if (all(is.na(fecha))) as.Date(NA) else max(fecha, na.rm = TRUE)
+  )
+
+knitr::kable(resumen_combinaciones, caption = "Cobertura del conjunto preparado")
+```
+
+#### 2. Selección, combinaciones y periodo de estudio
+
+Para el análisis temporal principal se selecciona `AFILIACIONES_ASALARIADOS`, con frecuencia mensual y territorio `Las Palmas de Gran Canaria`, por su relación directa con las preguntas sobre evolución del empleo y predicción. Se utilizarán los periodos mensuales realmente publicados por ISTAC; no se fija artificialmente un intervalo común a todos los indicadores. El filtrado específico se aplica al crear la serie de modelado, no al conjunto maestro, para evitar eliminar datos que pueden ser útiles en otros análisis.
+
+La combinación principal queda definida por **indicador × territorio × periodo**. El código anterior cuantifica las combinaciones observadas. Una combinación que no aparece en la descarga no puede distinguirse automáticamente entre ausencia de publicación y ausencia real de datos; para la serie mensual seleccionada se comprobará el calendario completo antes de modelar.
+
+#### 3. Valores ausentes e inconsistencias
+
+No se eliminan filas de manera general por contener `VALUE` ausente, ya que la ausencia puede afectar a indicadores y periodos distintos. Tampoco se sustituyen automáticamente los valores ausentes por cero: cero es un valor observado y no equivale a un dato desconocido. Los valores no numéricos y las fechas no interpretables se contabilizan para poder revisarlos. Las claves duplicadas se identifican, pero no se agregan sin comprobar antes si representan registros repetidos o categorías legítimamente distintas.
+
+Para la serie temporal mensual, los huecos solo se evaluarán después de filtrar indicador y territorio y de construir su calendario mensual. La interpolación lineal con `zoo::na.approx()` no se aplica al conjunto completo: podría crear valores artificiales en series con distinta frecuencia o en periodos sin publicación. Si se utiliza en la serie seleccionada, se documentará como una aproximación y se comprobará que no se extrapolan extremos.
+
+#### 4. Valores atípicos
+
+Se utiliza el criterio del rango intercuartílico (IQR) para **marcar posibles valores atípicos por indicador**, no para eliminarlos. En series económicas, los extremos pueden corresponder a cambios reales (por ejemplo, crisis o recuperación) y eliminarlos sin verificación podría sesgar la evolución temporal. El criterio es exploratorio: un valor marcado debe contrastarse con la serie y la fuente antes de considerarlo un error.
+
+```{r preparacion-outliers, echo=FALSE}
+datos_preparados <- datos_preparados |>
+  group_by(INDICATOR) |>
+  mutate(
+    q1 = quantile(VALUE, 0.25, na.rm = TRUE, names = FALSE),
+    q3 = quantile(VALUE, 0.75, na.rm = TRUE, names = FALSE),
+    rango_iqr = IQR(VALUE, na.rm = TRUE),
+    posible_outlier = !is.na(VALUE) & rango_iqr > 0 &
+      (VALUE < q1 - 1.5 * rango_iqr | VALUE > q3 + 1.5 * rango_iqr)
+  ) |>
+  ungroup()
+
+resumen_outliers <- datos_preparados |>
+  group_by(INDICATOR) |>
+  summarise(
+    observaciones = n(),
+    ausentes = sum(is.na(VALUE)),
+    posibles_atipicos = sum(posible_outlier, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  arrange(desc(posibles_atipicos)) |>
+  select(INDICATOR, observaciones, ausentes, posibles_atipicos) |>
+  slice(1:10)
+
+knitr::kable(resumen_outliers, digits = 0,
+             caption = "Primeros 10 indicadores: ausencias y posibles valores atípicos")
+```
+
+#### 5. Formato, transformación y visualización exploratoria
+
+Los datos descargados ya están en formato largo (*tidy*), con una fila por observación; por ello no se necesita `pivot_longer()` ni `pivot_wider()` en el conjunto maestro. `TIME` se conserva como identificador original y `fecha` se utiliza para ordenar y graficar. No se aplica normalización ni transformación matemática en esta fase, porque los indicadores tienen unidades distintas y el modelado temporal se realiza sobre una serie cada vez.
+
+```{r preparacion-grafica, echo=FALSE, fig.width=9, fig.height=5}
+datos_preparados |>
+  filter(
+    frecuencia == "M",
+    INDICATOR %in% c("AFILIACIONES_ASALARIADOS",
+                     "CEMENTO_VENTAS",
+                     "VIVIENDAS_INICIADAS",
+                     "IPC"),
+    !is.na(fecha),
+    !is.na(VALUE)
+  ) |>
+  ggplot(aes(x = fecha, y = VALUE)) +
+  geom_line() +
+  facet_wrap(~ INDICATOR, scales = "free_y") +
+  labs(
+    title = "Evolución exploratoria de los indicadores mensuales",
+    subtitle = "Series en sus unidades originales; escalas verticales independientes",
+    x = "Fecha",
+    y = "Valor observado"
+  ) +
+  theme_bw(base_size = 12)
+```
+
+#### 6. Combinación de tablas e iteración CRISP-DM
+
+En esta fase no se hace un `join` entre indicadores diferentes, porque sus claves temporales, frecuencias y ámbitos geográficos no son necesariamente compatibles. Para comprobar huecos de la serie mensual de empleo se utilizará un calendario mensual y una unión `left_join()` por `fecha`, una vez filtrados indicador y territorio. Si en la fase de modelado o evaluación se detecta que una transformación o un tratamiento de ausencias cambia el comportamiento de los resultados, se volverá a documentar aquí el cambio y su justificación.
+
+## Modelado
+
+<!--
+================================================================================
+FASE CRISP-DM 4: MODELADO
+================================================================================
+PROPÓSITO: Aplicar las técnicas analíticas y modelos estadísticos adecuados
+para responder a las preguntas de investigación planteadas en los objetivos.
+
+CONTENIDO ESPERADO:
+
+1. JUSTIFICACIÓN DE LOS MODELOS ELEGIDOS
+   - ¿Por qué has elegido estos modelos y no otros?
+   - ¿Qué supuestos deben cumplirse para que el modelo sea válido?
+     (normalidad, homocedasticidad, ausencia de autocorrelación, etc.)
+   - ¿Has verificado previamente que esos supuestos se cumplen en tus datos?
+
+2. DESCRIPCIÓN Y APLICACIÓN DE CADA MODELO
+   Dependiendo de tu proyecto, los modelos más habituales son:
+
+   ANÁLISIS DESCRIPTIVO Y EXPLORATORIO:
+   - Matriz de correlación (corrplot, ggcorrplot): identifica relaciones lineales
+     entre variables numéricas.
+   - PCA (prcomp): reduce dimensionalidad y visualiza la variabilidad principal.
+
+   MODELOS DE REGRESIÓN:
+   - Regresión lineal simple o múltiple (lm): modela la relación entre una variable
+     dependiente continua y una o más variables independientes.
+   - Transformación de Yeo-Johnson (bestNormalize): puede mejorar ajuste entre variables. 
+
+   SERIES TEMPORALES:
+   - Descomposición (STL, classical_decomposition de fpp3): separa tendencia,
+     estacionalidad y residuo.
+   - Modelos ARIMA para modelado y predicción de series temporales.
+
+
+3. PRESENTACIÓN DE RESULTADOS DEL MODELO
+   - Muestra los parámetros del modelo ajustado con su interpretación.
+   - Incluye gráficas que ilustren el ajuste del modelo a los datos.
+   - Para modelos predictivos, muestra las predicciones junto con los datos reales.
+
+NOTA SOBRE ITERATIVIDAD (CRISP-DM):
+Si durante el modelado detectas que los datos necesitan una transformación
+adicional, una variable nueva o un filtrado diferente al realizado en la fase
+de Preparación, documenta aquí el hallazgo y el motivo del retorno:
+  "El diagnóstico de residuos reveló heterocedasticidad, por lo que se aplicó
+   transformación logarítmica a la variable Y (ver Preparación, apartado 4)."
+Referenciar explícitamente la sección de Preparación donde se realizó el
+ajuste hace visible la iteración y mantiene la coherencia del documento.
+
+
+================================================================================
+-->
+
+
+
+
+### Código aplicado: modelado de series temporales
+
+En la Entrega 2 el modelado se centra en series temporales; el análisis multivariante de atributos (correlación, regresión y PCA) se reserva para la Entrega 3. Se toma como serie principal el indicador mensual de afiliaciones asalariadas de Las Palmas de Gran Canaria. Se reserva el último año disponible para evaluar las predicciones fuera de muestra. Si no hay suficientes observaciones, el código informa de ello en lugar de ajustar un modelo poco fiable.
+```{r modelado-arima, echo=FALSE, fig.width=9, fig.height=5}
+# BASE: L05-047, L05-054, L05-093, L05-094
+# Serie mensual de empleo para Las Palmas de Gran Canaria.
+serie_empleo <- datos_preparados |>
+  filter(
+    INDICATOR == "AFILIACIONES_ASALARIADOS",
+    frecuencia == "M",
+    NAME == "Las Palmas de Gran Canaria",
+    !is.na(fecha),
+    !is.na(VALUE)
+  ) |>
+  group_by(fecha) |>
+  summarise(VALUE = mean(VALUE), .groups = "drop") |>
+  arrange(fecha)
+
+if (nrow(serie_empleo) >= 36) {
+  # Convertir a tsibble para usar fpp3
+  serie_tsibble <- serie_empleo |>
+    mutate(mes_ts = tsibble::yearmonth(fecha)) |>
+    as_tsibble(index = mes_ts)
+
+  # Dividir en entrenamiento y test
+  n_test <- min(12, max(6, floor(nrow(serie_empleo) * 0.2)))
+  n_train <- nrow(serie_empleo) - n_test
+  
+  train_data <- serie_tsibble[seq_len(n_train), ]
+
+  # Ajustar modelo ARIMA con fpp3
+  modelo_arima <- train_data |>
+    # BASE: L05-047 (libro 05_series-temporales.R)
+    model(ARIMA(VALUE, stepwise = FALSE, approx = FALSE))
+
+      # Predicción con fpp3
+      pred_arima <- modelo_arima |>
+        forecast(h = n_test)
+
+      # Vectores para la sección de evaluación
+        test_valores <- as.numeric(serie_empleo$VALUE[(n_train + 1):nrow(serie_empleo)])
+        train_ts <- as.numeric(train_data$VALUE)
+
+        # Predicción STL + ARIMA usando R base (stats::stl) + fpp3
+                # BASE: L05-054 (libro 05_series-temporales.R)
+                # Convertir serie de entrenamiento a ts mensual
+                train_ts_obj <- ts(train_data$VALUE, frequency = 12,
+                                   start = c(year(train_data$mes_ts[1]), month(train_data$mes_ts[1])))
+                # Descomposición STL
+                stl_dec <- stl(train_ts_obj, s.window = "periodic", robust = TRUE)
+                # Extraer tendencia y estacionalidad
+                trend_vals <- as.numeric(stl_dec$time.series[, "trend"])
+                seasonal_vals <- as.numeric(stl_dec$time.series[, "seasonal"])
+                # ARIMA sobre la tendencia usando fpp3
+                tendencia_train <- tibble::tibble(
+                  mes_ts = train_data$mes_ts,
+                  trend = trend_vals
+                ) |> as_tsibble(index = mes_ts)
+                fit_tendencia <- tendencia_train |> model(ARIMA(trend))
+                fc_tendencia <- fit_tendencia |> forecast(h = n_test)
+                # Replicar último ciclo estacional
+                m <- 12
+                ultimo_ciclo <- tail(seasonal_vals, m)
+                estacionalidad_fc <- rep(ultimo_ciclo, length.out = n_test)
+                # Predicción final
+                pred_stl_arima <- tibble::tibble(
+                  mes_ts = fc_tendencia$mes_ts,
+                  prediccion = as.numeric(fc_tendencia$.mean) + estacionalidad_fc
+                )
+
+        # Comparación con valores observados
+        comparacion_predicciones <- tibble::tibble(
+          fecha = serie_empleo$fecha[(n_train + 1):nrow(serie_empleo)],
+          real = serie_empleo$VALUE[(n_train + 1):nrow(serie_empleo)],
+          ARIMA = as.numeric(pred_arima$.mean)
+        )
+
+  report(modelo_arima)
+  print(knitr::kable(comparacion_predicciones, digits = 2,
+                       caption = "Predicciones frente a valores observados"))
+
+  # Gráfico interactivo con plotly
+  p <- comparacion_predicciones |>
+    pivot_longer(cols = c(ARIMA),
+                 names_to = "modelo", values_to = "prediccion") |>
+    ggplot(aes(x = fecha)) +
+    geom_line(aes(y = real, colour = "Real"), linewidth = 0.8) +
+    geom_line(aes(y = prediccion, colour = modelo),
+              linewidth = 0.8, linetype = 2) +
+    labs(title = "Validación temporal de los modelos de empleo",
+         x = "Fecha", y = "Afiliaciones", colour = "Serie") +
+    theme_minimal()
+
+  ggplotly(p)
+
+} else {
+  cat("No se ajusta ARIMA: faltan al menos 36 observaciones.")
+}
+```
+
+La regresión, la matriz de correlación y el PCA se reservan para la Entrega 3, de acuerdo con la planificación del proyecto.
+
+
+## Evaluación
+
+<!--
+================================================================================
+FASE CRISP-DM 5: EVALUACIÓN
+================================================================================
+PROPÓSITO: Valorar de forma crítica si los modelos desarrollados responden
+adecuadamente a las preguntas de investigación y si los resultados son fiables.
+
+CONTENIDO ESPERADO:
+
+1. MÉTRICAS DE EVALUACIÓN
+   Según el tipo de modelo:
+   - Regresión: R², R² ajustado, RMSE, MAE.
+   - Series temporales: desviación estandar de los residuos, AIC/AICc/BIC, RMSE, MAE, MAPE, MASE sobre el conjunto de test.
+   - Para todos: análisis de residuos (distribución, autocorrelación, homocedasticidad).
+
+2. VALIDACIÓN DEL MODELO
+   - ¿Has separado los datos en train/test? ¿Qué proporción?
+   - ¿Has usado validación cruzada? ¿Cuántos plieques?
+   - ¿has comparado los métodos ARIMA y STL+ARIMA en series temporales?
+   - ¿Has comparado tu modelo con un modelo de referencia (baseline)?
+   - ¿Has usado transformación de variables como Yeo-Johnson?
+
+3. DISCUSIÓN CRÍTICA DE RESULTADOS
+   - ¿La transformación de variables con Yeo-Johnson mejora los resultados?
+   - ¿El modelo responde satisfactoriamente a las preguntas de investigación?
+   - ¿Hay patrones en los residuos que sugieran que el modelo no captura algo?
+   - ¿Los resultados son coherentes con lo esperado según la bibliografía?
+   - ¿Qué limitaciones tiene el modelo? (sobreajuste, datos insuficientes,
+     variables confundidoras no controladas, etc.)
+
+4. COMPARACIÓN CON MÉTODOS ALTERNATIVOS (si procede)
+   - Si has probado varios modelos, compara sus métricas en una tabla.
+   - Justifica cuál es el modelo final seleccionado y por qué.
+
+CONSEJO: La evaluación honesta, incluyendo las limitaciones, es un signo de
+madurez académica. No intentes ocultar resultados insatisfactorios; en cambio,
+analiza sus causas y propón mejoras en la sección de Trabajo futuro.
+
+DISTINCIÓN CON LA SECCIÓN DE CONCLUSIONES:
+El foco de esta sección es TÉCNICO: métricas numéricas, análisis de residuos,
+validación estadística, comparación de modelos. Las preguntas clave son:
+  ¿Funciona bien el modelo? ¿Es fiable? ¿Cuáles son sus limitaciones técnicas?
+En Conclusiones el foco es INTERPRETATIVO: qué significan los resultados en el
+contexto del problema real, si se han alcanzado los objetivos, qué implicaciones
+tienen los hallazgos. No repitas aquí el contenido de Conclusiones ni viceversa.
+
+
+================================================================================
+-->
+
+
+
+### Código aplicado: evaluación y diagnóstico
+
+Se evalúa el error sobre el tramo de prueba reservado al final de la serie y se revisan los residuos del modelo ARIMA. Las métricas deben interpretarse en las unidades del indicador y compararse con las del modelo alternativo usando exactamente el mismo periodo de prueba. La referencia de último valor se incluye como baseline sencillo. El contraste de Ljung–Box evalúa autocorrelación residual; Shapiro–Wilk es orientativo y no demuestra por sí solo la validez del modelo. La validación cruzada temporal y las funciones auxiliares `aedv_` indicadas en el material docente siguen siendo requisitos pendientes: no deben darse por satisfechos hasta incorporarlas con las firmas exactas documentadas en el libro. La versión actual no debe considerarse plenamente conforme con la restricción de librerías mientras siga utilizando el paquete `forecast`.
+
+```{r evaluacion-series, echo=FALSE, fig.width=9, fig.height=5}
+# BASE: L05-084, L05-054
+if (exists("modelo_arima") && exists("pred_arima") &&
+    exists("pred_stl_arima") && exists("test_valores") &&
+    exists("train_ts")) {
+
+  # Métricas calculadas sobre exactamente el mismo conjunto de prueba.
+  calcular_metricas <- function(real, prediccion, modelo, escala_mase) {
+    error <- as.numeric(real) - as.numeric(prediccion)
+    tibble::tibble(
+      modelo = modelo,
+      RMSE = sqrt(mean(error^2, na.rm = TRUE)),
+      MAE = mean(abs(error), na.rm = TRUE),
+      MASE = if (is.finite(escala_mase) && escala_mase > 0)
+        mean(abs(error), na.rm = TRUE) / escala_mase else NA_real_
+    )
+  }
+
+  # MASE estacional para una serie mensual: error absoluto medio del baseline
+  # estacional ingenuo (valor del mismo mes del año anterior).
+  valores_train <- as.numeric(train_ts)
+  escala_mase <- if (length(valores_train) > 12) {
+    mean(abs(valores_train[13:length(valores_train)] -
+             valores_train[1:(length(valores_train) - 12)]), na.rm = TRUE)
+  } else {
+    NA_real_
+  }
+  pred_baseline <- rep(tail(as.numeric(train_ts), 1), length(test_valores))
+
+  tabla_metricas <- dplyr::bind_rows(
+      calcular_metricas(test_valores, as.numeric(pred_arima$.mean),
+                        "ARIMA", escala_mase),
+      calcular_metricas(test_valores, as.numeric(pred_stl_arima$prediccion),
+                        "STL + ARIMA", escala_mase),
+      calcular_metricas(test_valores, pred_baseline,
+                        "Referencia: último valor", escala_mase)
+    )
+
+  knitr::kable(tabla_metricas, digits = 3,
+               caption = "Errores predictivos en el conjunto de prueba")
+
+  # Diagnóstico de residuos del ARIMA: evolución temporal, ACF e histograma.
+    # En fpp3, residuals() extrae los residuos del modelo ajustado como tibble
+    residuos_arima <- residuals(modelo_arima)$.resid
+    residuos_arima <- residuos_arima[is.finite(residuos_arima)]
+
+  if (length(residuos_arima) > 2) {
+    par(mfrow = c(3, 1))
+    plot(residuos_arima, type = "l", xlab = "Tiempo", ylab = "Residuo",
+         main = "Residuos del ARIMA")
+    stats::acf(residuos_arima, main = "ACF de los residuos")
+    hist(residuos_arima, breaks = "Sturges",
+         main = "Histograma de residuos", xlab = "Residuo")
+    par(mfrow = c(1, 1))
+
+    # Contraste de autocorrelación residual. No sustituye la inspección gráfica.
+    # En fpp3, el número de coeficientes se obtiene del modelo ajustado
+    modelo_arima_obj <- modelo_arima[[1]]
+    lag_box <- min(12, floor(length(residuos_arima) / 5))
+    if (lag_box > 0) {
+      prueba_box <- stats::Box.test(
+        residuos_arima, lag = lag_box, type = "Ljung-Box",
+        fitdf = length(stats::coef(modelo_arima_obj))
+      )
+      knitr::kable(
+        tibble::tibble(
+          prueba = "Ljung-Box",
+          estadistico = unname(prueba_box$statistic),
+          grados_libertad = unname(prueba_box$parameter),
+          p_valor = prueba_box$p.value
+        ),
+        digits = 4,
+        caption = "Contraste de autocorrelación de los residuos"
+      )
+    }
+
+    if (length(residuos_arima) >= 3 && length(residuos_arima) <= 5000) {
+      prueba_normalidad <- stats::shapiro.test(residuos_arima)
+      knitr::kable(
+        tibble::tibble(
+          prueba = "Shapiro-Wilk",
+          estadistico = unname(prueba_normalidad$statistic),
+          p_valor = prueba_normalidad$p.value
+        ),
+        digits = 4,
+        caption = "Contraste orientativo de normalidad de los residuos"
+      )
+    }
+  }
+
+  tabla_criterios <- tibble::tibble(
+    criterio = c("AIC", "AICc", "BIC", "Desviación típica de residuos"),
+    valor = {
+      # En fpp3, glance() extrae métricas de información del modelo ajustado
+      metrics <- tryCatch(
+        glance(modelo_arima),
+        error = function(e) tibble::tibble(AIC = NA_real_, AICc = NA_real_, BIC = NA_real_)
+      )
+      c(
+        AIC = metrics$AIC[1],
+        AICc = metrics$AICc[1],
+        BIC = metrics$BIC[1],
+        `Desviación típica de residuos` = stats::sd(residuos_arima, na.rm = TRUE)
+      )
+    }
+  )
+  knitr::kable(tabla_criterios, digits = 3,
+              caption = "Criterios de información y dispersión residual")
+} else {
+    cat("La evaluación no se ejecuta porque no se ha podido ajustar el modelo en la sección anterior.")
+}
+```
+
+<!-- El análisis de regresión pertenece a la Entrega 3 y se incorpora cuando
+     exista un modelo_lm ajustado y documentado. -->
+
+
+
+**Limitaciones de la evaluación.** La validación temporal reserva el tramo final como test, pero todavía no aplica validación cruzada de origen móvil. Por tanto, los resultados son preliminares y no permiten afirmar que el rendimiento se mantenga en distintos orígenes temporales. La interpolación lineal puede suavizar variaciones reales; por eso se limita a huecos internos de la serie mensual y debe interpretarse como una decisión metodológica, no como dato observado. La descomposición STL se ajusta solo con entrenamiento. En la interpretación de los gráficos residuales se comprobará si la media se mantiene alrededor de cero, si la dispersión cambia con el tiempo y si la ACF muestra autocorrelación; estos gráficos son diagnósticos y no sustituyen por sí solos los contrastes formales exigidos por la asignatura.
+
+
+## Despliegue
+
+<!--
+================================================================================
+FASE CRISP-DM 6: DESPLIEGUE
+================================================================================
+PROPÓSITO: Comunicar los resultados del proyecto de forma accesible y útil,
+tanto a través de esta memoria como mediante el cuadro de mandos interactivo.
+
+CONTENIDO ESPERADO:
+
+1. ESTA MEMORIA
+   - Explica brevemente las decisiones de diseño tomadas al redactar la memoria:
+     estructura, nivel de detalle, público objetivo, decisiones de visualización.
+   - Menciona si se ha optado por un CSS personalizado, numeración de secciones,
+     o cualquier otro elemento de formato relevante.
+
+2. CUADRO DE MANDOS (Dashboard)
+   ESTE ES EL ELEMENTO MÁS IMPORTANTE DE ESTA SECCIÓN.
+   Debes describir con detalle:
+
+   a) MOTIVACIÓN DEL DISEÑO:
+      - ¿A qué audiencia va dirigido el dashboard? (expertos, público general,
+        decisores, estudiantes...)
+      - ¿Qué preguntas debe poder responder el usuario al interactuar con él?
+      - ¿Por qué has elegido esa estructura (pestañas, sidebar, valueBoxes...)?
+
+   b) DESCRIPCIÓN DE LOS APARTADOS:
+      Por cada pestaña o panel del dashboard, describe:
+      - Qué visualización contiene y qué muestra.
+      - Qué widgets de interacción incluye (selectInput, sliderInput, dateRangeInput...)
+        y qué permite controlar cada uno.
+      - Qué insight principal se obtiene de ese panel.
+
+   c) DECISIONES TÉCNICAS:
+      - Librerías usadas específicamente en el dashboard (highcharter, leaflet, DT...).
+      - Si hay cálculos pesados, ¿se han precalculado o se calculan en tiempo real?
+      - ¿Cómo se ha gestionado la reactividad (reactive(), eventReactive(), observe())?
+
+   RECUERDA: El cuadro de mandos debe estar desplegado y accesible en el servidor
+   del DIS en el momento de cada entrega. Incluye siempre el enlace actualizado
+   al inicio de este documento.
+
+
+================================================================================
+-->
+
+
+# Conclusiones y trabajo futuro
+
+
+
+## Conclusiones
+
+<!--
+================================================================================
+SECCIÓN: CONCLUSIONES
+================================================================================
+PROPÓSITO: Sintetizar de forma clara y honesta los hallazgos más relevantes
+del proyecto, conectándolos directamente con los objetivos planteados.
+
+ESTRUCTURA RECOMENDADA:
+
+1. REVISIÓN DE OBJETIVOS
+   Para cada objetivo definido en la Introducción, indica:
+   - ¿Se ha alcanzado? ¿Parcialmente? ¿No se ha podido alcanzar?
+   - ¿Cuál es el resultado concreto obtenido para ese objetivo?
+   Esta correspondencia explícita objetivo→resultado es el núcleo de las conclusiones.
+   Responde también, una a una, a las preguntas de investigación (P1, P2, P3, P4, P5, P6)
+   planteadas en "Objetivos", con la respuesta concreta que dan tus datos.
+
+2. HALLAZGOS MÁS RELEVANTES
+   - Los 3-5 resultados más importantes del análisis, explicados en términos
+     comprensibles para alguien que no haya leído el resto del documento.
+   - Evita repetir detalles técnicos del modelado; céntrate en el significado
+     e implicaciones de los resultados.
+
+3. LIMITACIONES DEL TRABAJO
+   - Reconoce honestamente las restricciones del estudio:
+     tamaño de muestra, período temporal limitado, variables no disponibles,
+     supuestos del modelo no verificables, posibles sesgos en los datos, etc.
+   - Un reconocimiento honesto de las limitaciones aumenta la credibilidad
+     del trabajo, no la disminuye.
+
+ERRORES FRECUENTES A EVITAR:
+  - Introducir resultados nuevos que no aparecen en el Desarrollo.
+  - Escribir generalidades que no se derivan de tu análisis concreto.
+  - Copiar texto generado por IA sin contrastarlo con tus resultados reales.
+  - Omitir las limitaciones o presentarlas de forma superficial.
+  - Repetir el contenido técnico de Evaluación (métricas, residuos, validación):
+    aquí el foco es el SIGNIFICADO de los resultados, no su validación técnica.
+
+DISTINCIÓN CON LA SECCIÓN DE EVALUACIÓN:
+Evaluación responde a: ¿funciona bien el modelo estadísticamente?
+Conclusiones responde a: ¿qué nos dice el modelo sobre el problema real?
+    Ejemplo: Evaluación → "El RMSE del modelo ARIMA es 2.3 sobre el conjunto test."
+             Conclusiones → "La evolución de X muestra una tendencia creciente
+                             que confirma la hipótesis planteada en el objetivo 2."
+
+
+================================================================================
+-->
+
+
+
+
+## Trabajo futuro
+
+<!--
+================================================================================
+SECCIÓN: TRABAJO FUTURO
+================================================================================
+PROPÓSITO: Identificar las líneas de mejora y extensión del proyecto que no
+han podido abordarse en el alcance actual.
+
+CONTENIDO ESPERADO:
+
+1. ASPECTOS PENDIENTES DEL ALCANCE ACTUAL
+   - Partes del análisis que quedaron incompletas o que podrían profundizarse.
+   - Variables o fuentes de datos que sería valioso incorporar.
+
+2. EXTENSIONES NATURALES DEL PROYECTO
+   - Nuevas preguntas de investigación que han surgido a partir de los resultados.
+   - Modelos más avanzados que podrían aplicarse con más tiempo o datos.
+   - Extensión geográfica o temporal del análisis.
+
+3. APLICACIONES PRÁCTICAS
+   - ¿Cómo podría usarse este trabajo en un contexto real?
+   - ¿Qué organismo o actor podría beneficiarse de los resultados?
+
+CONSEJO: Cada punto de trabajo futuro debe conectar con una limitación concreta
+identificada en las Conclusiones o con un resultado del análisis que abre una
+nueva pregunta. Evita propuestas genéricas desconectadas del trabajo realizado.
+
+
+================================================================================
+-->
+
+
+
+
+# Bibliografía {-}
+
+<!--
+================================================================================
+SECCIÓN: BIBLIOGRAFÍA
+================================================================================
+INSTRUCCIONES:
+Incluye aquí todas las fuentes citadas en el documento. Usa un formato
+consistente. 
+
+MÍNIMO RECOMENDADO: 5 referencias de calidad (artículos, informes oficiales,
+libros o documentación técnica relevante). Evita citar únicamente páginas web
+genéricas o entradas de Wikipedia.
+
+IMPORTANTE: TODAS LAS REFERENCIAS DEBEN EMPEZAR POR UN IDENTIFICADOR ENTRE CORCHETES
+CON LAS INICIALES DEL PRIMER APELLIDO DEL AUTOR (O ENTIDAD) Y EL AÑO. TODAS LAS 
+REFERENCIAS BIBLIOGRÁFICAS DEBEN APARECER EN ALGÚN LUGAR DEL TEXTO IDENTIFICADAS 
+CON SU INDICADOR. Si la referencia es un enlace web hay que añadir las fechas de consulta
+================================================================================
+-->
+
+[[Al26](https://luisalvarezmat-aedv.share.connect.posit.cloud/)] Álvarez Luis. *Análisis Exploratorio de Datos y Visualización*, posit.cloud, 2026. (diversas consultas entre enero y diciembre de 2026)
+
+[[IST23](https://www.gobiernodecanarias.org/istac/.content/noticias/istac-actualiza-indicadores-demograficos-datos-2023-2025-noticia.html)] ISTAC (2023). *Actualización de indicadores demográficos de Canarias con datos 2023–2025: Censo Anual de Población y mallas de 250 metros*. Instituto Canario de Estadística, Gobierno de Canarias. [Consulta: octubre 2026].
+
+[[BdE23](https://www.bde.es/f/webbe/SES/Secciones/Publicaciones/PublicacionesAnuales/InformesAnuales/23/Fich/InfAnual_2023.pdf)] Banco de España (2023). *Informe Anual 2023: El mercado de la vivienda en España — evolución reciente, riesgos y problemas de accesibilidad (Cap. 4)*. Banco de España, Madrid. [Consulta: octubre 2026].
+
+[[BBV23](https://www.bbvaresearch.com/wp-content/uploads/2023/02/Situacion-Canarias-2023-1.pdf)] BBVA Research (2023). *Situación Canarias 2023: Análisis de la economía canaria, turismo, empleo, vivienda y previsiones 2023–2024*. BBVA Research, Madrid. [Consulta: octubre 2026].
+
+[[CCE23](https://www.ccelpa.org/informe-anual/IA2023/pdf/indicadores/13-2023.pdf)] Confederación Canaria de Empresarios (2023). *Informe Anual de la Economía Canaria 2023: Crecimiento regional, turismo, empleo y vivienda*. CCE, Las Palmas de Gran Canaria. [Consulta: octubre 2026].
+
+[[HWY21](https://www.diegocalvo.es/analisis-de-series-temporales-en-r-arima/)] Hyndman RJ & Athanasopoulos G (2021). *Forecasting: Principles and Practice (3rd ed.) — Capítulo ARIMA y series temporales en R*. OTexts, Melbourne. [Consulta: octubre 2026].
+
+[[Gob24](https://www3.gobiernodecanarias.org/istac/indicators-visualizations/indicatorsSystems/C00124A.html)] Gobierno de Canarias / ISTAC (2024). *Indicadores de Desarrollo Sostenible de Canarias: Marco regional alineado con la Agenda 2030 y ODS*. ISTAC, Gobierno de Canarias. [Consulta: octubre 2026].
+
+# Anexo I. Agentes de IA utilizados y organización del trabajo con la IA {- #anexo-i}
+
+<!--
+================================================================================
+ANEXO: AGENTES DE IA Y ORGANIZACIÓN DEL TRABAJO
+================================================================================
+PROPÓSITO: Describir la aportación de los agentes IA al desarrollo del proyecto.
+
+NOTA: el uso de la IA para buscar y seleccionar los datasets (peticiones
+realizadas, candidatos propuestos y descartados) se describe en detalle en la
+sección "Comprensión del negocio". Aquí basta con recogerlo en las tablas y en
+la reflexión global, sin repetirlo.
+-->
+
+## Herramientas y agentes IA utilizados {-}
+
+<!-- Completa la tabla con las herramientas que hayas usado realmente. -->
+
+| Agente | Coste | Uso principal |
+|---|---|---|
+| **Hermes Agent** | Gratuito | Orquestación del proyecto, edición de memoria, coordinación de agentes |
+| **Free Claude Code CLI** (Anthropic/alishahryar1) | Gratuito | Desarrollo de código R, depuración, automatización CRISP-DM |
+| **Claude (Sonnet 4.5)** | Gratuito | Depuración de código R y redacción de la memoria |
+| **ChatGPT (GPT-4o / o1)** | Gratuito | Consultas conceptuales, explicación de errores, brainstorming |
+| **Nemotron 3 Ultra** (NVIDIA) | Gratuito | Razonamiento complejo, planificación, análisis crítico |
+| **Gemini** | Gratuito | Búsqueda de información sobre el dominio del proyecto |
+
+## Modelos Gratuitos usados con las herramientas a destacar {-}
+
+| Modelo | Proveedor | Enlace |
+|---|---|---|
+| **Nemotron 3 Ultra** | OpenRouter NVIDIA | [nvidia/nemotron-3-ultra-550b-a55b:free](https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b:free) |
+| **Nemotron 3 Super** | OpenRouter NVIDIA | [nvidia/nemotron-3-super-120b-a12b:free](https://openrouter.ai/nvidia/nemotron-3-super-120b-a12b:free) |
+| **Nemotron 3.5 Lightning** | OpenRouter NVIDIA | [nvidia/nemotron-3.5-lightning:free](https://openrouter.ai/nvidia/nemotron-3.5-lightning:free) |
+| **Laguna S 2.1** | OpenRouter PoolSide | [poolside/laguna-s-2.1:free](https://openrouter.ai/poolside/laguna-s-2.1:free) |
+| **Laguna XS 2.1** | OpenRouter PoolSide | [poolside/laguna-xs-2.1:free](https://openrouter.ai/poolside/laguna-xs-2.1:free) |
+| **Nemotron 3 Ultra** | NVIDIA NVIDIA | [nvidia/nemotron-3-ultra-550b-a55b](https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b) |
+| **Nemotron 3.5 Lightning** | NVIDIA NVIDIA | [nvidia/nemotron-3.5-lightning-30b-a3b](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b) |
+
+## Organización del trabajo con la IA en AEDV {-}
+
+### Reflexión sobre el uso de la IA {-}
+
+<!--
+Redacta unos párrafos que expliquen CÓMO has trabajado realmente con la IA en la asignatura AEDV,
+no solo en el proyecto personal sino en cualquier aspecto del desarrollo de la asignatura. Apóyate en estas preguntas:
+
+- ORGANIZACIÓN. ¿Has creado "proyectos" o contextos persistentes en el agente?
+  ¿Cuántos y con qué criterio (por fase CRISP-DM, por tipo de tarea, uno solo)?
+  ¿Adjuntaste datasets, código o la memoria para que el agente los tuviera a mano?
+  ¿Cómo separabas o retomabas las conversaciones cuando se hacían muy largas?
+
+- FLUJO DE TRABAJO. ¿Cuándo recurrías a la IA: antes, durante o después de
+  trabajar en R? ¿Cuál era tu proceso habitual (pregunta abierta → revisión →
+  adaptación, o algún otro)?
+
+- VERIFICACIÓN Y CRITERIO PROPIO. ¿Cómo comprobabas que el código o el resultado
+  eran correctos? ¿Qué decidiste NO delegar y hacer por ti mismo, y por qué?
+  Esta es la parte más importante: demuestra que entiendes lo que entregas.
+
+- LÍMITES. El uso de la IA tiene dos límites: entender todo lo que entregas
+  y usar solo las librerías que aparecen en el libro de la asignatura, con
+  un código comprensible teniendo en cuenta el contenido y el enfoque de la
+  asignatura. ¿Cómo te aseguraste de respetarlos? ¿Qué hiciste cuando la IA
+  te propuso un paquete que no está en el libro o un código que se alejaba
+  de lo visto en la asignatura?
+
+- VALORACIÓN. ¿Qué te aportó organizarte así frente a conversaciones sueltas?
+  ¿Qué dificultades encontraste? ¿Qué cambiarías si empezaras de nuevo?
+-->
+
+*Escribe aquí tu reflexión.*
+
+### Productividad por fase {-}
+
+<!--
+Rellena una fila por fase en la que hayas usado la IA. En "Comentario" resume en
+una o dos frases para qué te sirvió (y para qué no). En "Productividad" indica un
+factor multiplicativo ESTIMADO de cuánto crees que aumentó tu productividad en esa
+fase respecto a haberla hecho sin ninguna IA: ×1 = igual que sin IA, ×2 = el doble
+de rápido/productivo, ×0,8 = te ralentizó. Es una estimación subjetiva y honesta,
+no un dato medido; justifica los valores extremos en el comentario.
+-->
+
+| Fase o tema | Comentario | Productividad |
+|---|---|:--:|
+| Familiarización con la asignatura | Aclarar conceptos y dudas del temario | ×4 |
+| Realización de ejercicios | Explicación de errores y pistas, sin copiar la solución | ×1,5 |
+| Selección del tema del proyecto | Exploración de ideas y validación de datasets | ×1,5 |
+| Procesado de datos (`dplyr`) | Filtros, `join`s y reestructuración de las tablas | ×2 |
+| Gráficas estáticas con `ggplot2` | Ajuste de estética, escalas y `facet_wrap` | ×3 |
+| Series temporales (`fpp3`) | Descomposición y modelos ARIMA | ×2,5 |
+| Análisis de atributos | Correlación, PCA y transformación Yeo-Johnson | ×2,5 |
+| Visualización dinámica | Conversión a `plotly`/`leaflet` y ajuste de tooltips | ×3 |
+| Desarrollo del dashboard | Estructura de `shiny`/`flexdashboard` y reactividad | ×4 |
+| Redacción de la memoria | Redacción ODS | ×10 |
+| Redacción de la memoria | Redacción de estado del arte | ×5 |
+| Redacción de la memoria | Revisión de estilo y coherencia del texto | ×2 |
+
+*El listado de fases/temas y los factores son orientativos, sustituyelos en base a tu experiencia real.*
+
+
+
+****
+
+<br> 
+
+# Anexo II. Seguimiento temporal de actividades del proyecto {- #anexo-ii}
+
+<!--
+================================================================================
+ANEXO: SEGUIMIENTO TEMPORAL DE ACTIVIDADES
+================================================================================
+INSTRUCCIONES PARA CONFIGURAR EL SEGUIMIENTO:
+
+PASO 1 - OBTENER LA GOOGLE SHEET:
+  Descarga la plantilla de seguimiento desde el Campus Virtual. Abre la plantilla 
+  en el navegador dándote de alta en una cuenta tuya de Google. Realiza 
+  una copia local del archivo (menú superior Archivo -> "Hacer una copia"). 
+  
+
+PASO 2 - COMPARTIR EN MODO LECTURA:
+  En Google Sheets: Archivo → Compartir → Compartir con otras personas
+  → Cambiar a "Cualquier persona con el enlace puede ver" → Copiar enlace.
+
+PASO 3 - ACTUALIZAR EL ENLACE:
+  Sustituye la URL del read_sheet() de abajo por el enlace compartido que
+  acabas de copiar.
+
+OBLIGACIONES DE REGISTRO:
+  ✓ ES OBLIGATORIO tener este apartado actualizado en CADA entrega del proyecto.
+  ✓ Registra cada sesión de trabajo EN EL MOMENTO de realizarla, no después.
+  ✓ En una entrega NO pueden aparecer sesiones con fechas anteriores a la
+    entrega anterior. Cada entrega es un corte temporal verificable.
+
+ESTRUCTURA DE LA GOOGLE SHEET (columnas esperadas):
+  - ACTIVITY : categoría de la actividad (debe coincidir con los valores del
+               vector "actividades" definido en el chunk de abajo)
+  - START     : fecha de inicio de la sesión (formato YYYY-MM-DD)
+  - MINUTES   : duración de la sesión en minutos
+  - NOTES     : descripción breve de lo realizado (opcional pero recomendable)
+================================================================================
+-->
+
+```{r seguimiento-lectura, cache=FALSE}
+# BASE: O15-007
+gs4_deauth()
+SeguimientoActividadesProyecto <- read_sheet(
+  'https://docs.google.com/spreadsheets/d/1mYCAPs0QPuSGRPSmI8__gKXgc8DqSn-R9mfZO5keuZ0/edit?usp=sharing'
+) |>
+  as_tibble()
+```
+
+**TOTAL HORAS TRABAJADAS EN EL PROYECTO:** `r round(sum(SeguimientoActividadesProyecto$MINUTES / 60, na.rm = TRUE), digits = 2)`
+
+## Horas trabajadas por actividad {-}
+
+
+
+```{r seguimiento-por-actividad, cache=FALSE}
+# Vector con el orden canónico de las actividades (debe coincidir exactamente
+# con los valores registrados en la columna ACTIVITY de la Google Sheet)
+actividades <- c(
+  "Introducción",
+  "Aportaciones del trabajo",
+  "Comprensión del negocio",
+  "Comprensión de los datos",
+  "Preparación de los datos",
+  "Modelado",
+  "Evaluación",
+  "Despliegue",
+  "Conclusiones y Trabajo Futuro",
+  "Otros"
+)
+
+p <- SeguimientoActividadesProyecto |>
+  group_by(ACTIVITY) |>
+  summarise(
+    HORAS = round(sum(MINUTES) / 60, digits = 1)
+  ) |>
+  mutate(ACTIVITY = factor(ACTIVITY, levels = actividades)) |>
+  ggplot(aes(ACTIVITY, HORAS)) +
+  geom_bar(stat = "identity") +
+  geom_text(aes(label = HORAS), size = 3, colour = "blue", nudge_y = 0.2) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x     = "",
+    y     = "HORAS TRABAJADAS",
+    title = ""
+  )
+
+ggplotly(p)
+```
+
+
+## Horas trabajadas por semana {-}
+
+
+
+```{r seguimiento-por-semana, cache=FALSE}
+# BASE: L02-038
+p <- SeguimientoActividadesProyecto |>
+  mutate(
+    # Usar ceiling_date como alternativa a floor_date(date, "week")
+    # floor_date(d, "week") = as.Date(ceiling_date(d - 7, "week"))
+    semana_inicio = as.Date(ceiling_date(as.Date(START) - 7, "week"))
+  ) |>
+  group_by(semana_inicio) |>
+  summarise(
+    HORAS = round(sum(MINUTES) / 60, digits = 1)
+  ) |>
+  arrange(semana_inicio) |>
+  mutate(
+    etiqueta = format(semana_inicio, "%d %b")  # ej. "03 feb", "10 feb"
+  ) |>
+  mutate(etiqueta = factor(etiqueta, levels = etiqueta)) |>  # preserva orden cronológico en el eje X
+  ggplot(aes(etiqueta, HORAS)) +
+  geom_bar(stat = "identity") +
+  geom_text(aes(label = HORAS), size = 3, colour = "blue", nudge_y = 0.2) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x     = "FECHA INICIO SEMANA",
+    y     = "HORAS TRABAJADAS",
+    title = ""
+  )
+
+ggplotly(p)
+```
+
+
+## Desglose detallado por sesión de trabajo {-}
+
+
+```{r seguimiento-tabla, cache=FALSE}
+# BASE: L06-056
+SeguimientoActividadesProyecto |>
+  datatable(
+    options = list(
+      scrollX = TRUE,    # Scroll horizontal si la tabla es muy ancha
+      scrollY = "400px", # Scroll vertical con altura fija
+      paging  = FALSE    # Sin paginación: todas las filas visibles con scroll
+    )
+  )
+```

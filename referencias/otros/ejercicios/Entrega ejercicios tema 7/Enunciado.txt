@@ -1,0 +1,3 @@
+Con la ayuda del libro de la asignatura, realizar los ejercicios cuyo enunciado se encuentra en el fichero html adjunto. Para resolver los ejercicios usar como modelo los ficheros Rmd "Alumno" que se acompañan. Para facilitar la revisión, si no contestas una pregunta, no la borres. Subir a través de esta tarea los dos ficheros Rmd y el fichero html generado (usando la opción knit en el Rmd) antes de la fecha señalada en la entrega.
+
+EjerciciosTema7Dashboards.zip EjerciciosTema7Dashboards.zip30 de octubre de 2026, 18:42

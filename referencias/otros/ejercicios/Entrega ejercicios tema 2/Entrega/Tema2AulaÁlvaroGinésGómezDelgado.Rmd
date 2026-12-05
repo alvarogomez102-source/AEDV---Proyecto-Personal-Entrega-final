@@ -1,0 +1,578 @@
+---
+title: "Ejercicios del Tema 2 para realizar en el aula"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+<!--
+# TRUCOS ÚTILES AL EDITAR:
+(1) TECLAS: CTRL-MAY-1 : EDICIÓN DE CÓDIGO OCUPA/NO OCUPA TODA LA VENTANA
+(2) TECLAS: CTRL-ALT-C : EJECUTA UN CHUNK CUANDO EL CURSOR DEL RATÓN ESTA DENTRO DEL CHUNK (OTRA FORMA ES HACER CLICK EN EL BOTÓN TRIANGULAR VERDE EN LA ESQUINA SUPERIOR DERECHA DEL CHUNK)
+(3) ACTIVAR "knit on Save" PARA COMPILAR AUTOMÁTICAMENTE AL GUARDAR EL ARCHIVO (CTRL-S)
+(4) TECLAS: CTRL-ALT-I PARA CREAR UN CHUNK NUEVO. TAMBIÉN SE PUEDE USAR BOTÓN VERDE CON UNA "C" EN LA PARTE SUPERIOR DERECHA DE LA VENTANA
+(5) PARA EJECUTAR UNA PORCIÓN DE CÓDIGO O VISUALIZAR EL VALOR DE UNA TABLA/VARIABLE SELECCIONAR EL CÓDIGO CON EL RATÓN Y HACER CTRL-ENTER -->
+
+```{r, echo = FALSE}
+# Opciones para los chunks
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo = FALSE
+)
+```
+
+```{r, echo = TRUE ,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(fpp3)) install.packages('fpp3')
+library(fpp3)
+if (!require(utils)) install.packages('utils')
+library(utils)
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse)
+```
+
+# Tipos de datos
+
+## Comprobar y convertir tipos escalares
+
+```{r,echo=TRUE}
+x <- "3.14"
+class(x)
+is.numeric(x)
+x <- as.numeric(x)
+class(x)
+
+y <- 2024L  # la L al final fuerza que el número sea integer en lugar de numeric (double)
+is.integer(y)
+as.character(y)
+```
+
+## Variables categóricas : el tipo `factor`
+
+```{r,echo=TRUE}
+continentes <- c("Europa","Asia","Europa","África","Asia","Europa")
+f <- factor(continentes)
+f
+unique(f)
+as.numeric(f)
+```
+
+# Manejo de strings
+
+## Extraer palabras, extraer una parte por posición, combinar strings.
+
+```{r,echo=TRUE}
+str <- "La imaginación es más importante que el conocimiento"
+paste(word(str,2),word(str,-1),substr(word(str,-1),1,4))
+```
+
+## Detectar si un string está en otro
+
+```{r,echo=TRUE}
+s1 <- "aci"
+s2 <- "La imaginación es más importante que el conocimiento"
+str_detect(s1,s2)
+```
+
+## Comparación de strings que no son exactamente iguales
+
+```{r,echo=TRUE}
+adist("iAcTa","iacta",ignore.case=FALSE)
+adist("iAcTa","iacta",ignore.case=TRUE)
+```
+
+# Manejo de fechas
+
+## Pasar una fecha estándar en formato string a tipo fecha e imprimir el resultado en diferentes formatos
+
+```{r,echo=TRUE}
+date <- as.Date("2023-10-15")
+format(date,"%A, %d de %B del año %y")
+format(date,"año: %Y, mes: %m, día: %d, día dentro de la semana: %u")
+format(date,"Nº semana del año: %W, día del año : %j")
+```
+
+## Pasar un string que viene en diferentes formatos a tipo fecha
+
+```{r,echo=TRUE}
+paste("30/01/2024","->",as.Date("30/01/2024",format = "%d/%m/%Y"))
+paste("202402","->",ym("202402"))
+paste("2024M02","->",ym("2024M02"))
+paste("02/2024","->",my("02/2024"))
+paste("2024M02","-> último día del mes:",ceiling_date(ym("2024M02"),"month")-1)
+paste("2024Q2","->",yq("2024Q2"))
+paste("2024T2","->",yq("2024T2"))
+paste("2024T2","-> último día del trimestre:",ceiling_date(yq("2024T2"),"month")-1)
+paste("2024","-> último día del año:",ymd(paste0("2024","1231")))
+paste("2024-04-30","-> conversión a yearweek:",yearweek("2024-04-30"))
+paste("2024-04-30","-> siguiente semana:",yearweek("2024-04-30")+1)
+paste("2024-04-30","-> conversión a yearmonth:",yearmonth("2024-04-30"))
+paste("2024-04-30","-> siguiente mes:",yearmonth("2024-04-30")+1)
+paste("2024-04-30","-> conversión a yearquarter:",yearquarter("2024-04-30"))
+paste("2024-04-30","-> siguiente trimestre:",yearquarter("2024-04-30")+1)
+paste("2024M02","-> conversión a yearmonth:",yearmonth("2024M02"))
+```
+
+## Fechas codificadas como un número : el parámetro `origin`
+
+```{r,echo=TRUE}
+as.Date(0, origin = "1899-12-30")
+as.Date(45000, origin = "1899-12-30")
+as.numeric(as.Date("2024-02-29") - as.Date("1899-12-30"))
+```
+
+## Fechas que se encuentra en la mitad de dos fechas dadas.
+
+```{R,echo=TRUE}
+as.Date("2020-01-25") + (as.Date("2020-03-30")-as.Date("2020-01-25"))/2
+```
+
+# Vectores
+
+## Creación de un vector con `rep`
+
+```{r,echo=TRUE}
+rep("a",5)
+```
+
+## Construcción de vectores y operaciones básicas
+
+```{r,echo=TRUE}
+u <-  c(1,9,2,8,3,7,4,6,5)
+u
+paste(u,which(u==8))
+u <- gsub(8,9,u)
+u
+u[! u %in% c(9,6)]
+u
+u <- c(u,1)
+u
+```
+
+## Mezcla de tipos en un vector : coerción automática
+
+```{r,echo=TRUE}
+mezcla <- c(1,"dos",3)
+mezcla
+class(mezcla)
+as.numeric(mezcla)
+x <- c(1,TRUE,FALSE,3)
+class(x)
+x
+```
+
+## Crear secuencias y seleccionar primero y últimos
+
+```{r,echo=TRUE}
+date <- as.Date("2024-01-01")+ 0:30
+head(date,3)
+tail(date,3)
+```
+
+## Longitud y acceso por posición
+
+```{r,echo=TRUE}
+v <- c(4,15,2,9,7)
+length(v)
+v[2]
+v[c(1,length(v))]
+```
+
+## Conversión de un vector con valores no convertibles: aparición de `NA`
+
+```{r,echo=TRUE}
+v <-  c("1","2","abc","4")
+v <- as.numeric(v)
+v
+is.na(v)
+```
+
+## Cálculos con valores faltantes
+
+```{r,echo=TRUE}
+w <- c(1,NA,5,NA)
+mean(w)
+mean(w,na.rm=TRUE)
+is.na(w)
+sum(is.na(w))
+```
+
+## Selección de elementos con operadores lógicos
+
+```{r,echo=TRUE}
+x <- c(3,8,15,22,7,NA,30)
+x[x > 5 & x < 25]
+x[!is.na(x) & (x < 5 | x > 25)]
+```
+
+# Tibbles
+
+## Construir un tibble por columnas
+
+```{r,echo=TRUE}
+tb <- tibble(
+  date=as.Date("2024-02-20")+(0:2)*7,
+  value=c(1,3,5))
+tb
+```
+
+## Construir un tibble por filas
+
+```{r,echo=TRUE}
+tb <- tribble(
+  ~"date", ~"value",
+  "2024-02-20", "1",
+  "2024-02-27", "3",
+  "2024-03-05", "5"
+)
+tb
+
+```
+
+## Operaciones básicas
+
+```{r,echo=TRUE}
+tb[1,2] <- 6
+tb$name <- c("Julia", "Ana", "Pedro")
+tb <- add_row(tb,date=as.Date("2024-01-01"),value=9,name="Luis")
+tb
+```
+
+## Analizar la estructura de la tabla
+
+```{r,echo=TRUE}
+str(tb)
+```
+
+## Ver la estructura con `glimpse`
+
+```{r,echo=TRUE}
+glimpse(tb)
+```
+
+## Seleccionar filas por su posición
+
+```{r,echo=TRUE}
+slice(tb,c(1,3))
+```
+
+## Filas, columnas y nombres de la tabla
+
+```{r,echo=TRUE}
+nrow(tb)
+ncol(tb)
+colnames(tb)
+tb[1:2,]
+tb[,2]
+tb[1,2]
+set_names(tb,c("fecha","valor","nombre"))
+```
+
+## Concatenar los registros de dos tibbles
+
+```{r,echo=TRUE}
+tb_norte <- tibble(continente=c("Europa","América"),población=c(740,1000),hemisferio="norte")
+tb_sur   <- tibble(continente=c("África","Oceanía"),población=c(1300,41))
+bind_rows(tb_norte,tb_sur)
+```
+
+## En que semana cae el último día del año?
+
+```{r,echo=TRUE}
+tibble(
+  date=seq(as.Date("2016-12-31"), as.Date("2025-12-31"), by = "year"),
+  week=yearweek(date),
+  weekday=format(date,"%A")
+)
+```
+
+# Listas
+
+## Crear una lista y acceder a sus elementos
+
+```{r,echo=TRUE}
+persona <- list(
+  nombre = "Ana",
+  edad   = 28,
+  notas  = c(7.5, 8.2, 9.0, 6.8)
+)
+
+persona$nombre           # acceso por nombre con $
+persona[["nombre"]]        # acceso por nombre con [[]]
+persona$notas[1]     # primer elemento del vector notas
+```
+
+# Funciones
+
+## Función que asigna la estación del año a una fecha
+
+```{r,echo=TRUE}
+Fecha2Estacion <- function(fecha){
+  md <- as.numeric(format(fecha,"%m%d"))
+  if(md < 0320 | md >= 1221)  return("Invierno")
+  if(md < 0621)               return("Primavera")
+  if(md < 0923)               return("Verano")
+  return("Otoño")
+}
+```
+
+```{r,echo=TRUE}
+fechas <- as.Date(c("2024-01-15","2024-03-20","2024-06-21","2024-09-23","2024-12-21","2025-02-14"))
+tibble(
+  fecha=fechas,
+  estacion=sapply(fecha,Fecha2Estacion)
+)
+```
+
+## Función que asigna la estación del año a una fecha con `cut`
+
+```{r,echo=TRUE}
+tibble(
+  fecha  = fechas,
+  sapply = sapply(fecha,Fecha2Estacion),
+  cut    = cut(as.numeric(format(fechas, "%m%d")),
+               breaks = c(-Inf,0320,0621,0923,1221,Inf),
+               labels = c("Invierno","Primavera","Verano","Otoño","Invierno"),
+               right  = FALSE)
+)
+```
+
+## Argumentos con nombre y valores por defecto
+
+```{r,echo=TRUE}
+capital_acumulado <- function(capital,tasa=0.05,años=1){
+  return(capital*(1+tasa)^años)
+}
+
+capital_acumulado(1000)
+capital_acumulado(1000,0.07)
+capital_acumulado(1000,años=10)
+capital_acumulado(años=10,capital=100)
+```
+
+## Función para convertir a fecha string en formato especial
+
+```{r,echo=TRUE}
+mmyy2date <- function(fecha){
+  fecha <- as.Date(paste0("20",substr(fecha,3,4),"-",substr(fecha,1,2),"-01"))
+  ceiling_date(fecha,"month")-1
+}
+```
+
+```{r,echo=TRUE}
+tibble(
+  string=c("0224","0324","1125"),
+  date=as.Date(sapply(string,mmyy2date))
+)
+```
+
+## Una función que devuelve varios resultados en una lista
+
+```{r,echo=TRUE}
+aedv_resumen <- function(v){
+  return(list(
+    x      = v,
+    media  = mean(v,na.rm=TRUE),
+    maximo = max(v,na.rm=TRUE),
+    n_na   = sum(is.na(v))
+  ))
+}
+
+r <- aedv_resumen(c(3,NA,7,NA))
+r[["x"]]
+r$media
+r[["maximo"]]
+r$n_na
+```
+
+## Bucle `for`: capital con interés compuesto
+
+```{r,echo=TRUE}
+capital <- numeric(6)
+capital[1] <- 1000
+for(k in 2:6){
+  capital[k] <- capital[k-1] * 1.05
+}
+
+tibble(
+  año=0:5,
+  capital=capital
+) 
+```
+
+## Bucle `while`: condición de parada desconocida a priori
+
+```{r,echo=TRUE}
+capital <- 1000
+años    <- 0
+while(capital < 2 * 1000){
+  capital <- capital * (1 + 0.07)
+  años    <- años + 1
+}
+paste("Años necesarios:", años)
+paste("Capital final:", round(capital,2))
+```
+
+## Bucle `for` con `next` : media ignorando los `NA`
+
+```{r,echo=TRUE}
+aedv_media <- function(v){
+  suma <- 0
+  n    <- 0
+  for(i in 1:length(v)){
+    if(is.na(v[i])) next
+    suma <- suma + v[i]
+    n    <- n + 1
+  }
+  return(suma/n)
+}
+
+aedv_media(c(1,NA,2,3))
+mean(c(1,NA,2,3),na.rm=TRUE)
+```
+
+# El operador |>
+
+```{R,echo=TRUE}
+x <- c(1,NA,2,3,4,5,10,20,30,40) 
+paste("mean ->",x |> na.omit() |> mean())
+paste("sd ->",x |> na.omit() |> sd())
+paste("Q1 ->",x |> na.omit() |> quantile(0.25))
+paste("Q2 ->",x |> na.omit() |> quantile(0.5))
+paste("Q3 ->",x |> na.omit() |> quantile(0.75))
+```
+
+# Preguntas
+
+## ¿Qué diferencia hay entre las funciones `is.*` y `as.*`?
+
+**Respuesta**: is.* es una condicion, as.* convierte el tipo a otro
+
+## Para que se usan las variables tipo `factor`:
+
+**Respuesta**: Para clasificar en categorias
+
+## ¿Qué devuelve `as.numeric()` aplicado a una variable de tipo `factor`?
+
+**Respuesta**: Un o varios numeros
+
+## ¿Qué hacen las funciones `word()`, `substr()` y `paste()`?
+
+**Respuesta**: word es eligir una palabra a substraer de un string, substr elegir un rango del string a substraer, paste juntar varios strings
+
+## ¿Qué devuelve `str_detect()`?
+
+**Respuesta**: Comprueba si los strings son equivalentes
+
+## ¿Qué calcula `adist()`? ¿Qué efecto tiene `ignore.case`?
+
+**Respuesta**: El parecido de los strings. Ignora si son mayusculas o minusculas
+
+## ¿Qué hace `as.Date()`? ¿Y `format()` aplicado a una fecha?
+
+**Respuesta**: Convierte el texto en formato Date. Puedes configurar como se muestra la fecha (dia de la semana en texto, las fechas en numeros en el orden que quieras, etc..)
+
+## ¿Qué diferencia hay entre `ym("2024M02")` y `yearmonth("2024M02")`?
+
+**Respuesta**: Una se muestra con "yyyy-mm-dd" y la otra "yyyy mes"
+
+## ¿Qué hace `ceiling_date(fecha, "month")`? ¿Por qué restamos 1?
+
+**Respuesta**: Devuelve el siguiente mes primer dia. Para darnos el ultimo dia del anterior mes
+
+## ¿Para qué sirve el parámetro `origin` de `as.Date()` cuando la fecha viene dada como un número?
+
+**Respuesta**: Para cambiar la fecha de origen desde donde empieza a contar as.Date()
+
+## ¿Qué hace `rep()`?
+
+**Respuesta**: Repetir un numero de veces algo
+
+## ¿Qué hacen `which()` y `gsub()`?
+
+**Respuesta**: Which devuelve indices que coincidan con una condicion y gsub remplaza en un string
+
+## ¿Qué ventaja tiene `seq()` sobre el operador `:` para crear secuencias?
+
+**Respuesta**: Funciona con mas tipos como Date
+
+## ¿Qué hacen `head()` y `tail()`?
+
+**Respuesta**: devuelven la primera parte, o la ultima, de una secuencia
+
+## ¿Qué tipo tiene el vector `c(1,"dos",3)` y por qué?
+
+**Respuesta**: Es un vector al usar c()
+
+## ¿Por qué "abc" se convierte en `NA` al hacer `as.numeric()`? ¿Cómo se detectan los `NA` resultantes?
+
+**Respuesta**: Porque abc no es un numero. is.na()
+
+## `mean(c(1,NA,3))` devuelve 2
+
+**Respuesta**: FALSO
+
+## Si el vector `x` contiene algún `NA`, la selección `x[x>5]` devuelve únicamente elementos mayores que 5
+
+**Respuesta**: FALSO
+
+## ¿Qué diferencia hay entre `tibble()` y `tribble()`?
+
+**Respuesta**: tribble() no existe
+
+## ¿Qué diferencia hay entre `str()` y `glimpse()`?
+
+**Respuesta**: Como str() pero una línea por columna
+
+## ¿Con `rbind()` puedo combinar tibbles con diferente número de columnas?
+
+**Respuesta**: FALSO
+
+## ¿Cómo se hace para que una función devuelva más de un resultado?
+
+**Respuesta**: Añadiendo los elementos a un vector o lista
+
+## ¿Cuándo conviene definir una función en R? ¿Es obligatorio usar `return()`?
+
+**Respuesta**: Para no repetir codigo, y organizarlo para que sea mas facil de comprender. No
+
+## A las funciones hay que pasarles los argumentos en el mismo orden en el que están declarados en la función ?
+
+**Respuesta**: FALSO
+
+## Si a una función no se le pasa el valor de uno de sus parámetros no se puede evaluar
+
+**Respuesta**: FALSO - (Puede tener un valor por defecto)
+
+## ¿Qué hace `sapply()`? 
+
+**Respuesta**: aplicar una funcion a un conjunto de valores
+
+## ¿Cuándo usar un bucle `while` en lugar de un `for`?
+
+**Respuesta**: Siempre que quieras, o siendo mas sensibles, cuando no pueda ocurrir un bucle infinito.
+
+## ¿Qué diferencia hay entre `break` y `next` dentro de un bucle?
+
+**Respuesta**: break termina esta iteracion y todas las siguientes. next solo termina 1
+
+## ¿Qué hace `quantile(x, 0.25)`? ¿Qué son Q1, Q2 y Q3?
+
+**Respuesta**: devolver el valor en la "posicion" 25%. Q1 0.25 - Q2 0.5 - Q3 0.75

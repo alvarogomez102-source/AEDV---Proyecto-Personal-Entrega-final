@@ -1,0 +1,629 @@
+---
+title: "Ejercicios del Tema 5 para realizar en el laboratorio: series temporales"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+```{r, echo = FALSE}
+# Opciones para los chunks
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo = TRUE
+)
+```
+
+```{r, echo = FALSE,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(urca)) install.packages('urca')
+library(urca) # librería de contrastes de raíz unitaria, la usa ARIMA() para elegir el nº de derivadas
+if (!require(zoo)) install.packages('zoo')
+library(zoo) # librería de series temporales, de ella usamos na.approx() para interpolar
+if (!require(lmtest)) install.packages('lmtest')
+library(lmtest) # librería con el test de Breusch-Pagan (la usa aedv_tests_residuos())
+if (!require(gt)) install.packages('gt')
+library(gt) # librería de tablas con formato (la usa aedv_tabla_tests())
+if (!require(fpp3)) install.packages('fpp3')
+library(fpp3) # librería de series temporales: tsibble, feasts (STL, gg_season) y fable (ARIMA)
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse) # colección de librerías para manipular y graficar datos
+
+# funciones auxiliares del curso (aedv_...), en la misma carpeta que este documento
+source("utilidades.R")
+```
+
+```{r,echo=FALSE}
+# asociamos funciones a determinadas librerías para asegurar que se usan las funciones
+# que queremos y evitar posibles errores al poder existir el mismo nombre de función en
+# varias librerías pero con funcionamientos distintos
+filter <- dplyr::filter # Filtra filas según condiciones
+select <- dplyr::select # Selecciona columnas
+mutate <- dplyr::mutate # Crea o modifica columnas
+arrange <- dplyr::arrange # Ordena filas
+group_by <- dplyr::group_by # Agrupa datos
+summarise <- dplyr::summarise # Resume variables (por ejemplo, con medias, conteos)
+summarize <- dplyr::summarize # Lo mismo que summarise
+rename <- dplyr::rename # Cambia nombres de columnas
+distinct <- dplyr::distinct # Elimina filas duplicadas
+slice<- dplyr::slice # Selecciona filas por posición
+relocate<- dplyr::relocate # Reordena columnas
+count <- dplyr::count # Cuenta registros por grupo
+```
+
+# Lectura y preprocesado de los datos
+
+```{r,echo=TRUE}
+AEMET_bruto <- readRDS("AEMET_provincias.rds") |> # lectura del fichero de temperaturas
+  as_tibble() # lo pasamos a tibble
+
+AEMET_bruto # la tabla de temperaturas en crudo, punto de partida del ejercicio
+```
+
+```{R,echo=TRUE}
+AEMET <- AEMET_bruto |> # partimos de la tabla en crudo
+  as_tsibble(index=fecha,key=provincia_ine) |> # tsibble mensual, una serie por provincia
+  fill_gaps() # los meses que falten quedan como NA
+
+AEMET # la tabla de temperaturas, punto de partida de los ejercicios
+```
+
+# Selección de las series de referencia
+
+## Temperatura media en las dos provincias canarias
+
+```{r,echo=TRUE}
+AEMET |> # partimos de la tabla de temperaturas
+  filter(provincia_ine %in% c("S.C. de Tenerife","Las Palmas"), # las dos provincias canarias
+         fecha > max(fecha) - 240) |> # los últimos 240 meses: 20 años
+  autoplot(tmed) + # una línea por provincia
+  geom_vline(data = AEMET |> filter(provincia_ine == "Las Palmas", is.na(tmed)), # meses sin dato en Las Palmas
+             aes(xintercept = fecha), color = "red", linetype = "dashed") + # una línea vertical en cada uno
+  labs(title="Temperatura media mensual en las provincias canarias", # título del gráfico
+       subtitle="Ultimos 20 años; en rojo, los meses sin dato en Las Palmas", # subtítulo del gráfico
+       x="",y="ºC") # etiquetas de los ejes
+```
+
+```{r,echo=TRUE}
+tenerife <- AEMET |> # partimos de la tabla de temperaturas
+  filter(provincia_ine=="S.C. de Tenerife") |> # solo la provincia de S.C. de Tenerife
+  select(tmed) # nos quedamos con la temperatura media
+
+tenerife20 <- tenerife |> # partimos de la serie completa
+  filter(fecha > max(fecha) - 240) # los últimos 240 meses: 20 años
+
+tenerife20 # la serie de los últimos 20 años
+```
+
+# Estacionalidad
+
+## La serie de los últimos 20 años
+
+```{r,echo=TRUE}
+tenerife20 |> # partimos de la serie de los últimos 20 años
+  autoplot(tmed) + # dibujamos la temperatura media
+  labs(title="Temperatura media mensual en S.C. de Tenerife", # título del gráfico
+       subtitle="Últimos 20 años", # subtítulo del gráfico
+       x="",y="ºC") # etiquetas de los ejes
+```
+
+## Cada año, una curva (`gg_season`)
+
+```{r,echo=TRUE}
+tenerife20 |> # partimos de la serie de los últimos 20 años
+  gg_season(tmed, period = "year") + # una curva por año
+  labs(title="Temperatura media en S.C. de Tenerife, un año por curva", # título del gráfico
+       subtitle="Ultimos 20 años; el color indica el año", # subtítulo del gráfico
+       x="",y="ºC") # etiquetas de los ejes
+```
+
+## Evolución por mes (`gg_subseries`)
+
+```{r,echo=TRUE}
+tenerife20 |> # partimos de la serie de los últimos 20 años
+  gg_subseries(tmed, period = "year") + # un panel por mes
+  labs(title="Temperatura media en S.C. de Tenerife, un panel por mes", # título del gráfico
+       subtitle="Últimos 20 años; en azul, la media de cada mess", # subtítulo del gráfico
+       x="",y="ºC") # etiquetas de los ejes
+```
+
+# Descomposición STL
+
+## Tendencia, estacionalidad y remainder
+
+```{r,echo=TRUE}
+stl_tenerife <- tenerife20 |> # partimos de la serie de los últimos 20 años
+  model( # ajustamos el modelo STL
+    STL(tmed ~ season(period = 12), robust = TRUE) # estacionalidad de 12 meses
+  ) |>
+  components() # tendencia, estacionalidad y remainder
+
+stl_tenerife
+```
+
+```{r,echo=TRUE}
+stl_tenerife |> # partimos de la tabla de componentes
+  autoplot() + # un panel por componente
+  labs(title="Descomposición STL de la temperatura media de S.C. de Tenerife", # título del gráfico
+       subtitle="Últimos 20 años") # subtítulo del gráfico
+```
+
+## Diagnóstico de residuos de la descomposición STL
+
+```{r,echo=TRUE}
+stl_tenerife |> # partimos de la tabla de componentes
+  ggplot(aes(x=fecha,y=remainder)) + # el remainder frente al mes
+  geom_line() + # lo dibujamos como línea
+  geom_hline(yintercept=0,linetype="dashed",color="red") + # referencia en el cero
+  labs(title="El Pedaso titulo", # título del gráfico
+       subtitle="20 años", # subtítulo del gráfico
+       x="",y="ºC") # etiquetas de los ejes
+```
+
+## Resultados de los tests de diagnóstico
+
+```{r,echo=TRUE}
+aedv_tests_residuos(stl_tenerife$remainder, stl_tenerife$fecha) |> # los 4 tests a partir de los vectores de residuos y fechas
+  aedv_tabla_tests("Diagnóstico del remainder de la descomposición STL") # tabla coloreada con el título indicado
+```
+
+# Predicción ARIMA: la intuición
+
+## La media anual de la serie completa
+
+Para pasar de la serie mensual a la anual la convertimos primero a `tibble` (así podemos usar `group_by()`/`summarise()` como en cualquier tabla normal) y resumimos cada año con la **media** de sus meses (para una temperatura no tendría sentido sumar). Añadimos al resumen una columna `meses` con el número de meses agregados en cada año, para detectar los **años incompletos**: la serie acaba en septiembre de 2026, y la media de ese año, sin los meses de otoño e invierno, no sería comparable con la de los demás. Guardamos este resumen en `tenerife_anual_meses`, sin tocarlo más: nos quedamos solo con los años completos, eliminamos la columna `meses` y convertimos el resultado en `tsibble` (con el año como índice) bajo el nombre `tenerife_anual`, con el que trabajaremos el resto del documento. Si el resultado final se llamara igual que el resumen de partida, repetir ese último paso (por ejemplo al corregir un `????`) fallaría la segunda vez, porque ya no quedaría columna `meses` que filtrar.
+
+```{r,echo=TRUE}
+tenerife_anual_meses <- tenerife |> # partimos de la serie mensual completa
+  as_tibble() |> # la pasamos a tibble para agrupar por año
+  mutate(año = year(fecha)) |> # nueva columna con el año de cada mes
+  group_by(año) |> # un grupo por año
+  summarise(tmed = mean(tmed), # la temperatura del año es la media de sus meses
+            meses = dplyr::n()) # cuántos meses se han agregado en cada año
+
+tenerife_anual_meses
+```
+
+```{R,echo=TRUE}
+tenerife_anual_meses |> # partimos del resumen con la columna de meses
+  filter(meses != 12) # años a los que les falta algún mes
+```
+
+```{r,echo=TRUE}
+tenerife_anual <- tenerife_anual_meses |> # partimos del resumen con la columna de meses, no de tenerife_anual
+  filter(meses == 12) |> # solo los años completos
+  select(-meses) |> # ya no necesitamos la columna de meses
+  as_tsibble(index = año) # de nuevo tsibble, ahora con el año como índice
+
+tenerife_anual
+```
+
+```{r,echo=TRUE}
+tenerife_anual |> # partimos de la serie anual
+  autoplot(tmed) + # dibujamos la temperatura media anual
+  labs(title="????", # título del gráfico
+       subtitle="????", # subtítulo del gráfico
+       x="",y="????") # etiquetas de los ejes
+```
+
+## Bucle `for` para implementar la fórmula
+
+```{r,echo=TRUE}
+tsa <- tenerife_anual |> # partimos de la serie anual
+  as_tibble() |> # la pasamos a tibble para trabajar por posición
+  mutate(arima = NA_real_, error = NA_real_) # columnas vacías para el modelo y el error
+
+for (n in 3:nrow(tsa)) { # desde el 3er año: la fórmula usa los 2 anteriores
+  tsa$arima[n] <-
+    0.682 * tsa$tmed[n - 1] + # coeficiente del año anterior
+    0.318 * tsa$tmed[n - 2] # coeficiente de dos años antes
+
+  tsa$error[n] <- tsa$tmed[n] - tsa$arima[n] # error: dato real menos modelo
+}
+
+tsa # la tabla con el modelo y el error de cada año
+```
+
+## Dato real frente al modelo
+
+```{r,echo=TRUE}
+tsa |> # partimos de la tabla del bucle
+  filter(!is.na(arima)) |> # los 2 primeros años no tienen modelo
+  ggplot(aes(x = año)) + # el año en el eje x
+  geom_line(aes(y = tmed, color = "Dato real"), linewidth = 1) + # la serie observada
+  geom_line(aes(y = arima, color = "Modelo"), linetype = "dashed", linewidth = 1) + # el modelo arima, discontinuo
+  scale_color_manual(values = c("Dato real" = "black", "Modelo" = "red")) + # colores de cada línea
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????", color = "") # etiquetas de los ejes y de la leyenda
+```
+
+## El error del modelo y su diagnóstico
+
+```{r,echo=TRUE}
+tsa |> # partimos de la tabla del bucle
+  filter(!is.na(arima)) |> # los 2 primeros años no tienen error
+  ggplot(aes(x = año, y = error)) + # el error frente al año
+  geom_line() + # lo dibujamos como línea
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") + # referencia línea horizontal en el cero
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????") # etiquetas de los ejes
+
+aedv_tests_residuos(tsa$error, tsa$año) |> # los 4 tests usando los vectores de error y años
+  aedv_tabla_tests("????") # tabla coloreada con el título indicado
+```
+
+## Bucle `for` para añadir la predicción
+
+Antes de entrar al bucle copiamos `tsa` en `tsaP` y trabajamos sobre la copia: el bucle va añadiendo filas a la tabla en cada vuelta, así que si reutilizáramos el nombre `tsa` y se repitiera el chunk (por ejemplo al corregir un `????`), la segunda vez partiría de una tabla que ya incluye los 10 años predichos de la primera, y añadiría 10 más encima, sin ningún error que avise de ello.
+
+```{r,echo=TRUE}
+h <- 10 # horizonte de predicción: 10 años
+
+tsaP <- tsa # copia de tsa: el bucle crece sobre ella, no sobre tsa
+
+LastYear <- last(tsaP$año) # último año de la tabla
+
+NewIndex <- (nrow(tsaP)+1):(nrow(tsaP)+10) # posiciones de las nuevas filas
+
+for (n in NewIndex) { # recorremos las nuevas posiciones
+  arima_n <-
+    0.682 * ifelse(is.na(tsaP$tmed[n - 1]),tsaP$arima[n - 1],tsaP$tmed[n - 1]) + # si no hay dato, la predicción
+    0.318 * ifelse(is.na(tsaP$tmed[n - 2]),tsaP$arima[n - 2],tsaP$tmed[n - 2])
+
+  LastYear <- LastYear + 1 # el año siguiente
+  tsaP <- tsaP |> add_row( # añadimos una fila al final de la copia
+    año = LastYear, # el año nuevo
+    tmed = NaN, # sin dato real
+    arima = arima_n, # la predicción del modelo
+    error = NaN # sin dato real no hay error
+  )
+}
+
+tail(tsaP, 12) # los dos últimos años reales y los 10 predichos
+```
+
+## Gráfica de la predicción
+
+```{r,echo=TRUE}
+tb <- tsaP |> # partimos de la copia con la predicción
+  mutate(modelo = if_else(is.na(tmed), NA_real_, arima), # el modelo, solo en los años con dato real
+         prediccion = if_else(is.na(tmed), arima, NA_real_)) # la predicción, solo en los años sin dato real
+
+tail(tb,12)
+
+tb |> # partimos de la tabla con el modelo y la predicción separados
+  ggplot(aes(x = año)) + # el año en el eje x
+  geom_line(aes(y = tmed, color = "Dato real"), linewidth = 1) + # la serie observada
+  geom_line(aes(y = modelo, color = "Modelo"), linetype = "dashed", linewidth = 1) + # el modelo
+  geom_line(aes(y = prediccion, color = "Predicción"), linetype = "dashed", linewidth = 1) + # la predicción
+  scale_color_manual(values = c("Dato real" = "black", "Modelo" = "red", # colores de cada línea
+                                "Predicción" = "blue")) +
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????", color = "") # etiquetas de los ejes y de la leyenda
+```
+
+# Ajuste de un ARIMA(1,1,0) — sin memoria del error (q = 0)
+
+```{r,echo=TRUE}
+fit_anual <- tenerife_anual |> # partimos de la serie anual
+  model(ARIMA(tmed ~ pdq(1, 1, 0))) # ARIMA(1,1,0) fijado a mano para tmed
+
+report(fit_anual) # coeficientes y medidas de ajuste del modelo
+```
+
+(1+???? B)(1-B)y_n = \varepsilon_n
+
+\big[1-???? B-???? B^2\big]y_n = \varepsilon_n
+
+y_n = ???? y_{n-1} + ???? y_{n-2} + \varepsilon_n
+
+# Modelos ARIMA con estacionalidad
+
+## Cálculo del modelo e interpretación
+
+```{r,echo=TRUE}
+fit_tenerife <- tenerife20 |> # partimos de la serie de los últimos 20 años
+  model(ARIMA(tmed)) # búsqueda automática del mejor ARIMA
+
+report(fit_tenerife) # coeficientes y medidas de ajuste del modelo
+```
+
+- $\phi(B)=????$.
+
+- $(1-B)^d=????$
+
+- $\theta(B)=????$
+
+- $\Phi(B^{m})=????$
+
+- $(1-B^{m})^D=????$
+
+- $\Theta(B^{m})=????$
+
+- $c=????$
+
+## Diagnóstico de residuos
+
+```{r,echo=TRUE}
+residuos_tenerife <- residuals(fit_tenerife) # extraemos los residuos del modelo ajustado en Tenerife 
+
+residuos_tenerife |> # partimos de la tabla de residuos
+  ggplot(aes(x = fecha, y = .resid)) + # el residuo frente al mes
+  geom_line() + # lo dibujamos como línea
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") + # referencia en el cero colo línea horizontal
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????") # etiquetas de los ejes
+
+aedv_tests_residuos(residuos_tenerife$.resid, residuos_tenerife$fecha) |> # los 4 tests a partir de los residuos y las fechas 
+  aedv_tabla_tests("????") # tabla coloreada con el título indicado
+```
+
+## Predicción con intervalos de confianza
+
+```{r,echo=TRUE}
+prediccion_tenerife <- fit_tenerife |> # partimos del modelo ajustado en Tenerife 
+  forecast(h = "2 years") # predicción a 2 años
+
+aedv_dibujar_prediccion(prediccion_tenerife, # la predicción
+                        tenerife |> filter(fecha > max(fecha) - 60), # la serie observada: los últimos 60 meses
+                        fit_tenerife) + # el modelo ajustado, para dibujar el ajuste
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????") # etiquetas de los ejes
+```
+
+# Predicción combinando STL y ARIMA
+
+## ARIMA directo
+
+```{r,echo=TRUE}
+resultado_tenerife_arima <- aedv_prediccion_arima(tenerife_anual, h = "10 years") # ARIMA sobre datos anuales de Tenerife a 10 años vista.
+
+aedv_dibujar_arima(resultado_tenerife_arima, # el resultado de la predicción obtenido 
+                   titulo = "????", # título del gráfico
+                   y_lab = "????") # etiqueta del eje y
+```
+
+## Predicción STL + ARIMA
+
+```{r,echo=TRUE}
+resultado_tenerife_stl <- aedv_prediccion_stl_arima(tenerife_anual, h = 10) # STL + ARIMA sobre datos anuales de Tenerife a 10 años vista
+
+aedv_dibujar_stl_arima(resultado_tenerife_stl, # el resultado de la predicción
+                       titulo = "????", # título del gráfico
+                       y_lab = "????") # etiqueta del eje y
+```
+
+# Relleno de huecos y datos anómalos
+
+## La serie de Las Palmas de los últimos 20 años
+
+```{r,echo=TRUE}
+laspalmas20 <- AEMET |> # partimos de la tabla de temperaturas
+  filter(provincia_ine == "Las Palmas") |> # solo la provincia de Las Palmas
+  select(tmed) |> # nos quedamos con la temperatura media
+  filter(fecha > max(fecha) - 240) # los últimos 240 meses: 20 años
+
+laspalmas20 |> # partimos de la serie de Las Palmas
+  filter(is.na(tmed)) # los meses sin dato: los que hay que rellenar
+```
+
+## Relleno de los huecos con un modelo ARIMA
+
+```{r,echo=TRUE}
+laspalmas20_rellena <- laspalmas20 |> # partimos de la serie mensual con huecos de los últimos 20 años 
+  model(ARIMA(tmed)) |> # ajustamos un ARIMA a la temperatura media 
+  interpolate(laspalmas20) # rellenamos los NA de la serie original con el modelo
+
+laspalmas20_rellena |> # partimos de la serie rellenada
+  autoplot(tmed) + # dibujamos la temperatura media ya sin huecos
+  labs(title = "????", # título del gráfico
+       subtitle = "????", # subtítulo del gráfico
+       x = "", y = "????") # etiquetas de los ejes
+```
+
+## Aplicación de STL a la serie interpolada
+
+```{r,echo=TRUE}
+laspalmas20_rellena |> # partimos de la serie rellenada
+  model(STL(tmed ~ season(period = 12), robust = TRUE)) |> # STL: tmed con estacionalidad de periodo 12 meses
+  components() |> # tendencia, estacionalidad y remainder
+  autoplot() + # un panel por componente
+  labs(title = "????", # título del gráfico
+       subtitle = "????") # subtítulo del gráfico
+```
+
+# Preguntas
+
+## ¿Qué calcula el siguiente código? ¿Qué interés tiene ejecutarlo antes de empezar a analizar las series?
+
+```{verbatim,echo=TRUE}
+AEMET |>
+  as_tibble() |>
+  group_by(provincia_ine) |>
+  summarise(n_NA = sum(is.na(tmed))) |>
+  filter(n_NA > 0) |>
+  print(n = Inf)
+```
+
+**Respuesta**: Las provincias con huecos en las tmed. Ver la falta de datos en la serie.
+
+## ¿Qué indican los argumentos `index` y `key` de `as_tsibble()`? ¿Por qué es imprescindible que el tipo de la variable temporal coincida con la frecuencia real de los datos?
+
+**Respuesta**: Index decide que variable es la del "tiempo", y key es categorica opcional.
+
+## Una tabla `tsibble` tiene más columnas que su correspondiente `tibble`
+
+**Respuesta**: VERDADERO
+
+## ¿Qué hace `fill_gaps()` sobre un `tsibble`? ¿Por qué conviene aplicarlo nada más crear la serie?
+
+**Respuesta**: Para rellenar con NaN y evitar un salto lineal entre ambos horizontes
+
+## ¿Las series con datoa anuales suelen presentar estacionalidad?
+
+**Respuesta**: ????
+
+## ¿Qué representa el gráfico de `gg_season()` ? ¿Qué representa la línea azul horizontal de cada panel de `gg_subseries()`?
+
+**Respuesta**: Representa con colores las fechas, para poder comparar años a lo largo de sus periodos.
+
+## ¿En qué tres componentes descompone STL una serie? ¿Cómo debería comportarse el remainder/error si la descomposición es buena?
+
+**Respuesta**: Tendencia, estacionalidad, error/remainder.
+
+## ¿Qué miden los 4 tests estadísticos que usamos para analizar el remainder/error?
+
+**Respuesta**: Media cero, Ausencia de autocorrelación, Normalidad, Homocedasticidad
+
+## Si el remainder de una descomposición STL no supera alguno de los cuatro tests de diagnóstico, la descomposición no es válida y hay que descartarla
+
+**Respuesta**: FALSO
+
+## En el bucle `for` de predicción, ¿para qué sirve la expresión `ifelse(is.na(y[n-1]), arima[n-1], y[n-1])`?
+
+**Respuesta**: Comprobar que el anterior valor existe para usar arima, si no, usar y.
+
+## ¿Qué significan los órdenes $p$, $d$ y $q$ de un modelo ARIMA(p,d,q)? ¿Por qué al aumentar $d$ la serie va perdiendo su tendencia?
+
+**Respuesta**: Tendencia, estacionalidad, Ruido. Al calcular las derivadas de una serie temporal, ésta va perdiendo su tendencia.
+
+## Escribe la fórmula de $y_n$ en función de los valores anteriores para un modelo ARIMA(1,2,0) sin constante con coeficiente `ar1` $=\phi_1=0.5$
+
+**Respuesta**: ????
+
+## ¿En que se basa como se hace la predicción hacia el futuro con el modelo ARIMA?
+
+**Respuesta**: aedv_prediccion_arima
+
+## ¿Cuando imprimimos el resultado del cálculo automático de un modelo ARIMA, como identificamos si ha detectado estacionalidad en la serie? 
+
+**Respuesta**: Con las osilaciones.
+
+## Interpreta la frase: **Predecimos, no porque podamos conocer el futuro sino porque tenemos que tomar decisiones antes de que el futuro sea conocido.**
+
+**Respuesta**: ????
+
+## Cuanto más pequeño es el valor de `sigma^2` que devuelve el modelo ARIMA más pequeños son los intervalos de confianza de la predicción 
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## Si el remainder/error supera con éxito los cuatro tests de diagnóstico significa que el remainder/error es muy pequeño y que el valor del modelo está muy cerca del valor real. 
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+## ¿Qué le pasa a los intervalos de confianza de la predicción del modelo ARIMA si el error no supera los tests de ruido blanco con distribución normal? 
+
+**Respuesta**: ???? 
+
+## ¿Qué diferencia hay entre ARIMA solo y  STL + ARIMA? 
+
+**Respuesta**: ????
+
+## ¿En que casos se usa STL + ARIMA en lugar de ARIMA solo ?
+
+**Respuesta**: ????
+
+## ¿En STL + ARIMA, ¿como se predice la estacionalidad? 
+
+**Respuesta**: ????
+
+## ¿Cuando tiene interés aplicar la transformada log antes de aplicar ARIMA? 
+
+**Respuesta**: ????
+
+## ¿Por qué el relleno de huecos con un modelo ARIMA (`interpolate()`) suele dar mejor resultado que la interpolación lineal (`na.approx()`) en una serie con estacionalidad?
+
+**Respuesta**: ????
+
+## Los valores con los que se rellenan los huecos de una serie pueden tratarse en el análisis igual que los datos observados
+
+**Respuesta**: ???? (VERDADERO/FALSO)
+
+# Ejercicio final: renta media en Canarias
+
+> En este ejercicio no se suministran los códigos de ayuda. El alumno debe ser capaz de desarrollar el código completo a partir de las indicaciones
+
+## Lectura de los indicadores y serie de la renta media en Canarias
+
+```{r,echo=TRUE}
+INE <- readRDS("INE_ICV_CCAA_indicadores.rds") |> # lectura de los indicadores del INE
+  as_tibble() # lo pasamos a tibble inicialmente 
+INE
+```
+
+## Predicción ARIMA sobre el logaritmo y diagnóstico
+
+```{r}
+# Filtrar la renta media de Canarias y construir el tsibble
+renta <- INE |>
+  filter(indicador == "Renta media", ccaa == "Canarias") |>
+  select(año, renta = value) |>
+  as_tsibble(index = año)
+renta
+```
+
+```{r}
+# Ajustar ARIMA automático sobre el logaritmo de la renta
+fit_renta <- renta |>
+  model(ARIMA(log(renta)))
+report(fit_renta)
+```
+
+```{r}
+# Predicción a 5 años con intervalos de confianza
+prediccion_renta <- fit_renta |> forecast(h = "5 years")
+
+aedv_dibujar_prediccion(prediccion_renta, renta, fit_renta) +
+  labs(title = "Predicción ARIMA de la renta media en Canarias (log)",
+       subtitle = "Horizonte 5 años con intervalos al 95%",
+       x = "", y = "Euros")
+```
+
+```{r}
+# Residuos y diagnóstico
+residuos_renta <- residuals(fit_renta)
+
+residuos_renta |>
+  ggplot(aes(x = año, y = .resid)) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  labs(title = "Residuos del ARIMA sobre log(renta)",
+       subtitle = "Renta media Canarias",
+       x = "", y = "Residuo")
+
+aedv_tests_residuos(residuos_renta$.resid, residuos_renta$año) |>
+  aedv_tabla_tests("Diagnóstico de los residuos del ARIMA(log(renta))")
+```
+
+## Predicción STL + ARIMA
+
+```{r}
+# Predicción combinando STL y ARIMA a 5 años
+resultado_renta_stl <- aedv_prediccion_stl_arima(renta, h = 5)
+
+aedv_dibujar_stl_arima(resultado_renta_stl,
+                       titulo = "Predicción STL + ARIMA de la renta media en Canarias",
+                       y_lab = "Euros")
+```
+

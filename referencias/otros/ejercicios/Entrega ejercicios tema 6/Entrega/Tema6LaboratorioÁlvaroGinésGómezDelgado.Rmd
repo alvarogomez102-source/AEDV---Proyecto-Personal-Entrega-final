@@ -1,0 +1,785 @@
+---
+title: "Ejercicios del Tema 6 para realizar en el laboratorio/aula: visualización dinámica de datos"
+output:
+  html_document:
+    number_sections: true
+---
+
+<style>
+h1.title { font-size: 26px; font-weight: bold; }
+h1 { font-size: 22px; font-weight: bold; }
+h2 { font-size: 18px; font-weight: bold; }
+h3 { font-size: 16px; font-weight: bold; }
+body { font-size: 14px;}
+p { font-size: 14px; margin-bottom: 10px; }
+blockquote { background-color: #EEF4FB; border-left: 4px solid #2971B0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+/* Tablas anchas: envolver el chunk en <div class="tabla-scroll"> ... </div> para verlas completas con scroll horizontal */
+.tabla-scroll { overflow-x: auto; }
+.tabla-scroll table { width: auto; min-width: 100%; }
+.tabla-scroll table td, .tabla-scroll table th { white-space: nowrap; }
+</style>
+
+Fecha última actualización : `r format(Sys.Date(), '%B %d, %Y')`.
+
+```{r, echo = FALSE}
+# Opciones para los chunks
+knitr::opts_chunk$set(
+  warning = FALSE,
+  message = FALSE,
+  echo = TRUE
+)
+```
+
+```{r, echo = FALSE,message = FALSE,warning = FALSE}
+# Instalación/carga librerías utilizadas
+if (!require(plotly)) install.packages('plotly')
+library(plotly) # gráficos interactivos (ggplotly y plot_ly)
+if (!require(highcharter)) install.packages('highcharter')
+library(highcharter) # gráficos interactivos con Highcharts (hchart)
+if (!require(gifski)) install.packages('gifski')
+library(gifski) # motor que genera los GIF de gganimate
+if (!require(gganimate)) install.packages('gganimate')
+library(gganimate) # animaciones como una capa más de ggplot2
+if (!require(Polychrome)) install.packages('Polychrome')
+library(Polychrome) # paletas con muchos colores distinguibles
+if (!require(sf)) install.packages('sf')
+library(sf) # datos geográficos: lectura del geojson de las comunidades
+if (!require(leaflet)) install.packages('leaflet')
+library(leaflet) # mapas interactivos
+if (!require(DT)) install.packages('DT')
+library(DT) # tablas interactivas (DataTables)
+if (!require(urca)) install.packages('urca')
+library(urca) # contrastes de raíz unitaria, los usa ARIMA() para elegir el nº de derivadas
+if (!require(fpp3)) install.packages('fpp3')
+library(fpp3) # series temporales: tsibble, feasts (STL) y fable (ARIMA)
+if (!require(tidyverse)) install.packages('tidyverse')
+library(tidyverse) # manipulación de datos y ggplot2
+
+# funciones auxiliares del curso (aedv_...), en la misma carpeta que este documento
+source("utilidades.R")
+```
+
+```{r,echo=FALSE}
+# asociamos funciones a determinadas librerías para asegurar que se usan las funciones
+# que queremos y evitar posibles errores al poder existir el mismo nombre de función en
+# varias librerías pero con funcionamientos distintos
+filter <- dplyr::filter # Filtra filas según condiciones
+select <- dplyr::select # Selecciona columnas
+mutate <- dplyr::mutate # Crea o modifica columnas
+arrange <- dplyr::arrange # Ordena filas
+group_by <- dplyr::group_by # Agrupa datos
+summarise <- dplyr::summarise # Resume variables (por ejemplo, con medias, conteos)
+summarize <- dplyr::summarize # Lo mismo que summarise
+rename <- dplyr::rename # Cambia nombres de columnas
+distinct <- dplyr::distinct # Elimina filas duplicadas
+slice<- dplyr::slice # Selecciona filas por posición
+relocate<- dplyr::relocate # Reordena columnas
+count <- dplyr::count # Cuenta registros por grupo
+layout <- plotly::layout # Títulos, ejes y leyenda de un gráfico de plotly
+```
+
+# Descripción del dataset
+
+# Lectura y preprocesado de los datos
+
+```{r,echo=TRUE}
+VAB <- readRDS("eurostat_VAB_sector.rds") |> # lectura del dataset de Eurostat
+  as_tibble() |> # lo pasamos a tibble
+  mutate(año = year(time), # el año de la fecha (siempre 1 de enero)
+         geo = str_remove(geo, paste0("^", code, " ")), # quitamos el código que algunos nombres llevan delante
+         geo = case_when(code == "ES" ~ "España", # nombre de España en español
+                         code == "EU27_2020" ~ "UE-27", # nombre corto del agregado europeo
+                         .default = geo)) |> # el resto de nombres no cambia
+  select(nuts, code, geo, año, sector, vab, population, vab_per_capita) # columnas que usaremos
+
+VAB # la tabla completa, punto de partida de los ejercicios
+```
+
+```{r,echo=TRUE}
+ccaa <- VAB |> # partimos de la tabla completa
+  filter(nuts == 2, substr(code, 1, 2) == "ES") # regiones NUTS 2 de España: las comunidades autónomas
+
+ccaa |> distinct(code, geo) |> print(n = 19) # las 19 comunidades y ciudades autónomas
+```
+
+```{r,echo=TRUE}
+islas <- VAB |> # partimos de la tabla completa
+  filter(nuts == 3, substr(code, 1, 4) == "ES70") # regiones NUTS 3 de Canarias: las islas
+
+islas |> distinct(code, geo) # las 7 islas
+```
+
+```{r,echo=TRUE}
+regiones <- VAB |> # partimos de la tabla completa
+  filter(nuts == 2) |> # regiones NUTS 2 de toda Europa
+  mutate(pais = substr(code, 1, 2)) # código del país: los dos primeros caracteres de code
+
+regiones # regiones NUTS 2 de Europa
+```
+
+# Estructura sectorial de las comunidades autónomas
+
+## Diagramas de barras interactivos
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb <- ccaa |> # partimos de las comunidades autónomas
+  filter(año == 2023, sector != "Total") |> # año 2023, sin la fila del Total
+  group_by(geo) |> # un grupo por comunidad
+  mutate(total = sum(vab_per_capita)) |> # VAB por habitante de la comunidad: suma de sus sectores
+  ungroup() |> # deshacemos el agrupamiento
+  arrange(total) |> # de menor a mayor VAB por habitante
+  mutate(geo = factor(geo, levels = unique(geo))) # la comunidad como factor, con los niveles en el orden actual de las filas
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+set.seed(42) # reproducibilidad: createPalette es aleatorio
+paleta_sectores <- as.character(Polychrome::createPalette(10, seedcolors = c("#8DD3C7", "#FB8072", "#80B1D3"))) # 10 colores, uno por sector
+
+p <- tb |> # partimos de la tabla ordenada
+  ggplot(aes(x = geo, y = vab_per_capita, fill = sector)) + # comunidad, VAB por habitante y un color por sector
+  geom_col() + # barras apiladas (comportamiento por defecto)
+  coord_flip() + # barras horizontales
+  scale_fill_manual(values = paleta_sectores) + # los colores de paleta_sectores, uno por sector
+  labs(x = "", y = "VAB por habitante (euros)", fill = "Sector", # sin título en el eje de las comunidades
+       title = "VAB por habitante y sector en las CCAA (2023)") + # qué muestra el gráfico
+  theme_bw(base_size = 12) # tema formato gráfico y tamaño letra
+
+ggplotly(p) # versión interactiva
+```
+
+## Gráficos circulares interactivos
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_canarias <- ccaa |> # partimos de las comunidades autónomas
+  filter(code == "ES70", año == 2023, sector != "Total") # Canarias en 2023, sin el Total
+
+tb_canarias
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+tb_canarias |> # partimos de los sectores de Canarias
+  plot_ly(
+    labels = ~sector, # un sector del círculo por cada sector de actividad
+    values = ~vab, # tamaño: el VAB del sector
+    textinfo = 'label+percent', # nombre y porcentaje dentro de cada sector
+    insidetextorientation = 'radial' # texto orientado según el radio
+  ) |>
+  add_pie() |> # gráfico circular
+  hide_legend() |> # sin leyenda: el nombre ya está en cada sector
+  layout(title = "Reparto del VAB de Canarias por sectores (2023)") # título del gráfico
+```
+
+## Gráficos de donuts interactivos
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_espana <- VAB |> # partimos de la tabla completa
+  filter(code == "ES", año == 2023, sector != "Total") # España en 2023, sin el Total
+
+tb_espana
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+tb_espana |> # partimos de los sectores de España
+  plot_ly(
+    labels = ~sector, # un sector del donut por cada sector de actividad
+    values = ~vab, # tamaño: el VAB del sector
+    textinfo = 'label+percent', # nombre y porcentaje dentro de cada sector
+    insidetextorientation = 'radial' # texto orientado según el radio
+  ) |>
+  add_pie(hole = 0.4) |> # donut: agujero central del 40 % del radio
+  hide_legend() |> # sin leyenda: el nombre ya está en cada sector
+  layout(title = "Reparto del VAB de España por sectores (2023)") # título del gráfico
+```
+
+# Distribución del VAB por habitante en las regiones europeas
+
+## Diagramas de cajas interactivos
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb <- regiones |> # partimos de las regiones NUTS 2 de Europa
+  filter(año == 2023, sector == "Total", # año 2023 y VAB total de la región
+         pais %in% c("DE", "ES", "FR", "IT", "PL", "PT")) |> # los seis países
+  left_join(VAB |> filter(nuts == 0) |> distinct(pais = code, nombre_pais = geo), by = "pais") # nombre del país
+
+tb
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{R,echo=TRUE}
+p <- tb |> # partimos de las regiones de los seis países
+  ggplot(aes(x = nombre_pais, y = vab_per_capita, # país y VAB por habitante
+             text = paste("Región: ", nombre_pais, # texto del cuadro emergente: nombre de la región...
+                          "<br>VAB por habitante: ", round(vab_per_capita), "euros"))) + # ...y su VAB por habitante
+  geom_boxplot(aes(fill = pais), outlier.shape = NA) + # cajas con un color por país, sin marcar aparte los atípicos
+  geom_jitter(aes(colour = code == "ES70"), # Canarias (ES70) con un color distinto
+              shape = 16, position = position_jitter(0.2)) + # una región por punto, dispersas en horizontal
+  scale_colour_manual(values = c("FALSE" = "black", "TRUE" = "red")) + # Canarias en rojo, el resto en negro
+  labs(x = "", y = "VAB por habitante (euros)", # sin título en el eje de los países
+       title = "VAB por habitante de las regiones NUTS 2 (2023") + # qué muestra el gráfico
+  theme_bw(base_size = 12) + # tema formato gráfico y tamaño letra
+  theme(legend.position = "none") # sin leyenda: el país ya está en el eje x
+
+ggplotly(p, tooltip = "text") |> # versión interactiva con el texto preparado
+  aedv_ocultar_atipicos_cajas() # cada región atípica, una sola vez
+```
+
+## Diagramas de dispersión interactivos
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_dispersion <- regiones |> # partimos de las regiones NUTS 2 de Europa
+  filter(año == 2023, sector %in% c("Comercio y turismo", "Industria", "Total")) |> # 2023 y los tres sectores
+  select(code, geo, pais, sector, vab_per_capita) |> # solo las columnas que necesitamos
+  pivot_wider(names_from = sector, values_from = vab_per_capita) |> # una columna por sector, con su VAB por habitante
+  select(code, geo, pais, turismo = `Comercio y turismo`, industria = Industria, total = Total) |> # las columnas de los tres sectores, renombradas sin espacios
+  left_join(VAB |> filter(nuts == 0) |> distinct(pais = code, nombre_pais = geo), by = "pais") |> # nombre del país
+  mutate(pct_turismo = 100 * turismo / total, # % del VAB de la región que viene del comercio y turismo
+         pct_industria = 100 * industria / total, # % del VAB de la región que viene de la industria
+         grupo = if_else(pais == "ES", "España", "Resto de Europa")) # regiones españolas frente al resto
+
+tb_dispersion
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+p1 <- tb_dispersion |> # partimos de la tabla de las regiones
+  ggplot(aes(x = pct_turismo, y = turismo, color = grupo, # % de comercio y turismo, VAB por habitante, color por grupo
+             text = paste(geo, # texto del cuadro emergente: nombre de la región...
+                          "<br>País: ", nombre_pais, # ...el nombre del país...
+                          "<br>Comercio y turismo: ", round(pct_turismo, 1), "%", # ...el porcentaje...
+                          "<br>VAB por habitante: ", round(turismo), "euros"))) + # ...y el VAB por habitante
+  geom_point() + # un punto por región
+  scale_y_continuous(transform = "log2") + # eje y logarítmico
+  labs(x = "% de VAB en comercio y turismo", y = "VAB por habitante (euros, escala log.)", color = "", # títulos de los ejes, sin título en la leyenda
+       title = "Comercio y turismo frente a VAB por habitante (2023)") + # qué muestra el gráfico
+  theme_bw(base_size = 12) # tema formato gráfico y tamaño letra
+
+ggplotly(p1, tooltip = "text") # versión interactiva con el texto preparado
+```
+
+## Combinando gráficos interactivos con `subplot`
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+p2 <- tb_dispersion |> # partimos de la misma tabla
+  ggplot(aes(x = pct_industria, y = industria, color = grupo, # % de la industria, VAB por habitante, color por grupo
+             text = paste(geo, # texto del cuadro emergente: nombre de la región...
+                          "<br>País: ", nombre_pais, # ...el nombre del país...
+                          "<br>Industria: ", round(pct_industria, 1), "%", # ...el porcentaje...
+                          "<br>VAB por habitante: ", round(industria), "euros"))) + # ...y el VAB por habitante
+  geom_point() + # un punto por región
+  scale_y_continuous(transform = "log2") + # eje y logarítmico
+  labs(x = "% de VAB en industria", y = "VAB por habitante (euros, escala log.)", # títulos de los ejes
+       title = "Comercio y turismo (izq.) e industria (der.) frente a VAB por habitante (2023)") + # título de la figura combinada
+  theme_bw(base_size = 12) + # tema formato gráfico y tamaño letra
+  theme(legend.position = "none") # sin leyenda: ya la tiene el otro gráfico
+
+subplot(ggplotly(p1, tooltip = "text"), ggplotly(p2, tooltip = "text"), # los dos gráficos interactivos
+        nrows = 1, shareY = TRUE, titleX = TRUE) # en una fila, con el eje y compartido
+```
+
+# Gráficos interactivos con `highcharter`
+
+## Diagramas de barras con `hchart`
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_islas <- islas |> # partimos de las islas
+  filter(año == 2023, sector == "Total") |> # año 2023 y VAB total de la isla
+  mutate(vab_per_capita = round(vab_per_capita)) |> # VAB por habitante redondeado a euros
+  arrange(desc(vab_per_capita)) # de mayor a menor VAB por habitante
+
+tb_islas
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+tb_islas |> # partimos de la tabla de las islas
+  hchart("column", hcaes(x = geo, y = vab_per_capita), name = "VAB por habitante") |> # barras verticales: una por isla, con su VAB por habitante
+  hc_title(text = "VAB por habitante de las islas Canarias (2023)") |> # título
+  hc_xAxis(title = list(text = "")) |> # sin título en el eje x
+  hc_yAxis(title = list(text = "Euros por habitante")) # título del eje y
+```
+
+## Diagramas de dispersión con `hchart`
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_hc <- tb_dispersion |> # partimos de la tabla del diagrama de dispersión
+  filter(pais %in% c("DE", "ES", "FR", "IT", "PL", "PT")) |> # los seis países
+  mutate(pct_industria = round(pct_industria, 1), # % de la industria con un decimal
+         total = round(industria)) # VAB por habitante redondeado a euros
+
+tb_hc
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+tb_hc |> # partimos de las regiones de los seis países
+  hchart("scatter", hcaes(x = pct_industria, y = industria, group = pais)) |> # dispersión: % de la industria, VAB por habitante y una serie por país
+  hc_title(text = "Peso de la industria y VAB por habitante de las regiones (2023)") |> # título
+  hc_xAxis(title = list(text = "% del VAB en industria")) |> # título del eje x
+  hc_yAxis(title = list(text = "VAB por habitante (euros)")) |> # título del eje y
+  hc_tooltip(pointFormat = "{point.geo}: {point.x} % industria, {point.y} euros/hab.") # cuadro emergente: nombre de la región, % de la industria y VAB por habitante
+```
+
+# Evolución del VAB a lo largo de los años
+
+## Gráficos de línea interactivos
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_evolucion <- VAB |> # partimos de la tabla completa
+  filter(sector == "Total", code %in% c("ES70", "ES", "EU27_2020")) # VAB total de Canarias, España y la UE-27
+
+tb_evolucion
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{R,echo=TRUE}
+p <- tb_evolucion |> # partimos de las tres series
+  ggplot(aes(x = año, y = vab_per_capita, color = geo)) + # año, VAB por habitante y un color por territorio
+  geom_line() + # una línea por territorio
+  labs(x = "", y = "VAB por habitante (euros)", color = "", # sin título en el eje x ni en la leyenda
+       title = "VAB por habitante de Canarias, España, EU-27 (2000-2024)") + # qué muestra el gráfico
+  theme_bw(base_size = 12) # tema formato gráfico y tamaño letra
+
+ggplotly(p) |> # versión interactiva
+  layout(hovermode = "x unified") # un solo cuadro emergente con las tres series del año
+```
+
+## Gráficos de área
+
+<u>Procesamiento de la tabla</u>:
+
+```{R,echo=TRUE}
+tb_area <- ccaa |> # partimos de las comunidades autónomas
+  filter(code == "ES70", sector != "Total") |> # Canarias, sin el Total
+  group_by(año) |> # un grupo por año
+  mutate(porcentaje = 100 * vab / sum(vab)) |> # % del VAB del año que aporta cada sector
+  ungroup() # deshacemos el agrupamiento
+
+tb_area
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+p <- tb_area |> # partimos de los porcentajes por año y sector
+  ggplot(aes(x = año, y = porcentaje, fill = sector)) + # año, porcentaje y un color por sector
+  geom_col(width = 1) + # barras apiladas y pegadas: aspecto de área
+  scale_fill_manual(values = paleta_sectores) + # los colores de paleta_sectores, uno por sector
+  labs(x = "", y = "% del VAB de Canarias", fill = "Sector", # sin título en el eje x
+       title = "Peso de cada sector en el VAB de Canarias (2000-2024)") + # qué muestra el gráfico
+  theme_bw(base_size = 12) # tema formato gráfico y tamaño letra
+
+ggplotly(p) # versión interactiva
+```
+
+## Mapas de calor interactivos
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_calor <- ccaa |> # partimos de las comunidades autónomas
+  filter(año == 2023, sector != "Total") |> # año 2023, sin el Total
+  group_by(geo) |> # un grupo por comunidad
+  mutate(porcentaje = 100 * vab / sum(vab)) |> # % del VAB de la comunidad que aporta cada sector
+  group_by(sector) |> # ahora un grupo por sector
+  mutate(color = (porcentaje - min(porcentaje)) / (max(porcentaje) - min(porcentaje))) |> # normalizamos el color dentro de cada sector usando el porcentaje
+  ungroup() # deshacemos el agrupamiento
+
+tb_calor
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+p <- tb_calor |> # partimos de la tabla de porcentajes
+  ggplot(aes(x = sector, y = geo, fill = color, # sector, comunidad y color normalizado
+             text = paste(geo, "<br>", sector, ": ", round(porcentaje, 1), "%"))) + # comunidad, sector y porcentaje
+  geom_tile(color = "grey80") + # una celda por comunidad y sector
+  geom_text(aes(label = round(porcentaje, 1)), size = 2.5) + # porcentaje real dentro de la celda
+  scale_fill_gradient(low = "white", high = "steelblue") + # de blanco (mínimo) a azul (máximo)
+  labs(x = "", y = "", # sin títulos de ejes
+       title = "% del VAB de cada CCAA por sector (2023), color por") + # qué muestra el gráfico
+  theme_bw(base_size = 11) + # tema formato gráfico y tamaño letra
+  theme(axis.text.x = element_text(angle = 30, hjust = 1), legend.position = "none") # ticks inclinados y sin leyenda
+
+ggplotly(p, tooltip = "text") # versión interactiva con el texto preparado
+```
+
+# Representación interactiva de una predicción
+
+## La serie del VAB del comercio y turismo en Canarias
+
+```{r,echo=TRUE}
+turismo_canarias <- ccaa |> # partimos de las comunidades autónomas
+  filter(code == "ES70", sector == "Comercio y turismo") |> # Canarias, sector del comercio y turismo
+  select(año, vab) |> # el año y el VAB en millones de euros
+  as_tsibble(index = año) # tsibble anual
+
+turismo_canarias
+```
+
+## Predicción ARIMA interactiva
+
+```{r,echo=TRUE}
+resultado_arima <- aedv_prediccion_arima(turismo_canarias, h = 5) # ARIMA automático de turismo_canarias y predicción a 5 años
+
+resultado_arima |> slice(c(1:5, (n()-4):n())) # las 5 primeras y las 5 últimas filas
+```
+
+```{r,echo=TRUE}
+aedv_modelo(resultado_arima) # modelo ARIMA elegido y sus coeficientes
+```
+
+```{r,echo=TRUE}
+aedv_dibujar_arima_dinamico(resultado_arima, # el resultado de la predicción
+                            titulo = "Predicción ARIMA del VAB del comercio y turismo en Canarias", # título del gráfico
+                            y_lab = "Millones de euros") # etiqueta del eje y
+```
+
+## Predicción STL + ARIMA interactiva
+
+```{r,echo=TRUE}
+resultado_stl <- aedv_prediccion_stl_arima(turismo_canarias, h = 5) # STL + ARIMA de turismo_canarias y predicción a 5 años
+
+resultado_stl |> slice(c(1:5, (n()-4):n())) # las 5 primeras y las 5 últimas filas
+```
+
+```{r,echo=TRUE}
+aedv_dibujar_stl_arima_dinamico(resultado_stl, # el resultado de la predicción
+                                titulo = "Predicción SLT + ARIMA del VAB del comercio y turismo en Canarias", # título del gráfico
+                                  y_lab = "Millones de euros") # etiqueta del eje y
+```
+
+# Mapas coropléticos
+
+```{r,echo=TRUE}
+geo_ccaa <- st_read("ccaa.geojson", quiet = TRUE) |> # geometría de las comunidades autónomas
+  st_transform(4326) |> # longitud y latitud, el sistema de coordenadas de leaflet
+  select(code = nuts2.code) # solo el código NUTS 2 (la geometría se conserva siempre)
+
+geo_ccaa
+```
+
+## Mapa coroplético del VAB por habitante
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+geo_vab <- geo_ccaa |> # partimos de la geometría
+  left_join(ccaa |> # le unimos los datos de las comunidades...
+              filter(año == 2023, sector == "Total") |> # ...en 2023 (fila del Total)...
+              select(code, geo, vab_per_capita), # ...código, nombre región  y VAB por habitante
+            by = "code") # columna común: el código NUTS 2
+
+geo_vab
+```
+
+<u>Procesamiento del mapa</u>:
+
+```{r,echo=TRUE}
+etiquetas <- paste("<strong>", geo_vab$geo, "</strong><br>VAB por habitante:", round(geo_vab$vab_per_capita), "euros") |> # nombre de la comunidad y su VAB por habitante
+  lapply(htmltools::HTML) # el texto se interpreta como HTML
+pal <- colorNumeric("YlOrRd", geo_vab$vab_per_capita) # escala de color lineal con el VAB por habitante
+
+geo_vab |> # partimos de la geometría con los datos
+  leaflet() |> # mapa interactivo
+  setView(lng = -5, lat = 39, zoom = 5) |> # vista inicial centrada en España
+  addPolygons(
+    fillColor = ~pal(vab_per_capita), # color de cada comunidad: su VAB por habitante
+    weight = 1, color = "grey30", fillOpacity = 0.7, # borde gris fino y relleno semitransparente
+    highlightOptions = highlightOptions(weight = 3, color = "black", fillOpacity = 0.85, bringToFront = TRUE), # resalte al pasar el ratón
+    label = etiquetas # cuadro emergente: las etiquetas preparadas
+  ) |>
+  addLegend("bottomright", pal = pal, values = ~vab_per_capita, # leyenda de colores del VAB por habitante
+            title = "VAB per cápita", opacity = 0.8) # título de la leyenda
+```
+
+## Mapa coroplético del peso del comercio y turismo
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_turismo <- ccaa |> # partimos de las comunidades autónomas
+  filter(año == 2023, sector %in% c("Comercio y turismo", "Total")) |> # año 2023: comercio y turismo, y Total
+  select(code, geo, sector, vab) |> # código, nombre, sector y VAB
+  pivot_wider(names_from = sector, values_from = vab) |> # una columna por sector, con su VAB
+  mutate(porcentaje = round(100 * `Comercio y turismo` / Total, 1)) # % del VAB que aporta el comercio y turismo
+
+tb_turismo
+```
+
+<u>Procesamiento de la tabla con la geometría</u>:
+
+```{r,echo=TRUE}
+geo_turismo <- geo_ccaa |> # partimos de la geometría
+  left_join(tb_turismo, by = "code") # le unimos los porcentajes de tb_turismo por el código NUTS 2
+
+geo_turismo
+```
+
+<u>Procesamiento del mapa</u>:
+
+```{r,echo=TRUE}
+etiquetas <- paste("<strong>", geo_turismo$geo, "</strong><br>Comercio y turismo:", geo_turismo$porcentaje, "% del VAB") |> # nombre de la comunidad y su porcentaje
+  lapply(htmltools::HTML) # el texto se interpreta como HTML
+
+aedv_mapa_coropletico(geo_turismo, geo_turismo$porcentaje, etiquetas, "% del VAB", # geometría, porcentajes, etiquetas y título de la leyenda
+                      lng = -5, lat = 39, zoom = 5) # vista inicial centrada en España
+```
+
+# Gráficos animados
+
+## Diagrama de barras animado con `plotly`
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_animada <- ccaa |> # partimos de las comunidades autónomas
+  filter(sector == "Total") |> # VAB total de la comunidad
+  arrange(año, vab_per_capita) |> # por año y, dentro de cada año, por VAB por habitante
+  mutate(geo = factor(geo, levels = geo[año == 2023]), # orden fijo: el de 2023, de menor a mayor
+         color = if_else(code == "ES70", "firebrick", "steelblue")) |> # Canarias en rojo, el resto en azul
+  arrange(año, geo) # por año y por comunidad: el mismo orden de filas en todos los fotogramas
+
+tb_animada
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+tb_animada |> # partimos de la tabla con el orden fijo
+  plot_ly(
+    x = ~vab_per_capita, # VAB por habitante en el eje x
+    y = ~geo, # una barra por comunidad
+    frame = ~año, # un fotograma por año
+    type = "bar", # diagrama de barras
+    orientation = "h", # barras horizontales
+    marker = list(color = ~color), # color de cada barra: Canarias en rojo
+    height = 600 # más alto que por defecto: hay 19 comunidades
+  ) |>
+  layout(title = "Comercio y turismo y VAB por habitante de las CCAA, año a año", # título del gráfico
+         xaxis = list(title = "VAB por habitante (euros)", range = c(0, 45000)), # título del eje x y escala fija desde 0
+         yaxis = list(title = "", categoryorder = "array", categoryarray = levels(tb_animada$geo))) # sin título en el eje y, orden fijo dado por los niveles de geo
+```
+
+## Gráfico de líneas animado con `gganimate`
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_turismo <- VAB |> # partimos de la tabla completa
+  filter(code %in% c("ES70", "ES"), sector %in% c("Comercio y turismo", "Total")) |> # Canarias y España, dos sectores
+  select(geo, año, sector, vab) |> # solo las columnas que necesitamos
+  pivot_wider(names_from = sector, values_from = vab) |> # una columna por sector
+  mutate(porcentaje = 100 * `Comercio y turismo` / Total) # % del VAB que aporta el comercio y turismo
+
+tb_turismo
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+p <- tb_turismo |> # partimos de los porcentajes de los dos territorios
+  ggplot(aes(x = año, y = porcentaje, color = geo)) + # año, porcentaje y un color por territorio
+  geom_line(linewidth = 1) + # una línea por territorio
+  geom_point() + # el punto del último año revelado
+  labs(x = "", y = "% del VAB en comercio y turismo", color = "", # sin título en el eje x ni en la leyenda
+       title = "Peso del comercio y turismo en el VAB") + # qué muestra el gráfico
+  theme_bw(base_size = 14) + # tema formato gráfico y tamaño letra
+  transition_reveal(año) # anima revelando año a año
+
+animate(p, fps = 10, end_pause = 40) # generamos el GIF
+```
+
+## Diagrama de dispersión animado con `plotly`
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_burbujas <- ccaa |> # partimos de las comunidades autónomas
+  filter(sector %in% c("Comercio y turismo", "Total")) |> # los dos sectores
+  select(geo, año, population, sector, vab_per_capita) |> # solo las columnas que necesitamos
+  pivot_wider(names_from = sector, values_from = vab_per_capita) |> # una columna por sector
+  mutate(porcentaje = 100 * `Comercio y turismo` / Total) |> # % del VAB que aporta el comercio y turismo
+  arrange(año, geo) # por año y por comunidad: orden temporal para la animación
+
+tb_burbujas
+```
+
+<u>Procesamiento del gráfico</u>:
+
+```{r,echo=TRUE}
+tb_burbujas |> # partimos de la tabla de las comunidades
+  plot_ly(
+    x = ~porcentaje, # % del comercio y turismo en el eje x
+    y = ~`Comercio y turismo`, # VAB por habitante en el eje y
+    color = ~geo, # un color por comunidad
+    size = ~population, # tamaño del círculo: la población
+    sizes = c(20, 800), # tamaño mínimo y máximo de los círculos
+    frame = ~año, # un fotograma por año
+    text = ~geo, # nombre de la comunidad en el cuadro emergente
+    hoverinfo = "text", # el cuadro emergente muestra solo ese texto
+    type = "scatter", # diagrama de dispersión...
+    mode = "markers" # ...solo con puntos
+  ) |>
+  layout(title = "Evolución del comercio y turismo vs VAB por habitante por CCAA (2000-2023)", # título del gráfico
+         xaxis = list(title = "% del VAB en comercio y turismo"), # título del eje x
+         yaxis = list(title = "VAB por habitante (euros)")) |> # título del eje y
+  animation_opts(frame = 500) # medio segundo por fotograma
+```
+
+# Visualización dinámica de tablas
+
+## Tablas interactivas con `DT`
+
+<u>Procesamiento de la tabla</u>:
+
+```{r,echo=TRUE}
+tb_dt <- tb_calor |> # partimos de los porcentajes por comunidad y sector
+  select(geo, sector, porcentaje) |> # comunidad, sector y porcentaje
+  pivot_wider(names_from = sector, values_from = porcentaje) |> # una columna por sector
+  left_join(ccaa |> # le unimos el VAB por habitante de la comunidad...
+              filter(año == 2023, sector == "Total") |> # ...en 2023 (fila del Total)...
+              select(geo, `VAB por habitante` = vab_per_capita), # ...con un nombre legible
+            by = "geo") |> # columna común a las dos tablas
+  relocate(`VAB por habitante`, .after = geo) # justo después del nombre
+
+tb_dt
+```
+
+<u>Procesamiento de la tabla dinámica</u>:
+
+```{r,echo=TRUE}
+tb_dt |> # partimos de la tabla ancha
+  datatable(
+    extensions = 'FixedColumns', # columnas fijas al desplazarse en horizontal
+    rownames = FALSE, # sin la columna con el número de fila
+    options = list(
+      scrollX = TRUE, # desplazamiento horizontal
+      scrollY = "400px", # desplazamiento vertical, 400 píxeles de alto
+      paging = FALSE, # todas las filas, sin páginas
+      fixedColumns = list(leftColumns = 1) # fijamos la primera columna
+    )
+  ) |>
+  formatRound(columns = 2:12, digits = 1) # números con un decimal
+```
+
+## Formato condicional en tablas
+
+```{r,echo=TRUE}
+tb_dt |> # partimos de la tabla ancha
+  datatable(rownames = FALSE, options = list(pageLength = 19, scrollX = TRUE)) |> # las 19 comunidades en una página
+  formatStyle( # color de fondo por tramos
+    'VAB por habitante', # columna que se colorea: el VAB por habitante
+    backgroundColor = styleInterval(c(20000, 30000), c('#FF6B6B', '#FFE66D', '#4ECDC4')) # umbrales de los tramos (euros): rojo, amarillo y verde
+  ) |>
+  formatStyle( # barra proporcional al valor
+    'Comercio y turismo', # columna que lleva la barra: la del comercio y turismo
+    background = styleColorBar(range(tb_dt$`Comercio y turismo`), '#6C5CE7'), # barra entre el mínimo y el máximo de la columna
+    backgroundSize = '95% 80%', # tamaño de la barra dentro de la celda
+    backgroundRepeat = 'no-repeat', # una sola barra por celda
+    backgroundPosition = 'center' # barra centrada en la celda
+  ) |>
+  formatRound(columns = 2:12, digits = 1) # números con un decimal
+```
+
+# Preguntas
+
+## Los gráficos interactivos de `plotly` se ven igual en un documento HTML que en uno de Word o PDF
+
+**Respuesta**: FALSO (VERDADERO/FALSO)
+
+## ¿Qué diferencia hay entre construir un gráfico interactivo con `ggplotly()` y con `plot_ly()`?
+
+**Respuesta**: `ggplotly()` convierte un gráfico `ggplot2` ya construido en interactivo (reutiliza la gramática de capas, temas, escalas). `plot_ly()` construye el gráfico directamente en `plotly` capa a capa con funciones `add_*`; se usa cuando el gráfico no se expresa bien en `ggplot2` (ej. circulares, donuts) o cuando hay que combinar elementos de tablas distintas (serie observada + predicción).
+
+## ¿Para qué sirve el argumento `tooltip` de `ggplotly()`? ¿Qué se consigue con `ggplotly(p, tooltip = "text")`?
+
+**Respuesta**: El argumento `tooltip` selecciona qué campos estéticos aparecen en el cuadro emergente. Con `tooltip = "text"` se usa el aesthetic `text` definido en `ggplot(aes(text = ...))` para personalizar completamente el contenido del tooltip (incluyendo saltos de línea con `<br>`).
+
+## ¿Qué hace `<br>` dentro del texto de un cuadro emergente?
+
+**Respuesta**: Inserta un salto de línea (retorno de carro) en HTML, permitiendo mostrar información en varias líneas dentro del tooltip.
+
+## ¿Qué hace `subplot(g1, g2, nrows = 1, shareY = TRUE)`? ¿Cuándo tiene sentido `shareY = TRUE`?
+
+**Respuesta**: Combina dos gráficos interactivos en una fila (`nrows = 1`) compartiendo el eje vertical (`shareY = TRUE`). Tiene sentido `shareY = TRUE` cuando las variables del eje Y son comparables (mismas unidades y escala), de modo que el usuario vea la misma escala en ambos paneles.
+
+## En un gráfico interactivo con varias series, ¿qué ocurre al hacer clic en una entrada de la leyenda? ¿Para qué resulta útil cuando hay muchas curvas superpuestas?
+
+**Respuesta**: Oculta o muestra esa serie (toggle). Resulta útil para aislar visualmente las series de interés cuando hay muchas curvas superpuestas, permitiendo centrarse en las que importan.
+
+## ¿Qué se consigue al dibujar la evolución de varias regiones normalizada a 100 en el año inicial, en lugar de sus valores originales?
+
+**Respuesta**: Permite comparar las tasas de crecimiento relativo entre regiones independientemente de su escala absoluta (magnitud inicial), facilitando ver qué regiones crecen más o menos rápido.
+
+## ¿En qué caso tiene sentido apilar varias series en un gráfico de área?
+
+**Respuesta**: Cuando las series representan componentes que suman un total significativo (ej. porcentajes que suman el 100% en cada periodo, o sectores que suman el VAB total). El apilado muestra la composición del total y la evolución de cada parte.
+
+## En un mapa de calor con el color normalizado, ¿qué valor conviene mostrar en el cuadro emergente: el normalizado o el original? ¿Por qué?
+
+**Respuesta**: El original. El valor normalizado (0–1) no tiene significado interpretable para el usuario, mientras que el valor original (ej. porcentaje, euros) sí aporta información concreta y comprensible.
+
+## Además del valor observado y la predicción, ¿qué dibuja `aedv_dibujar_arima_dinamico()` sobre el tramo observado de la serie?
+
+**Respuesta**: El ajuste del modelo (fitted values) —la reconstrucción de la serie por el modelo ARIMA sobre el periodo histórico.
+
+## En el gráfico interactivo de una predicción, ¿qué se consigue ampliando con el ratón el tramo final de la serie?
+
+**Respuesta**: Ver con detalle cómo se abre la banda de incertidumbre (intervalo de confianza) a medida que aumenta el horizonte de predicción, apreciando numéricamente los límites inferior y superior en cada punto.
+
+## En un mapa coroplético, ¿cuándo conviene una escala de color lineal (`colorNumeric()`) y cuándo una por cuantiles (`colorQuantile()`)?
+
+**Respuesta**: `colorNumeric()` (lineal) cuando los datos se distribuyen de forma suave a lo largo de su rango sin valores extremos que aplasten la escala. `colorQuantile()` (por cuantiles/percentiles) cuando hay concentración de valores en un rango y valores extremos, de modo que cada color represente el mismo número de observaciones.
+
+## Para dibujar un mapa coroplético, hay que hacer un `left_join` para unir los datos a la geometría
+
+**Respuesta**: VERDADERO (VERDADERO/FALSO)
+
+## ¿Qué información aporta un diagrama de dispersión animado a lo largo de los años que no se ve en el diagrama de dispersión de un solo año?
+
+**Respuesta**: La trayectoria temporal de cada punto (comunidad/región), mostrando cómo evolucionan conjuntamente las dos variables: cambios de posición relativa, tendencias, convergencias/divergencias y dinámicas que una foto estática no revela.
+
+# Ejercicio final: las islas Canarias
+
+> En este ejercicio no se suministran los códigos de ayuda. El alumno debe ser capaz de desarrollar el código completo a partir de las indicaciones
+
+## Evolución del VAB por habitante de las islas desde el año 2000
+
+## Crecimiento de la población y del VAB por habitante entre 2000 y 2023
+
+## El peso de la construcción en la economía de las islas
+
+## La estructura sectorial de las islas en 2023
+
