@@ -38,4 +38,4 @@ Si Kanban da problemas (workers que quedan colgados, tareas en `running` eternas
 
 ## Nota sobre los ficheros de referencia
 
-En la copia actual no existe `RUBRICA.md`: la rúbrica está en `Memoria/RubricaEvaluaciónProyectoPersonal.xlsx`. `ERRORES.md` puede no existir hasta que `check.R` registre el primer resultado. `referencias/INDICE.md` también está pendiente de generarse con `extraer_referencias.R`; no inventes IDs de ejemplo si aún no está disponible.
+La rúbrica está en `Memoria/RubricaEvaluaciónProyectoPersonal.xlsx` (no existe `RUBRICA.md`). `ERRORES.md` lo actualiza `check.R`. `referencias/INDICE.md` existe: cita solo IDs que figuren en él.

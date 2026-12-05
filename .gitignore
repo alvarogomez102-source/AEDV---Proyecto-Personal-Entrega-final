@@ -8,15 +8,13 @@
 # Archivos de log
 *.log
 
-# Archivos HTML temporales
-*.html
+# HTML generados al hacer knit (los HTML de referencias/ sí se versionan)
+/Memoria/*.html
+/Memoria2/*.html
 
 # Knitr
 *.knit.md
 *_files/
-
-# Carpeta de versión (temporal)
-referencias/
 
 # Archivos de respaldo
 *~

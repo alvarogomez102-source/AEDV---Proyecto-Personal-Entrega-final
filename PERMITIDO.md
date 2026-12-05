@@ -11,7 +11,7 @@ Fuentes permitidas, por orden de preferencia (si dos difieren, manda la de arrib
 
 ## 2. Procedimiento antes de escribir cualquier chunk
 1. Identifica qué hace falta (usa el mapa de la sección 5).
-2. **Busca el ejemplo**: cuando exista, usa `grep -i "palabra" referencias/INDICE.md` (o Ctrl+F). Cada ejemplo tiene un ID: `L05-012` (libro, capítulo 5) u `O03-004` (otros proyectos). En el estado actual de esta copia, `INDICE.md` todavía no está generado.
+2. **Busca el ejemplo**: cuando exista, usa `grep -i "palabra" referencias/INDICE.md` (o Ctrl+F). Cada ejemplo tiene un ID: `L05-012` (libro, capítulo 5) u `O03-004` (otros proyectos).
 3. Abre el ejemplo (`referencias/libro/NN_*.R`, busca `[ID]`; o el fichero y línea que indique el índice), **cópialo y adáptalo**. Antes hay que preparar las entradas que espera `extraer_referencias.R` (`referencias/libro_html/` y `referencias/otros/`); los materiales incluidos están ahora en `referencias/book/`, `DashboardEjemplos/`, `ejercicios/` y `examenes/`.
 4. Cita la fuente en el chunk con un comentario `# BASE:` (uno o varios IDs separados por comas):
 
@@ -31,7 +31,7 @@ Un chunk de cuatro o más líneas de código que llame a funciones fuera de R ba
 | Procedencia | un chunk no trivial no tiene `# BASE:`, cita un ID que no existe, o menos del 50 % de sus funciones aparecen en los ejemplos citados |
 | Prohibidos | `install.packages()`, `setwd()`, rutas absolutas, imágenes por URL, `source()` desde URL |
 
-Estas comprobaciones necesitan que existan `referencias/INDICE.csv` y `referencias/FUNCIONES_PERMITIDAS.txt`. `extraer_referencias.R` documenta cómo generarlos; no hay `referencias/README.md` en esta copia. El script espera `referencias/libro_html/` y `referencias/otros/`, que deben prepararse a partir del material incluido. Sin los índices, `check.R` avisa `REF` y no aplica la comprobación de procedencia.
+Estas comprobaciones necesitan que existan `referencias/INDICE.csv` y `referencias/FUNCIONES_PERMITIDAS.txt`. `extraer_referencias.R` los genera a partir de `referencias/libro_html/` y `referencias/otros/` (ambas carpetas ya existen en el repositorio). Sin los índices, `check.R` avisa `REF` y no aplica la comprobación de procedencia.
 
 ## 4. Paquetes permitidos
 Un paquete de la lista **no autoriza todas sus funciones**: solo las que aparecen en los ejemplos de referencia.
@@ -54,7 +54,7 @@ stats, graphics, grDevices, utils, methods, datasets, tools, grid, parallel, com
 (Fuente: libro, sección 1.4 "Librerías de R utilizadas en el curso".)
 
 ## 5. Mapa: necesito… → dónde buscar en el libro
-Base: `https://lalvarezmat.github.io/AEDV-libro/` + la ruta de la tabla. La copia local del libro está en `referencias/book/`. Para el código exacto, usa `referencias/INDICE.md` una vez generado.
+Base: `https://lalvarezmat.github.io/AEDV-libro/` + la ruta de la tabla. La copia local del libro está en `referencias/book/`. Para el código exacto, usa `referencias/INDICE.md`.
 
 | Necesito (criterio) | Sección | Ruta |
 |---|---|---|
@@ -96,10 +96,10 @@ Base: `https://lalvarezmat.github.io/AEDV-libro/` + la ruta de la tabla. La copi
 
 ## 6. Si no encuentras un ejemplo
 No improvises.
-1. Busca con otros términos (nombre de la función, del gráfico, del paquete) en `referencias/INDICE.md`, si ya está generado.
+1. Busca con otros términos (nombre de la función, del gráfico, del paquete) en `referencias/INDICE.md`.
 2. Combina dos ejemplos (cita ambos IDs en `# BASE:`).
 3. Si sigue sin haber ejemplo: anota en `ERRORES.md` una entrada `SIN EJEMPLO: <qué necesitabas>`, marca la tarea `bloqueada` y pregunta al alumno.
-4. **Solo el alumno** puede aprobar una excepción añadiendo la función a `referencias/EXCEPCIONES_FUNCIONES.txt` (una por línea, con un comentario `#` con el motivo y la fecha). Ese fichero aún no está incluido en esta copia; los agentes no lo crean ni lo editan. Los agentes tampoco modifican los materiales originales de `referencias/`.
+4. **Solo el alumno** puede aprobar una excepción añadiendo la función a `referencias/EXCEPCIONES_FUNCIONES.txt` (una por línea, con un comentario `#` con el motivo y la fecha). Ese fichero está en `referencias/EXCEPCIONES_FUNCIONES.txt` (es la ruta que lee `check.R`); los agentes no lo crean ni lo editan. Los agentes tampoco modifican los materiales originales de `referencias/`.
 
 ## 7. Prohibido siempre
 - `install.packages()` en el Rmd (el Rmd no instala nada), `setwd()`, rutas absolutas (`C:/`, `H:\`, `/home/...`).
@@ -119,6 +119,6 @@ Ambas funciones pertenecen al paquete `googlesheets4`, que está en la lista de 
 
 (Línea base: O15-007 en `referencias/otros/ejercicios/Entrega ejercicios tema 3 Parte2/Archivos/Tema3AulaAlumno2.Rmd`)
 
-## Estado de las rutas de referencia en esta copia
+## Estructura de las rutas de referencia
 
-La estructura real de `referencias/` contiene `book/`, `DashboardEjemplos/`, `ejercicios/`, `examenes/`, `book.html` y `utilidades.R`. No contiene todavía `libro_html/`, `libro/`, `otros/`, `INDICE.md`, `INDICE.csv`, `FUNCIONES_PERMITIDAS.txt`, `EXCEPCIONES_FUNCIONES.txt` ni `VERSION.md`. Estas son rutas/artefactos previstos por `extraer_referencias.R`, no contenido que deba darse por existente. El script espera que se preparen `libro_html/` y `otros/` antes de generar los índices.
+`referencias/` contiene `libro_html/`, `libro/`, `otros/`, `INDICE.md`, `INDICE.csv`, `FUNCIONES_PERMITIDAS.txt`, `VERSION.md` y `EXCEPCIONES_FUNCIONES.txt`, además de las copias originales `book/`, `book.html`, `DashboardEjemplos/`, `ejercicios/`, `examenes/` y `utilidades.R`. Los IDs válidos son los de `INDICE.csv`. Detalle en `AGENTS.md` (sección «Estructura de `referencias/`»).

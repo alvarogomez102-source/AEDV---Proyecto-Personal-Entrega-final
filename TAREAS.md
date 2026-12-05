@@ -4,6 +4,7 @@ Estados: `pendiente` · `en_curso` · `lista_para_revision` · `hecha` · `bloqu
 Etiquetas: **[FUERTE]** = conviene un modelo fuerte o revisión humana (planificar, redactar texto clave, juzgar calidad) · **[DEBIL]** = mecánico, válido para un modelo débil · **[USUARIO]** = lo hace/decide el alumno.
 Las tareas están pensadas para ser pequeñas (una sesión, un tema, pocos ficheros). Si una tarea se alarga, se divide.
 IMPORTANTE: tras T00 (auditoría) esta lista se ajusta al estado real de la memoria: se marcan `hecha` las que ya cumplan y se añaden las que falten.
+Última sincronización con el repositorio: 2026-12-05. La rúbrica es `Memoria/RubricaEvaluaciónProyectoPersonal.xlsx` (no existe `RUBRICA.md`). Los estados `lista_para_revision` no están validados: solo la sesión revisora marca `hecha`.
 
 ---
 
@@ -20,15 +21,9 @@ Estas decisiones cerradas desbloquean T05, T21, T24, T50 y T62. No reabrir sin c
 ---
 ## Fase 0 — Preparación y diagnóstico
 - **T00** [FUERTE] · lista_para_revision (2026-12-05) · deps: — · crit: todos (A–F)
-  Auditar la memoria y el dashboard actuales contra `RUBRICA.md` y la salida de `check.R completo`. Crear `AUDITORIA.md` con una fila por criterio (A1…F7): `cumple / parcial / no cumple`, evidencia (sección, línea o gráfica) y qué falta. Proponer ajustes a esta lista.
+  Auditar la memoria y el dashboard actuales contra la rúbrica (`Memoria/RubricaEvaluaciónProyectoPersonal.xlsx`) y la salida de `check.R completo`. Crear `AUDITORIA.md` con una fila por criterio (A1…F7): `cumple / parcial / no cumple`, evidencia (sección, línea o gráfica) y qué falta. Proponer ajustes a esta lista.
   Hecho cuando: `AUDITORIA.md` cubre todos los IDs A1–F7 y cada "no cumple/parcial" tiene tarea asociada en esta lista.
   Resultado local 2026-12-05: `AUDITORIA.md` creado con evidencia estática y propuestas. No se pudo ejecutar R/check.R ni knit (Rscript no está disponible); queda `lista_para_revision`, no `hecha`.
-- **T05** [DEBIL] · pendiente · deps: T00 · crit: B1, D1–D3, F7
-  Reconciliar las versiones del dataset RDS: leer ambos ficheros con R, documentar filas/columnas/clases/valores y metadatos, decidir una única versión oficial y alinear memoria, dashboard y `DASHBOARD_DISENO.md`. No sustituir el RDS ni cambiar nombres de columnas sin confirmar primero su estructura real.
-  Hecho cuando: existe una única definición verificable del dataset y todos los ficheros de análisis usan la misma estructura.
-- **T06** [DEBIL] · pendiente · deps: T00, T04 · crit: B1
-  Verificar la biblioteca de referencias: comprobar si existen los índices requeridos por `check.R`; si faltan, preparar las entradas desde el material incluido y ejecutar `extraer_referencias.R` cuando R esté disponible. No inventar IDs ni editar `EXCEPCIONES_FUNCIONES.txt`.
-  Hecho cuando: `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt` existen, se revisan y el checker reconoce referencias válidas.
 - **T01** [DEBIL] · hecha · deps: — · crit: B1
   Copiar el proyecto actual (carpeta Memoria) al repositorio, añadir `.gitignore` (html temporales, `.Rproj.user`, `.Rhistory`, `*.log`), comprobar `git remote -v` y que `git push` funciona. Primer commit.
   Hecho cuando: repo en GitHub con memoria, datos RDS, estilos.css y portada; `git status` limpio.
@@ -39,24 +34,47 @@ Estas decisiones cerradas desbloquean T05, T21, T24, T50 y T62. No reabrir sin c
   Ejecutar `Rscript check.R completo T03` sobre el estado actual y volcar el resultado en `ERRORES.md` (línea base). No arreglar nada todavía.
   Hecho cuando: existe una entrada en `ERRORES.md` con todos los fallos/avisos iniciales.
 
+- **T04** [USUARIO] · hecha · deps: T03 · crit: B1
+  Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md`; commit de `referencias/`. Añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
+  Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
+  Verificado 2026-12-05: existen `referencias/libro_html/`, `libro/`, `otros/`, `INDICE.csv`, `INDICE.md`, `FUNCIONES_PERMITIDAS.txt` (487 funciones) y `VERSION.md` (extraído 2026-12-04 20:48; 497 ejemplos del libro y 662 de otros proyectos).
+- **T05** [DEBIL] · pendiente · deps: T00 · crit: B1, D1–D3, F7
+  Reconciliar la documentación del dataset RDS con el fichero real y alinear memoria, dashboard y `DASHBOARD_DISENO.md`. No sustituir el RDS ni cambiar nombres de columnas.
+  Hecho cuando: existe una única definición verificable del dataset y todos los textos (memoria, `DASHBOARD_DISENO.md`, `TAREAS.md`) la usan.
+  Comprobado 2026-12-05 (leyendo el RDS con Python/pyreadr; falta confirmarlo con R): `Memoria/ISTAC_Selected.rds` y `Memoria2/ISTAC_Selected.rds` son idénticos (mismo md5); 48.853 filas × 5 columnas: `GEOGRAPHICAL`, `NAME`, `INDICATOR`, `TIME` (texto), `VALUE` (numérico); 8 indicadores (`POBLACION`, `AFILIACIONES_ASALARIADOS`, `INVERSION_ESPANOLA_BRUTA`, `IPC`, `VIVIENDAS_INICIADAS`, `DEFUNCIONES_CANCER`, `HIDROCARBUROS_PRECIO_GASOLEO`, `CEMENTO_VENTAS`). Memoria y dashboard ya usan `INDICATOR`/`VALUE`. Queda por hacer: confirmar con R, fijar las unidades de `VALUE` por indicador y decidir qué se hace con `DEFUNCIONES_CANCER` (la memoria declara excluida la mortalidad por cáncer).
+- **T06** [DEBIL] · lista_para_revision (2026-12-05) · deps: T00, T04 · crit: B1
+  Verificar la biblioteca de referencias: que existan los índices requeridos por `check.R` y que el checker los lea.
+  Hecho cuando: `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt` existen, se revisan y el checker reconoce referencias válidas.
+  Resultado 2026-12-05: los índices existen (ver T04). `EXCEPCIONES_FUNCIONES.txt` estaba en la raíz, pero `check.R` lo lee en `referencias/EXCEPCIONES_FUNCIONES.txt`; se ha movido con `git mv` sin tocar su contenido (solo el alumno lo edita). Pendiente de confirmar con `Rscript check.R estatico T06` (no se ha podido ejecutar R) que desaparecen los fallos REF por funciones (`include_graphics`, `column_spec`, `helpText`, `mapa_calculo`, `rename_at`, `starts_with`).
+
 ### Problemas bloqueados RESUELTOS (requieren intervención del alumno)
 
 | Código | Problema | Solución requerida |
 |--------|----------|-------------------|
-| ISTAC | Archivo `Memoria/ISTAC_Selected.rds` corrupto | ✅ RESUELTO: El alumno ha proporcionado el dataset en `Memoria2/ISTAC_Selected.rds`. Se ha transformado correctamente para que tenga la estructura requerida por el dashboard (columnas ACTIVIDAD y VALOR, actividad "Horas trabajadas"). El archivo `Memoria/ISTAC_Selected.rds` ahora contiene 10,670 filas con la estructura correcta. ⚠️ **CORREGIDO 2026-12-05 (decisión del alumno, ver «Decisiones del alumno»):** el fichero real tiene el esquema crudo (`INDICATOR`/`VALUE`, 48.853 filas); la transformación ACTIVIDAD/VALOR aquí descrita ya no existe en el repo. |
+| ISTAC | Archivo `Memoria/ISTAC_Selected.rds` corrupto | ✅ RESUELTO: el alumno aportó el dataset en `Memoria2/ISTAC_Selected.rds` y se copió a `Memoria/` (idéntico byte a byte). Estructura real (comprobada 2026-12-05): 48.853 filas, columnas `GEOGRAPHICAL`, `NAME`, `INDICATOR`, `TIME`, `VALUE`. Una versión anterior de esta nota hablaba de 10.670 filas y columnas `ACTIVIDAD`/`VALOR`: no corresponde al fichero actual. |
 
 ---
 
 ## Fase 1 — Formato técnico y limpieza (rápido y mecánico)
-|- **T10** [DEBIL] · pendiente · deps: T03 · crit: B1
-|- **T14** [DEBIL] · pendiente · deps: T03 · crit: B1
-|- **T11** [DEBIL] · pendiente · deps: T03 · crit: C1
-|- **T12** [DEBIL] · pendiente · deps: T03 · crit: B1
-|- **T13** [DEBIL] · pendiente · deps: T02, T11 · crit: B3
-
-|- **T04** [USUARIO] · hecha · deps: T03 · crit: B1
-|  Construir la biblioteca de referencia: copiar a `referencias/otros/` los exámenes, actividades resueltas y plantillas; ejecutar `Rscript extraer_referencias.R`; revisar `referencias/INDICE.md` y `VERSION.md`; commit de `referencias/`. Añadir a `referencias/EXCEPCIONES_FUNCIONES.txt` las funciones que apruebes a mano.
-|  Hecho cuando: existen `INDICE.csv`, `INDICE.md` y `FUNCIONES_PERMITIDAS.txt`, y `check.R` ya no emite el aviso REF.
+- **T10** [DEBIL] · pendiente · deps: T03 · crit: B1
+  Eliminar cualquier paquete no permitido: sustituir por equivalentes permitidos. Si no hay equivalente, anotar en `ERRORES.md` y preguntar.
+  Hecho cuando: `check.R` no emite fallos B1 de paquetes.
+- **T11** [DEBIL] · pendiente · deps: T03 · crit: C1
+  Cabecera y opciones globales: quitar `toc: true`; `echo=FALSE`, `message=FALSE`, `warning=FALSE` en `opts_chunk$set`; silenciar mensajes de carga de librerías.
+  Hecho cuando: `check.R completo` sin fallos C1.
+  Nota 2026-12-05: el Rmd ya cumple la parte estática (AUDITORIA.md, C1), pero el último `check.R completo` (ERRORES.md, 2026-12-05 20:39) sigue dando 2 fallos C1 (advertencias y salida `##` visibles en el HTML).
+- **T12** [DEBIL] · pendiente · deps: T03 · crit: B1
+  Portada local (`.png/.jpg` en el repo, referencia relativa), rutas relativas en todo el Rmd, datos solo RDS, `estilos.css` junto al Rmd.
+  Hecho cuando: `check.R` sin fallos de imágenes ni ficheros referenciados.
+  Nota 2026-12-05: el dashboard depende de `referencias/utilidades.R` y de `referencias/examenes/ExamenParcial2PruebaConSoluciones/islas.geojson` (ruta relativa desde `Memoria/`). No borrar esos ficheros al limpiar `referencias/`.
+- **T13** [DEBIL] · pendiente · deps: T02, T11 · crit: B3
+  Renombrar Rmd/html con el prefijo del alumno (con `git mv`) y actualizar referencias.
+  Hecho cuando: `check.R` sin fallo B3.
+  Nota 2026-12-05: los dos Rmd de `Memoria/` ya empiezan por el prefijo (`ÁlvaroGinés_GómezDelgado3`); falta generar el HTML con ese nombre.
+- **T14** [DEBIL] · pendiente · deps: T03, T06 · crit: B1
+  Alinear el código existente con la biblioteca de referencia: por cada fallo `REF` de `check.R`, localizar el ejemplo del libro/otros que haga lo mismo (INDICE.md), reescribir el chunk a partir de él y añadir `# BASE: ID`. Un chunk por commit lógico; no cambiar los resultados salvo que el ejemplo lo exija.
+  Hecho cuando: `check.R estatico` sin fallos REF.
+  Nota 2026-12-05: último registro en `ERRORES.md` (20:39): 33 fallos REF. Parte de ellos son funciones de `EXCEPCIONES_FUNCIONES.txt` que el checker no leía por estar fuera de `referencias/` (ver T06); el resto son chunks sin `# BASE` o con un `# BASE` que no se parece al ejemplo citado.
 
 ## Fase 2 — Comprensión del negocio y de los datos
 - **T20** [FUERTE] · pendiente · deps: T00 · crit: A2, C3
@@ -104,17 +122,18 @@ Estas decisiones cerradas desbloquean T05, T21, T24, T50 y T62. No reabrir sin c
   Hecho cuando: cada pregunta de investigación tiene una valoración explícita.
 
 ## Fase 5 — Dashboard (todo local)
+Nota de orden 2026-12-05: T50–T55 se han trabajado antes de cerrar T24 (atributos del PCA) y ninguna está aún `hecha`. Al cerrar T24, revisar T50, T54, T55 y T56 por si cambia la lista de atributos.
 - **T50** [FUERTE] · lista_para_revision (2026-12-04) · deps: T24 · crit: F1, F7
   Diseño del dashboard: páginas/pestañas, qué Inputs controlan qué, lista de TODAS las variables originales y dónde se gestionan. Documentar en `DASHBOARD_DISENO.md`.
   Hecho cuando: cada variable original tiene Input y ubicación asignados.
-  Nota: diseño en `DASHBOARD_DISENO.md` (5 pestañas F1–F6 + mapa de variables e Inputs). Decisiones del alumno (2026-12-05, ver bloque «Decisiones del alumno»): RDS oficial = esquema crudo INDICATOR/VALUE; mapa = islas ES703–ES709; atributos PCA = ver T24. PENDIENTE: unidades de VALUE.
-- **T51** [DEBIL] · lista_para_revision (2026-12-04) · en_curso (2026-12-04) · deps: T50 · crit: F2, F7
+  Nota: diseño en `DASHBOARD_DISENO.md` (5 pestañas F1–F6 + mapa de variables e Inputs). PENDIENTES heredados: unidades de VALUE (T05), nivel territorial del mapa y lista de atributos (T24). La estructura del RDS ya está aclarada: `INDICATOR`/`VALUE` (T05).
+- **T51** [DEBIL] · lista_para_revision (2026-12-04) · deps: T50 · crit: F2, F7
   Series temporales con `facet_wrap` y selección de varios atributos por gráfica individual.
   ✅ F2: Se detecta series temporales con facet_wrap en dashboard_AlvaroGines_GomezDelgado3.Rmd
 - **T52** [DEBIL] · lista_para_revision (2026-12-04) · deps: T50 · crit: F3
   Modelo ARIMA con parámetros elegidos por Inputs (serie, horizonte, etc.).
   ✅ F3: check.R estatico T52 ya no reporta fallo F3 (modelo ARIMA detectado).
-- **T53** [DEBIL] · lista_para_revision · deps: T50 · crit: F4
+- **T53** [DEBIL] · lista_para_revision (2026-12-05) · deps: T50 · crit: F4
   Mapa coroplético (leaflet/mapSpain) con variable y año por Input.
   ✅ F4: check.R estatico T53 ya no reporta fallo F4 (mapa coroplético detectado).
 - **T54** [DEBIL] · pendiente · deps: T50 · crit: F5
@@ -141,6 +160,6 @@ Estas decisiones cerradas desbloquean T05, T21, T24, T50 y T62. No reabrir sin c
 - **T70** [DEBIL] · pendiente · deps: todo · crit: B1, C1
   `Rscript check.R completo T70` sin fallos; abrir el HTML y confirmar visualmente que no hay rastros de R.
 - **T71** [FUERTE] · pendiente · deps: T70 · crit: todos
-  Revisión final contra `RUBRICA.md` criterio por criterio (excepto G). Informe `REVISION_FINAL.md`.
+  Revisión final contra la rúbrica (`Memoria/RubricaEvaluaciónProyectoPersonal.xlsx`) criterio por criterio (excepto G). Informe `REVISION_FINAL.md`.
 - **T72** [USUARIO] · pendiente · deps: T71 · crit: B2, B3, G1, G2
   Subir dashboard al servidor DIS y poner el enlace; completar/verificar Google Sheet de dedicación; subir los ficheros sueltos (Rmd + html, sin zip) al Campus Virtual.
