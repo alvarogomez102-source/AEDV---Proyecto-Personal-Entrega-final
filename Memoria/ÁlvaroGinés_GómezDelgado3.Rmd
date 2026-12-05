@@ -50,6 +50,7 @@ knitr::opts_chunk$set(
 ```
 
 ```{r portada-local, echo=FALSE, out.width='60%', fig.align='center'}
+# BASE: L02-110
 # Portada local — sustituye "portada.png" por tu imagen real en la misma carpeta
 knitr::include_graphics("portada.png")
 ```
@@ -1312,7 +1313,7 @@ ajuste hace visible la iteración y mantiene la coherencia del documento.
 
 En la Entrega 2 el modelado se centra en series temporales; el análisis multivariante de atributos (correlación, regresión y PCA) se reserva para la Entrega 3. Se toma como serie principal el indicador mensual de afiliaciones asalariadas de Las Palmas de Gran Canaria. Se reserva el último año disponible para evaluar las predicciones fuera de muestra. Si no hay suficientes observaciones, el código informa de ello en lugar de ajustar un modelo poco fiable.
 ```{r modelado-arima, echo=FALSE, fig.width=9, fig.height=5}
-# BASE: L05-047, L05-054, L05-093, L05-094 (libro 05_series-temporales.R)
+# BASE: L05-047, L05-054, L05-093, L05-094
 # Serie mensual de empleo para Las Palmas de Gran Canaria.
 serie_empleo <- datos_preparados |>
   filter(
@@ -1499,21 +1500,21 @@ if (exists("modelo_arima") && exists("pred_arima") &&
   pred_baseline <- rep(tail(as.numeric(train_ts), 1), length(test_valores))
 
   tabla_metricas <- dplyr::bind_rows(
-    calcular_metricas(test_valores, as.numeric(pred_arima$mean),
-                      "ARIMA", escala_mase),
-    calcular_metricas(test_valores, as.numeric(pred_stl_arima$mean),
-                      "STL + ARIMA", escala_mase),
-    calcular_metricas(test_valores, pred_baseline,
-                      "Referencia: último valor", escala_mase)
-  )
+      calcular_metricas(test_valores, as.numeric(pred_arima$.mean),
+                        "ARIMA", escala_mase),
+      calcular_metricas(test_valores, as.numeric(pred_stl_arima$prediccion),
+                        "STL + ARIMA", escala_mase),
+      calcular_metricas(test_valores, pred_baseline,
+                        "Referencia: último valor", escala_mase)
+    )
 
   knitr::kable(tabla_metricas, digits = 3,
                caption = "Errores predictivos en el conjunto de prueba")
 
   # Diagnóstico de residuos del ARIMA: evolución temporal, ACF e histograma.
-  # En fpp3, residuals() extrae los residuos del modelo ajustado como tibble
-  residuos_arima <- residuals(modelo_arima)$..resid
-  residuos_arima <- residuos_arima[is.finite(residuos_arima)]
+    # En fpp3, residuals() extrae los residuos del modelo ajustado como tibble
+    residuos_arima <- residuals(modelo_arima)$.resid
+    residuos_arima <- residuos_arima[is.finite(residuos_arima)]
 
   if (length(residuos_arima) > 2) {
     par(mfrow = c(3, 1))
@@ -1966,7 +1967,7 @@ ggplotly(p)
 
 
 ```{r seguimiento-por-semana, cache=FALSE}
-# BASE: L02-038 (libro 02_aspectos-basicos-r.R - ceiling_date)
+# BASE: L02-038
 p <- SeguimientoActividadesProyecto |>
   mutate(
     # Usar ceiling_date como alternativa a floor_date(date, "week")
@@ -2000,6 +2001,7 @@ ggplotly(p)
 
 
 ```{r seguimiento-tabla, cache=FALSE}
+# BASE: L06-056
 SeguimientoActividadesProyecto |>
   datatable(
     options = list(
